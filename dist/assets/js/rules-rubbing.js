@@ -3,15 +3,15 @@
  * Opening a stele freezes the film frame on screen into a canvas and zooms into that very stele
  * (no drawn stand-in); the rest of the garden sinks into fog. A sheet of rice paper lies beside it.
  * The inscription is printed in the paper's own colour, so it is all but invisible until ink is
- * dabbed over it: drag across the paper and the rule appears as white characters on black, the way
- * a rubbing comes off a stone. A tap, Enter or "直接拓好" rubs the whole sheet; reduced motion shows
+ * dabbed over it: sweep the mouse over the paper (or drag a finger) and the rule appears as white
+ * characters on black, the way a rubbing comes off a stone. A tap, Enter or "直接拓好" rubs the whole sheet; reduced motion shows
  * it finished. A rubbed stele stays rubbed (rules-scene.js stores it and marks the stele).
  *
  *   TeaRulesRubbing.open({ index, items: [{ title, body(html) }], rects: [{ x, y, w, h }] (stage px),
  *                          image: <video>, size: [W, H], view: { w, h }, theme, isRubbed(i), onRubbed(i), onClose(i) })
  *   TeaRulesRubbing.go(i) / close() / isOpen()
  *
- * ← → (or a swipe on the scene) walks the garden; Esc, × or a tap on the scene goes back.
+ * The arrows beside the stele, ← →, the wheel or a swipe walk the garden; Esc, × or a tap on the scene goes back.
  * A modal <dialog>: the page behind is inert, journey-nav stands down, the topbar stays pinned
  * (html[data-journey-paused]); the URL carries #rule-n while open so it can be shared.
  */
@@ -21,10 +21,9 @@
   const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
   const reduced = () => reducedQuery.matches || root.dataset.motion === 'reduced';
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-  const NUM = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五', '十六'];
   const INK = '24, 27, 31';
 
-  let dlg, sceneCanvas, fog, sheet, stone, inkCanvas, ink, titleEl, noEl, bodyEl, autoBtn, count, prevBtn, nextBtn;
+  let dlg, sceneCanvas, fog, sheet, stone, inkCanvas, ink, titleH, titleEl, bodyEl, autoBtn, prevBtn, nextBtn;
   let opts = null, index = 0, cells = null, inked = 0, done = false, sweep = 0;
   const GRID = 22;
 
@@ -37,8 +36,8 @@
       <div class="rules-rubbing-fog" aria-hidden="true"></div>
       <div class="rules-rubbing-sheet">
         <div class="rules-rubbing-stone">
-          <canvas class="rules-rubbing-ink" tabindex="0" aria-label="宣紙：按住拖曳拓下碑文，或按 Enter 直接拓好"></canvas>
-          <h2 class="rules-rubbing-title" id="rules-rubbing-title"><span class="rules-rubbing-no"></span><span class="rules-rubbing-name"></span></h2>
+          <canvas class="rules-rubbing-ink" tabindex="0" aria-label="宣紙：滑過即可拓下碑文，或按 Enter 直接拓好"></canvas>
+          <h2 class="rules-rubbing-title" id="rules-rubbing-title"><span class="rules-rubbing-name"></span></h2>
           <p class="rules-rubbing-body"></p>
         </div>
         <div class="rules-rubbing-tools">
@@ -46,19 +45,16 @@
         </div>
         <span class="rules-rubbing-stamp" aria-hidden="true">拓</span>
       </div>
-      <div class="rules-rubbing-nav">
-        <button type="button" class="rules-rubbing-prev" aria-label="上一座碑">←</button>
-        <span class="rules-rubbing-count" aria-live="polite"></span>
-        <button type="button" class="rules-rubbing-next" aria-label="下一座碑">→</button>
-      </div>
-      <button type="button" class="rules-rubbing-close" aria-label="回到碑林">×</button>`;
+      <button type="button" class="rules-rubbing-arrow is-prev" aria-label="上一座碑"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 7 C19 13 15 17 11 20 C15 23 19 27 25 33" /></svg></button>
+      <button type="button" class="rules-rubbing-arrow is-next" aria-label="下一座碑"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M25 7 C19 13 15 17 11 20 C15 23 19 27 25 33" /></svg></button>
+      <button type="button" class="rules-rubbing-close" aria-label="回到規則">×</button>`;
     document.body.append(dlg);
     const $ = (s) => dlg.querySelector(s);
     sceneCanvas = $('.rules-rubbing-scene'); fog = $('.rules-rubbing-fog'); sheet = $('.rules-rubbing-sheet');
     stone = $('.rules-rubbing-stone'); inkCanvas = $('.rules-rubbing-ink'); ink = inkCanvas.getContext('2d');
-    titleEl = $('.rules-rubbing-name'); noEl = $('.rules-rubbing-no'); bodyEl = $('.rules-rubbing-body');
-    autoBtn = $('.rules-rubbing-auto'); count = $('.rules-rubbing-count');
-    prevBtn = $('.rules-rubbing-prev'); nextBtn = $('.rules-rubbing-next');
+    titleH = $('.rules-rubbing-title'); titleEl = $('.rules-rubbing-name'); bodyEl = $('.rules-rubbing-body');
+    autoBtn = $('.rules-rubbing-auto');
+    prevBtn = $('.rules-rubbing-arrow.is-prev'); nextBtn = $('.rules-rubbing-arrow.is-next');
 
     autoBtn.addEventListener('click', () => autoRub());
     prevBtn.addEventListener('click', () => go(index - 1));
@@ -71,25 +67,46 @@
       else if (e.key === 'Enter' && e.target === inkCanvas) { e.preventDefault(); autoRub(); }
     });
 
-    // Ink: press and drag dabs ink along the path; a tap rubs the whole sheet.
-    let last = null, travelled = 0;
+    // Ink: a mouse inks just by passing over the paper (no button held); touch inks while dragging.
+    // A broad pad, so two quick sweeps are enough. A tap or click rubs the whole sheet.
+    let last = null, down = null;
+    const stroke = (p) => {
+      if (last) {
+        const d = Math.hypot(p.x - last.x, p.y - last.y), r = radius();
+        const steps = Math.max(1, Math.ceil(d / (r * 0.4)));
+        for (let s = 1; s <= steps; s++) dab(last.x + (p.x - last.x) * s / steps, last.y + (p.y - last.y) * s / steps);
+      } else dab(p.x, p.y);
+      last = p;
+      check();
+    };
     inkCanvas.addEventListener('pointerdown', (e) => {
       if (done) return;
-      inkCanvas.setPointerCapture(e.pointerId);
-      last = point(e); travelled = 0;
-      dab(last.x, last.y);
+      if (e.pointerType !== 'mouse') inkCanvas.setPointerCapture(e.pointerId);
+      down = point(e);
+      stroke(down);
     });
     inkCanvas.addEventListener('pointermove', (e) => {
-      if (!last || done) return;
-      const p = point(e), d = Math.hypot(p.x - last.x, p.y - last.y), r = radius();
-      const steps = Math.max(1, Math.ceil(d / (r * 0.35)));
-      for (let s = 1; s <= steps; s++) dab(last.x + (p.x - last.x) * s / steps, last.y + (p.y - last.y) * s / steps);
-      travelled += d; last = p;
-      check();
+      if (done || (e.pointerType !== 'mouse' && !down)) return;
+      stroke(point(e));
     });
-    const up = () => { if (!last) return; const tap = travelled < 8; last = null; if (tap) autoRub(); };
-    inkCanvas.addEventListener('pointerup', up);
-    inkCanvas.addEventListener('pointercancel', () => { last = null; });
+    inkCanvas.addEventListener('pointerup', (e) => {
+      if (!down) return;
+      const p = point(e), tap = Math.hypot(p.x - down.x, p.y - down.y) < 8;
+      down = null;
+      if (e.pointerType !== 'mouse') last = null;
+      if (tap) autoRub();
+    });
+    inkCanvas.addEventListener('pointerleave', () => { last = null; });
+    inkCanvas.addEventListener('pointercancel', () => { last = null; down = null; });
+    // The wheel walks the garden too (one stele per burst of notches).
+    let wheelAt = 0;
+    dlg.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const now = performance.now();
+      if (Math.abs(e.deltaY) < 4 || now - wheelAt < 420) return;
+      wheelAt = now;
+      go(index + (e.deltaY > 0 ? 1 : -1));
+    }, { passive: false });
 
     // The scene behind: a horizontal swipe walks the garden, a tap goes back.
     let sx = null, sy = 0;
@@ -102,11 +119,11 @@
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(index + (dx < 0 ? 1 : -1));
       else if (Math.hypot(dx, dy) < 8) close();
     });
-    addEventListener('resize', () => { if (dlg.open) { paintScene(); frame(false); sizeInk(); } });
+    addEventListener('resize', () => { if (dlg.open) { paintScene(); frame(false); sizeInk(); fitTitle(); } });
   }
 
   const point = (e) => { const r = inkCanvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-  const radius = () => clamp(inkCanvas.clientWidth * 0.075, 18, 34);
+  const radius = () => clamp(inkCanvas.clientWidth * 0.17, 44, 86);
 
   function sizeInk() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -124,8 +141,8 @@
   // A dab: a cluster of soft, uneven ink blots, like a pad pressed on paper over stone.
   function dab(x, y, mark = true) {
     const r = radius();
-    for (let k = 0; k < 7; k++) {
-      const a = Math.random() * Math.PI * 2, d = Math.random() * r * 0.55, rr = r * (0.35 + Math.random() * 0.5);
+    for (let k = 0; k < 8; k++) {
+      const a = Math.random() * Math.PI * 2, d = Math.random() * r * 0.5, rr = r * (0.5 + Math.random() * 0.5);
       const g = ink.createRadialGradient(x + Math.cos(a) * d, y + Math.sin(a) * d, 0, x + Math.cos(a) * d, y + Math.sin(a) * d, rr);
       g.addColorStop(0, `rgba(${INK}, .5)`); g.addColorStop(0.7, `rgba(${INK}, .22)`); g.addColorStop(1, `rgba(${INK}, 0)`);
       ink.fillStyle = g;
@@ -136,14 +153,14 @@
     const c0 = Math.floor(((x - r) / w) * GRID), c1 = Math.floor(((x + r) / w) * GRID);
     const r0 = Math.floor(((y - r) / h) * GRID), r1 = Math.floor(((y + r) / h) * GRID);
     for (let row = Math.max(0, r0); row <= Math.min(GRID - 1, r1); row++) for (let col = Math.max(0, c0); col <= Math.min(GRID - 1, c1); col++) {
-      if (cells[row * GRID + col] < 3) { cells[row * GRID + col]++; if (cells[row * GRID + col] === 2) inked++; }
+      if (!cells[row * GRID + col]) { cells[row * GRID + col] = 1; inked++; }
     }
   }
   function redrawCells() {   // after a resize, put the ink back roughly where it was
     const w = inkCanvas.clientWidth, h = inkCanvas.clientHeight;
-    for (let i = 0; i < cells.length; i++) if (cells[i] >= 2) dab(((i % GRID) + 0.5) / GRID * w, (Math.floor(i / GRID) + 0.5) / GRID * h, false);
+    for (let i = 0; i < cells.length; i++) if (cells[i]) dab(((i % GRID) + 0.5) / GRID * w, (Math.floor(i / GRID) + 0.5) / GRID * h, false);
   }
-  function check() { if (!done && inked / cells.length > 0.6) finish(); }
+  function check() { if (!done && inked / cells.length > 0.42) finish(); }   // the rest settles by itself
   function fillAll() {
     const w = inkCanvas.clientWidth, h = inkCanvas.clientHeight;
     ink.fillStyle = `rgba(${INK}, .9)`;
@@ -204,19 +221,31 @@
     sceneCanvas.style.transform = `translate(${tx - cx * k}px, ${ty - cy * k}px) scale(${k})`;
     fog.style.setProperty('--hx', `${tx}px`); fog.style.setProperty('--hy', `${ty}px`);
     fog.style.setProperty('--hw', `${r.w * k * 1.1 + 60}px`); fog.style.setProperty('--hh', `${r.h * k * 0.75 + 70}px`);
+    // Arrows flank the stele itself, at its waist.
+    const half = (r.w * k) / 2 + (phone ? 30 : 52);
+    prevBtn.style.left = `${tx - half}px`; nextBtn.style.left = `${tx + half}px`;
+    prevBtn.style.top = nextBtn.style.top = `${ty}px`;
   }
 
   function fill() {
     const it = opts.items[index];
-    noEl.textContent = `第${NUM[index] || index + 1}碑`;
     titleEl.textContent = it.title;
     bodyEl.innerHTML = it.body;   // the page's own admin-editable <span> markup (text + <br>)
-    count.textContent = `第 ${index + 1} 座／${opts.items.length}`;
     prevBtn.disabled = index === 0; nextBtn.disabled = index >= opts.items.length - 1;
+    fitTitle();
     resetInk();
     sizeInk();
     if (opts.isRubbed?.(index)) { done = true; fillAll(); sheet.classList.add('is-done'); }
     try { history.replaceState(history.state, '', `#rule-${index + 1}`); } catch { /* rate limited */ }
+  }
+
+  // One vertical column, always: shrink the brush title until every character fits the stone's height.
+  function fitTitle() {
+    titleH.style.fontSize = '';
+    const avail = stone.clientHeight - 40, n = [...titleEl.textContent].length || 1;
+    const base = parseFloat(getComputedStyle(titleH).fontSize);
+    const fit = avail / (n * 1.24);          // 1em glyph + .22em letter-spacing, a little slack
+    if (fit < base) titleH.style.fontSize = `${Math.max(18, fit)}px`;
   }
 
   function go(i) {

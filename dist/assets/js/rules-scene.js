@@ -9,7 +9,7 @@
  * scrubbing fast. Day and night films share one camera, so a theme switch keeps every position.
  *
  *   lanterns  layer A, p .22-.40: two buttons; each opens its paper panel, lit by the lamp (no line).
- *   steles    layer B, p .62-.90: rule n = stele n (left to right). Hover shows the outline and the
+ *   steles    layer B, p .62-.90: rule n = stele n (left to right). Hover lights the stele and shows its
  *             title written vertically above; a click opens the rubbing (rules-rubbing.js).
  *   seal      the summit's stamp, remembered in localStorage (a ritual, not a consent record).
  *
@@ -35,19 +35,13 @@
   // Lantern hit box around its camera.json point, in painting units (the point sits on the lamp body).
   const LANTERN_BOX = { du: 0.016, up: 0.026, down: 0.012 };
 
-  // ---------------------------------------------------------------- rubbed steles + tally
+  // ---------------------------------------------------------------- rubbed steles (a vermilion dot on each)
   const RUBBED_KEY = 'teacafe-rules-rubbed';
   const rubbed = new Set((() => { try { return JSON.parse(store.get(RUBBED_KEY) || '[]'); } catch { return []; } })().filter(Number.isInteger));
   const items = [...section.querySelectorAll('.rules-steles .rule-list > li')];
-  const tally = section.querySelector('[data-rules-tally]');
   const total = () => Math.min(items.length, 12);
-  function renderTally() {
-    items.forEach((li, i) => li.classList.toggle('is-rubbed', rubbed.has(i)));
-    if (!tally) return;
-    tally.hidden = rubbed.size === 0;
-    tally.querySelector('b').textContent = String(rubbed.size);
-    tally.lastChild.textContent = `／${total()}`;
-  }
+  items.forEach((li, i) => li.style.setProperty('--i', i));
+  function renderTally() { items.forEach((li, i) => li.classList.toggle('is-rubbed', rubbed.has(i))); }
   function markRubbed(i) {
     if (rubbed.has(i)) return;
     rubbed.add(i);
@@ -153,14 +147,14 @@
     } else {
       const room = l.side === 'l' ? b.x - 22 - gutter * 0.5 : cw - (b.x + b.w + 22) - gutter * 0.5;
       // The left panel holds two lines, the right one a list: they need different widths beside the lantern.
-      if (room >= (l.side === 'l' ? 240 : 320)) {   // beside the lantern, on its own side's mist
-        width = Math.min(room, 400);
+      if (room >= (l.side === 'l' ? 280 : 360)) {   // beside the lantern, on its own side's mist
+        width = Math.min(room, 460);
         left = l.side === 'l' ? b.x - 22 - width : b.x + b.w + 22;
         p.style.width = `${width}px`;
         const h = p.offsetHeight;
         p.style.top = `${clamp(b.y + b.h * 0.35 - h / 2, top0, Math.max(top0, ch - 20 - h))}px`;
       } else {                       // no room beside it: same side, a wider (so shorter) sheet above or below
-        width = clamp(cw * 0.42, 380, 520);
+        width = clamp(cw * 0.44, 420, 580);
         left = l.side === 'l' ? b.x + b.w * 0.5 - width * 0.35 : b.x + b.w * 0.5 - width * 0.65;
         p.style.width = `${width}px`;
         const h = p.offsetHeight;
@@ -241,10 +235,19 @@
   }
 
   let hot = '';
+  const hinted = new Set();
   function setHot(next) {
     if (next === hot) return;
     hot = next;
     section.dataset.hot = next;
+    // The first time the lanterns or the steles become clickable, they glow once in turn, so it is
+    // clear they can be pressed (then only hover lights them).
+    for (const kind of ['lanterns', 'steles']) {
+      if (!next.includes(kind) || hinted.has(kind) || reduced()) continue;
+      hinted.add(kind);
+      section.classList.add(`is-hint-${kind}`);
+      setTimeout(() => section.classList.remove(`is-hint-${kind}`), kind === 'steles' ? 3200 : 2600);
+    }
     if (!next.includes('lanterns') && openLantern) hideLantern(openLantern, false);
   }
 
@@ -371,7 +374,9 @@
     scrollTo({ top: scene.scrollAt(0.77), behavior: 'instant' });
     while (performance.now() - t0 < 8000) {
       await new Promise(requestAnimationFrame);
-      if (hot.includes('steles') && steleRects[i] && !scene.moving) { openRubbing(i); return; }
+      // Open once the picture on screen is the garden stop (Scene.moving can stay set after the last tick).
+      const settled = cam && Math.abs(frameNow() - Math.round(scene.progress() * (cam.frames - 1))) <= 1;
+      if (hot.includes('steles') && steleRects[i] && settled) { openRubbing(i); return; }
     }
   }
   addEventListener('hashchange', openFromHash);

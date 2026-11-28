@@ -11,7 +11,8 @@
  * it hides and the untouched film/overlay underneath show through, pixel-identical.
  * No WebGL2 / float render targets / reduced motion: never attaches, page is unchanged.
  *
- *   const fluid = TeaInkFluid.attach(canvas, { video, overlay, active: () => bool });
+ *   const fluid = TeaInkFluid.attach(canvas, { video, overlay, active: () => bool, exclude?: 'css selector' });
+ * `exclude`: the pointer over a matching element (a hotspot, a link) leaves the ink alone.
  *   fluid.destroy();
  *
  * `video` may also be a <canvas> that already paints the full picture over the same box
@@ -162,8 +163,8 @@ precision highp float; in vec2 vUv; out vec4 o; ${['ink', 'show', 'seed'].includ
 
     const splats = [];
     let last = null, lastInput = 0, raf = 0, prev = 0, fresh = true, alive = true, visible = false;
-    function pointer(x, y, boost) {
-      if (opts.active && !opts.active()) { last = null; return; }
+    function pointer(x, y, boost, target) {
+      if ((opts.active && !opts.active()) || (opts.exclude && target?.closest?.(opts.exclude))) { last = null; return; }
       const now = performance.now();
       if (last && now - last.t < 80) {
         const dx = x - last.x, dy = y - last.y;
@@ -174,7 +175,7 @@ precision highp float; in vec2 vUv; out vec4 o; ${['ink', 'show', 'seed'].includ
       if (!raf) { prev = now; raf = requestAnimationFrame(frame); }
     }
     // project_5: left-drag pushes the fluid. On the web the hover alone stirs it gently; dragging pushes harder.
-    const onMove = (e) => { if (e.pointerType !== 'touch') pointer(e.clientX, e.clientY, e.buttons ? 1.8 : 1); };
+    const onMove = (e) => { if (e.pointerType !== 'touch') pointer(e.clientX, e.clientY, e.buttons ? 1.8 : 1, e.target); };
     const onTouch = (e) => { const t = e.touches[0]; if (t) pointer(t.clientX, t.clientY, 1.4); };
     const onTouchEnd = () => { last = null; };
     addEventListener('pointermove', onMove, { passive: true });
