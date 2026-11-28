@@ -1,0 +1,352 @@
+/* Rules page: the rules-01 ink scroll (docs/scenes/rules-01/HANDOFF.md).
+ * Four chapters over one scroll-scene: title / lanterns / stele garden / summit seal.
+ * Hotspot positions come from rules-scene.js (camera.json projection, written as inline left/top);
+ * this file only says how things look. No boxes: copy sits on the mist like brush writing.
+ * Night (data-scene-theme="night"): deep-blue film, so copy turns light and the halo turns dark. */
+
+.rules-scene {
+  --r-ink: #27303a; --r-body: #3c4651; --r-halo: var(--tc-paper); --r-paper: #f1e9d6; --r-seal: #a83c2e;
+  --r-glow: 255, 196, 120; --r-fog: 242, 236, 221;
+}
+.rules-scene[data-scene-theme="night"] {
+  --r-ink: #eee5d0; --r-body: #d9d2c2; --r-halo: #0f1a2c; --r-paper: #e9dfc8; --r-seal: #b8493a;
+  --r-glow: 255, 186, 104; --r-fog: 18, 30, 50;
+  background: #101a2b;
+}
+/* The engine's paper wash over the lower band becomes a night-blue wash. */
+.rules-scene[data-scene-theme="night"] .scroll-scene-stage::before {
+  background: linear-gradient(0deg, rgba(14, 24, 42, .7) 0, rgba(14, 24, 42, .38) 22%, transparent 40%);
+}
+.rules-scene .scroll-scene-copy { color: var(--r-ink); }
+.rules-scene .scroll-scene-copy :is(p, li, h2, h3) { text-shadow: 0 0 16px var(--r-halo), 0 0 3px var(--r-halo); }
+.rules-scene .scroll-scene-copy p { color: var(--r-body); }
+.rules-scene :is(.scene-heading, .scene-kicker) { color: var(--r-ink); text-shadow: 0 0 22px var(--r-halo), 0 0 3px var(--r-halo); }
+.rules-scene .scene-cue { color: color-mix(in srgb, var(--r-ink) 70%, transparent); }
+.rules-live { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+
+/* ---------- 卷一: title + subtitle as two vertical lines in the mist, like a hanging scroll ---------- */
+.rules-scene .scroll-scene-copy h1.rules-title { color: var(--r-ink); text-shadow: 0 .02em .14em color-mix(in srgb, var(--r-halo) 70%, transparent); }
+.rules-scene .scroll-scene-copy .rules-sub {
+  grid-area: side / side / main / main; align-self: start; justify-self: end; max-width: none; white-space: nowrap;
+  writing-mode: vertical-rl; letter-spacing: .32em; line-height: 1.6;
+  margin: calc(clamp(12px, 7svh, 84px) + 1.6em) calc(clamp(4px, 10vw, 190px) + clamp(50px, 5.4vw, 90px) + 26px) 0 0;
+  font: 500 calc(clamp(16px, 1.35vw, 20px) * var(--text-scale, 1)) / 1.6 var(--tc-display);
+}
+
+/* Beats that carry hotspots: no transform and no will-change:transform, so their absolutely placed
+   children (lanterns, panels, steles) resolve against the full-stage copy box, not the beat. */
+.rules-scene :is(.rules-lanterns, .rules-steles)[data-beat] { transform: none; }
+.rules-scene :is(.rules-lanterns, .rules-steles)[data-beat-active] { will-change: opacity; }
+
+/* ---------- 卷二: lanterns. Each lantern is a button over the painted lantern; its panel is paper
+   lit by the lamp through the fog: no pointer line, the warm light itself joins them. ---------- */
+.rules-scene .rules-lanterns { align-self: end; max-width: min(24em, 40vw); }
+.rules-lantern {
+  position: absolute; left: 0; top: 0; width: 64px; height: 120px; padding: 0; border: 0; border-radius: 40% 40% 12px 12px;
+  background: transparent; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  visibility: hidden;
+}
+.rules-scene[data-hot~="lanterns"] .rules-lantern { visibility: visible; }
+/* The lamp: a warm radial glow on the lantern head. Day: faint on hover/focus, full when open.
+   Night: the painted lamp is already lit, so the glow breathes and grows when open. */
+.rules-lantern::before {
+  content: ""; position: absolute; left: 50%; top: 34%; width: 260%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(var(--r-glow), .9), rgba(var(--r-glow), .38) 38%, rgba(var(--r-glow), 0) 100%);
+  mix-blend-mode: normal; opacity: 0; scale: .7; transition: opacity .45s var(--tc-ease), scale .6s var(--tc-ease);
+}
+.rules-lantern:is(:hover, :focus-visible)::before { opacity: .38; scale: .9; }   /* day: a hint of warmth on the stone lamp */
+.rules-lantern[aria-expanded="true"]::before { opacity: .62; scale: 1.25; }
+.rules-scene[data-scene-theme="night"] .rules-lantern::before { mix-blend-mode: screen; opacity: .35; animation: rules-breathe 3.6s ease-in-out infinite; }
+.rules-scene[data-scene-theme="night"] .rules-lantern[aria-expanded="true"]::before { opacity: .95; scale: 1.6; animation: rules-flicker 2.3s steps(1, end) infinite, rules-breathe 3.6s ease-in-out infinite; }
+@keyframes rules-breathe { 50% { scale: 1.1; } }
+@keyframes rules-flicker { 0%, 100% { opacity: .95; } 37% { opacity: .78; } 41% { opacity: .98; } 68% { opacity: .86; } 71% { opacity: 1; } }
+.rules-lantern:focus-visible { outline: 2px dashed color-mix(in srgb, var(--r-ink) 70%, transparent); outline-offset: 4px; }
+/* The name floats over the lantern on hover/focus, written vertically like a tag on the post. */
+.rules-lantern-name {
+  position: absolute; left: 100%; top: 0; margin-left: 6px; writing-mode: vertical-rl; white-space: nowrap; letter-spacing: .24em;
+  font: 600 calc(14px * var(--text-scale, 1)) / 1 var(--tc-display); color: var(--r-ink); text-shadow: 0 0 10px var(--r-halo), 0 0 2px var(--r-halo);
+  opacity: 0; translate: 0 6px; transition: opacity .3s ease, translate .3s var(--tc-ease); pointer-events: none;
+}
+.rules-lantern[data-lantern="l"] .rules-lantern-name { left: auto; right: 100%; margin: 0 6px 0 0; }
+.rules-lantern:is(:hover, :focus-visible, [aria-expanded="true"]) .rules-lantern-name { opacity: 1; translate: 0 0; }
+
+.rules-lantern-panel {
+  position: absolute; inset: auto; left: 0; top: 0; margin: 0; width: min(380px, 40vw); max-height: none; overflow: visible;
+  padding: 26px 30px 24px; border: 0; color: var(--r-ink); background: transparent; isolation: isolate; overscroll-behavior: contain;
+  opacity: 0; translate: 0 10px; transition: opacity .5s var(--tc-ease), translate .6s var(--tc-ease);
+}
+/* Undo the site-wide Minecraft dialog skin (styles.css: frame, inset bevel, 9999px dimming shadow). */
+:is(.rules-lantern-panel, .rules-rubbing) { box-shadow: none; text-align: left; }
+.rules-lantern-panel[open] { display: block; }
+.rules-lantern-panel.is-on { opacity: 1; translate: 0 0; }
+/* Paper on the fog, brighter on the lamp side (--lamp-x/--lamp-y: the lantern, in panel %). Feathered
+   edges instead of a frame. */
+.rules-lantern-panel::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 90% 80% at var(--lamp-x, 0%) var(--lamp-y, 50%), rgba(var(--r-glow), .5), rgba(var(--r-glow), 0) 70%),
+    color-mix(in srgb, var(--r-paper) 90%, transparent);
+  -webkit-mask: radial-gradient(ellipse 72% 68% at 50% 50%, #000 58%, transparent 100%);
+  mask: radial-gradient(ellipse 72% 68% at 50% 50%, #000 58%, transparent 100%);
+  inset: -18% -16%;
+}
+/* The light leaving the lamp towards the paper (between lantern and panel), soft and additive. */
+.rules-lantern-beam {
+  position: absolute; left: 0; top: 0; width: 10px; height: 10px; pointer-events: none; z-index: 0; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--r-glow), .55), rgba(var(--r-glow), .16) 42%, rgba(var(--r-glow), 0) 100%);
+  mix-blend-mode: normal; opacity: 0; transition: opacity .6s var(--tc-ease);
+}
+.rules-lantern-beam.is-on { opacity: .45; }
+.rules-scene[data-scene-theme="night"] .rules-lantern-beam.is-on { opacity: 1; }
+.rules-scene[data-scene-theme="night"] .rules-lantern-beam { mix-blend-mode: screen; }
+.rules-lantern-panel h3 { margin: 0 0 12px; white-space: nowrap; font: 400 calc(clamp(24px, 2.2vw, 34px) * var(--text-scale, 1)) / 1.15 var(--tc-brush); letter-spacing: .06em; color: #26303a; text-shadow: none; }
+.rules-lantern-panel :is(p, li, b, span) { text-shadow: none !important; }
+.rules-scene .rules-lantern-panel p { margin: 0 0 12px; font: 500 calc(15px * var(--text-scale, 1)) / 1.85 var(--tc-sans); color: #3a434d; }
+.rules-lantern-panel .rule-alert { display: grid; gap: 6px; margin: 4px 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.rules-lantern-panel h3:focus { outline: none; }
+.rules-lantern-panel .rule-alert b { font: 700 calc(18px * var(--text-scale, 1)) / 1.4 var(--tc-display); color: var(--r-seal); }
+.rules-lantern-panel .rule-alert span { font: 500 calc(15px * var(--text-scale, 1)) / 1.8 var(--tc-sans); color: #3a434d; }
+.rules-lantern-panel .avoid-grid { list-style: none; margin: 4px 0 14px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+.rules-lantern-panel .avoid-grid li { position: relative; padding-left: 16px; font: 500 calc(14px * var(--text-scale, 1)) / 1.55 var(--tc-sans); color: #2f3740; }
+.rules-lantern-panel .avoid-grid li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--r-seal); opacity: .75; }
+.rules-scene .rules-lantern-panel .tip { background: none; border: 0; box-shadow: none; padding: 0; margin: 0; font-size: calc(13.5px * var(--text-scale, 1)); color: #57606a; }
+/* The paper keeps dark ink at night too: it is lit by the lamp. */
+.rules-scene[data-scene-theme="night"] .rules-lantern-panel { color: #26303a; }
+
+/* ---------- 卷三: the stele garden. Each <li> is laid over its painted stele (hit box = the li;
+   the stele's own outline = .rules-stele-shape). Title shows vertically above the stele. ---------- */
+.rules-scene .rules-steles { grid-area: side; align-self: start; justify-self: center; text-align: center; max-width: min(40em, 100%); }
+.rules-scene .rules-steles .scene-heading { margin-bottom: 6px; font-size: calc(clamp(40px, 4.4vw, 70px) * var(--text-scale, 1)); letter-spacing: .3em; text-indent: .3em; }
+.rules-tally { margin-top: 8px; font: 600 calc(13px * var(--text-scale, 1)) / 1 var(--tc-display); letter-spacing: .3em; color: var(--r-seal); text-shadow: 0 0 10px var(--r-halo); }
+.rules-tally b { font-size: 1.3em; }
+.rules-scene:not(.is-static) .rules-steles .rule-list { list-style: none; margin: 0; padding: 0; }
+/* styles.css skins .rule-list as a numbered table (counter, grid, top border, !important ink): not on the film. */
+.rules-scene:not(.is-static) .rules-steles .rule-list > li { display: block; border: 0; }
+.rules-scene:not(.is-static) .rules-steles .rule-list > li::before { content: none; }
+.rules-scene .rule-list b, .rules-scene .resident-welcome { color: var(--r-ink) !important; }
+/* While a stele is pointed at, the chapter heading steps back so the stele's title can rise into the sky. */
+.rules-steles > :is(h2, .rules-tally) { transition: opacity .3s ease; }
+.rules-steles:has(.rule-list > li:is(:hover, :focus-within)) > :is(h2, .rules-tally) { opacity: .12; }
+.rules-scene:not(.is-static) .rules-steles .rule-list > li {
+  position: absolute; left: 0; top: 0; width: 44px; height: 100px; margin: 0; padding: 0; visibility: hidden; text-shadow: none;
+}
+.rules-scene[data-hot~="steles"]:not(.is-static) .rules-steles .rule-list > li.is-placed { visibility: visible; }
+.rules-scene:not(.is-static) .rules-steles .rule-list > li > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rules-stele-hit { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rules-stele-hit:focus-visible { outline: none; }
+.rules-stele-shape {
+  position: absolute; left: var(--sl, 0); top: var(--st, 0); width: var(--sw, 20px); height: var(--sh, 80px); pointer-events: none;
+  border-radius: 46% 46% 3px 3px / 16% 16% 3px 3px; border: 1.5px solid color-mix(in srgb, var(--r-ink) 62%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--r-ink) 22%, transparent), inset 0 0 12px color-mix(in srgb, var(--r-ink) 14%, transparent);
+  opacity: 0; scale: 1.08; transition: opacity .35s ease, scale .45s var(--tc-ease);
+}
+.rules-scene[data-scene-theme="night"] .rules-stele-shape { border-color: rgba(238, 229, 208, .7); box-shadow: 0 0 16px rgba(var(--r-glow), .35); }
+.rules-steles li:is(:hover, :focus-within) .rules-stele-shape { opacity: 1; scale: 1; }
+.rules-scene:not(.is-static) .rules-steles .rule-list > li > b {
+  position: absolute; left: 50%; bottom: calc(100% - var(--st, 0px) + 10px); translate: -50% 8px; writing-mode: vertical-rl; white-space: nowrap;
+  font: 400 calc(clamp(20px, 1.7vw, 28px) * var(--text-scale, 1)) / 1 var(--tc-brush); letter-spacing: .16em; color: var(--r-ink);
+  text-shadow: 0 0 14px var(--r-halo), 0 0 3px var(--r-halo); opacity: 0; pointer-events: none; transition: opacity .3s ease, translate .4s var(--tc-ease);
+}
+.rules-steles li:is(:hover, :focus-within) > b { opacity: 1 !important; translate: -50% 0 !important; }
+/* A stele already rubbed carries a small vermilion dot at its top. */
+.rules-steles li.is-rubbed .rules-stele-shape::after {
+  content: ""; position: absolute; left: 50%; top: -12px; width: 8px; height: 8px; translate: -50% 0; border-radius: 2px; rotate: 8deg;
+  background: var(--r-seal); box-shadow: 0 0 0 1px color-mix(in srgb, var(--r-seal) 40%, transparent);
+}
+.rules-scene:not(.is-static) .rules-steles .rule-list > li.is-extra { position: static; visibility: visible; width: auto; height: auto; text-align: left; }
+.rules-scene:not(.is-static) .rules-steles .rule-list > li.is-extra > :is(b, span) { position: static; width: auto; height: auto; clip-path: none; opacity: 1; translate: none; writing-mode: horizontal-tb; white-space: normal; }
+.rules-steles li.is-extra :is(.rules-stele-hit, .rules-stele-shape) { display: none; }
+.rules-steles li.is-rubbed .rules-stele-shape { opacity: .55; scale: 1; border-color: transparent; box-shadow: none; }
+.rules-steles li.is-rubbed:is(:hover, :focus-within) .rules-stele-shape { opacity: 1; border-color: color-mix(in srgb, var(--r-ink) 62%, transparent); }
+
+/* ---------- 卷四: summit. Words for new residents on the sky, then the seal. ---------- */
+.rules-scene .rules-summit { grid-area: side / side / main / main; align-self: center; justify-self: start; max-width: min(31em, 46vw); }
+.rules-scene .rules-summit .scene-kicker { margin-bottom: 16px; font-size: calc(clamp(22px, 2vw, 30px) * var(--text-scale, 1)) !important; letter-spacing: .14em; }
+.rules-scene .rules-summit p { margin: 0 0 10px; font-size: calc(clamp(15px, 1.15vw, 18px) * var(--text-scale, 1)); line-height: 1.95; }
+.rules-scene .rules-summit .resident-welcome { color: var(--r-ink); font-weight: 600; font-size: calc(clamp(15px, 1.15vw, 18px) * var(--text-scale, 1)) !important; margin-top: 0; }   /* styles.css forces 20px !important */
+.rules-scene[data-scene-theme="night"] .rules-seal::before { border-color: #e07a62; }
+.rules-scene[data-scene-theme="night"] .rules-seal-label { color: #f09a82; }
+.rules-pass { display: flex; align-items: center; gap: 18px; margin: 22px 0 14px; }
+.rules-pass-side { display: grid; gap: 10px; }
+.rules-scene .rules-pass-line { margin: 0; font: 600 calc(16px * var(--text-scale, 1)) / 1.4 var(--tc-display); letter-spacing: .2em; color: var(--r-ink); }
+/* The seal: an empty red frame until stamped, then the red "已讀" (or "全碑" after all twelve rubbings). */
+.rules-seal {
+  position: relative; flex: none; width: 70px; height: 70px; padding: 0; border: 0; background: transparent; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.rules-seal::before {
+  content: ""; position: absolute; inset: 4px; border: 2px dashed color-mix(in srgb, var(--r-seal) 75%, transparent); border-radius: 6px; rotate: -5deg;
+  transition: rotate .3s ease, scale .3s ease;
+}
+.rules-seal:is(:hover, :focus-visible)::before { rotate: 0deg; scale: 1.05; }
+.rules-seal:focus-visible { outline: 3px solid var(--r-seal); outline-offset: 4px; border-radius: 8px; }
+.rules-seal-ink {
+  position: absolute; inset: 4px; display: grid; place-items: center; border-radius: 6px; rotate: -5deg;
+  writing-mode: vertical-rl; letter-spacing: .1em; color: #f6efe0; background: var(--r-seal);
+  font: 400 calc(23px * var(--text-scale, 1)) / 1 var(--tc-brush);
+  /* ink bleeding into the paper at the edge */
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--r-seal) 55%, transparent), 0 0 6px 1px color-mix(in srgb, var(--r-seal) 38%, transparent);
+  opacity: 0; scale: 1.6;
+}
+.rules-seal-label { position: absolute; inset: 0; display: grid; place-items: center; font: 600 calc(13px * var(--text-scale, 1)) / 1 var(--tc-display); letter-spacing: .3em; text-indent: .3em; color: var(--r-seal); }
+.rules-seal[aria-pressed="true"] .rules-seal-label { opacity: 0; }
+.rules-seal[aria-pressed="true"] .rules-seal-ink { opacity: 1; scale: 1; }
+.rules-seal.is-stamping .rules-seal-ink { animation: rules-stamp .48s cubic-bezier(.3, 1.5, .5, 1) both; }
+.rules-seal.is-stamping::after {   /* the paper flinches, ink spreads */
+  content: ""; position: absolute; inset: -6px; border-radius: 10px; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--r-seal) 30%, transparent), transparent);
+  animation: rules-bleed .7s ease-out both;
+}
+@keyframes rules-stamp { 0% { opacity: 0; scale: 1.9; rotate: -16deg; } 60% { opacity: 1; scale: .9; rotate: -4deg; } 100% { opacity: 1; scale: 1; rotate: -5deg; } }
+@keyframes rules-bleed { 0% { opacity: 0; scale: .6; } 40% { opacity: 1; } 100% { opacity: 0; scale: 1.25; } }
+.rules-pass-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.rules-scene[data-rules-js] .rules-pass-actions { visibility: hidden; opacity: 0; translate: -8px 0; transition: opacity .5s var(--tc-ease) .15s, translate .5s var(--tc-ease) .15s, visibility 0s linear .65s; }
+.rules-scene[data-rules-js] .rules-pass.is-sealed .rules-pass-actions { visibility: visible; opacity: 1; translate: 0 0; transition-delay: .2s, .2s, 0s; }
+.rules-btn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 6px; border: 1.5px solid var(--r-ink);
+  background: var(--r-ink); color: var(--r-halo); text-decoration: none; font: 700 calc(15px * var(--text-scale, 1)) / 1 var(--tc-display); letter-spacing: .1em;
+  transition: transform .2s ease, background-color .2s ease, color .2s ease;
+}
+.rules-btn.ghost { background: color-mix(in srgb, var(--r-halo) 55%, transparent); color: var(--r-ink); }
+.rules-btn:hover { transform: translateY(-2px); }
+.rules-btn:focus-visible { outline: 3px solid var(--r-seal); outline-offset: 3px; }
+.rules-scene .rules-fine { margin: 6px 0 0; max-width: 34em; font-size: calc(12.5px * var(--text-scale, 1)) !important; line-height: 1.8 !important; color: color-mix(in srgb, var(--r-body) 85%, transparent); }
+
+/* ---------- Static (reduced motion, Save-Data, film error, no JS): an ordinary readable page ---------- */
+.rules-scene.is-static .scroll-scene-copy { justify-content: start; padding-top: calc(var(--tc-topbar) + 32px); gap: 40px; max-width: 900px; margin: 0 auto; }
+.rules-scene.is-static .scroll-scene-stage { background: var(--r-paper); }
+.rules-scene.is-static .scroll-scene-poster { position: relative; height: 46svh; inset: auto; }
+.rules-scene.is-static .rules-sub { writing-mode: horizontal-tb; margin: 0; white-space: normal; }
+.rules-scene.is-static .rules-lantern { display: none; }
+.rules-scene.is-static .rules-lantern-panel { position: static; display: block; width: auto; max-height: none; opacity: 1; translate: none; padding: 18px 0; overflow: visible; }
+.rules-scene.is-static .rules-lantern-panel::before { display: none; }
+.rules-scene.is-static .rules-lantern-beam { display: none; }
+.rules-scene.is-static :is(.rules-lanterns, .rules-steles, .rules-summit) { max-width: none; text-align: left; align-self: stretch; }
+.rules-scene.is-static .scroll-scene-copy > :is(h1, .rules-sub) { align-self: start; }
+.rules-scene.is-static .rules-steles .rule-list { display: grid; gap: 14px; padding-left: 1.6em; }
+.rules-scene.is-static .rules-steles .rule-list b { display: block; font: 700 calc(18px * var(--text-scale, 1)) / 1.5 var(--tc-display); }
+.rules-scene.is-static .rules-steles .rule-list span { font: 500 calc(15.5px * var(--text-scale, 1)) / 1.85 var(--tc-sans); color: var(--r-body); }
+.rules-scene.is-static .rules-tally { display: none; }
+/* Plain typography, never a tinted box with a coloured bar down its left edge. */
+.rules-scene :is(.rule-alert, .tip) { display: block; margin: 12px 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.rules-scene .rule-alert > :is(b, span) { display: block; }
+.rules-scene.is-static .rules-steles .rule-list > li { border: 0; padding: 10px 0; }
+@media (scripting: none) {
+  .rules-scene .rules-steles .rule-list { display: grid; gap: 14px; text-align: left; }
+  .rules-scene .rules-lantern-panel { position: static; opacity: 1; translate: none; width: auto; }
+}
+
+/* ---------- Phones (portrait films) ---------- */
+@media (max-aspect-ratio: 3/4) {
+  .rules-scene .scroll-scene-copy h1.rules-title { justify-self: start; margin: clamp(8px, 4svh, 40px) 0 0 4vw; }
+  .rules-scene .scroll-scene-copy .rules-sub { justify-self: start; margin: calc(clamp(8px, 4svh, 40px) + 1.4em) 0 0 calc(4vw + clamp(44px, 13vw, 64px) + 18px); font-size: calc(15px * var(--text-scale, 1)); }
+  .rules-scene .rules-lanterns { max-width: none; }
+  /* Phones: the panel may scroll, so the lit paper is painted on the panel itself (a pseudo-element
+     would be clipped into a hard box) and its edges are feathered with a mask. */
+  .rules-lantern-panel { width: auto; padding: 22px 22px; overflow: auto;
+    background: radial-gradient(ellipse 90% 70% at var(--lamp-x, 50%) var(--lamp-y, 0%), rgba(var(--r-glow), .42), rgba(var(--r-glow), 0) 70%), color-mix(in srgb, var(--r-paper) 93%, transparent);
+    -webkit-mask: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent), linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    mask: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent), linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .rules-lantern-panel::before { display: none; }
+  .rules-lantern-panel .avoid-grid { gap: 4px 12px; }
+  .rules-lantern-panel .avoid-grid li { font-size: calc(13px * var(--text-scale, 1)); }
+  .rules-scene .rules-lantern-panel p { font-size: calc(14px * var(--text-scale, 1)); line-height: 1.7; }
+  .rules-scene .rules-steles .scene-heading { font-size: calc(clamp(34px, 11vw, 48px) * var(--text-scale, 1)); }
+  .rules-scene .rules-summit { align-self: start; max-width: none; position: relative; isolation: isolate; }
+  .rules-scene .rules-summit::before { content: ""; position: absolute; z-index: -1; inset: -6% -8%; pointer-events: none;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--r-halo) 70%, transparent), color-mix(in srgb, var(--r-halo) 34%, transparent) 70%, transparent); }
+  .rules-scene .rules-summit p { font-size: calc(14.5px * var(--text-scale, 1)); line-height: 1.75; margin-bottom: 6px; }
+  .rules-scene .rules-summit .scene-kicker { margin-bottom: 8px; }
+  .rules-pass { margin: 12px 0 8px; gap: 14px; }
+  .rules-seal { width: 62px; height: 62px; }
+}
+@media (max-aspect-ratio: 3/4) and (max-height: 700px) {
+  .rules-scene .rules-summit p { font-size: calc(13.5px * var(--text-scale, 1)); line-height: 1.62; margin-bottom: 4px; }
+  .rules-scene .rules-fine { font-size: 11.5px !important; line-height: 1.6 !important; }
+}
+
+/* ---------- Single-stele view: rubbing (rules-rubbing.js) ---------- */
+.rules-rubbing {
+  --r-ink: #27303a; --r-paper: #efe7d3; --r-seal: #a83c2e; --r-fog: 242, 236, 221;
+  position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: transparent; color: var(--r-ink); overflow: hidden;
+}
+.rules-rubbing[data-theme="night"] { --r-fog: 16, 27, 46; }
+.rules-rubbing::backdrop { background: transparent; }
+.rules-rubbing-scene { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 0 0; transition: transform .95s var(--tc-ease); }
+/* Fog closes in around the stele: blur + paper (or night) wash with a clear hole at the stele. */
+.rules-rubbing-fog {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .8s var(--tc-ease);
+  background: rgba(var(--r-fog), .62); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+  -webkit-mask: radial-gradient(ellipse var(--hw, 90px) var(--hh, 200px) at var(--hx, 30%) var(--hy, 50%), transparent 55%, #000 100%);
+  mask: radial-gradient(ellipse var(--hw, 90px) var(--hh, 200px) at var(--hx, 30%) var(--hy, 50%), transparent 55%, #000 100%);
+}
+.rules-rubbing.is-in .rules-rubbing-fog { opacity: 1; }
+.rules-rubbing-sheet {
+  position: absolute; right: max(5vw, 24px); top: 50%; width: min(540px, 44vw); height: min(80svh, 640px); translate: 24px -50%;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 14px; padding: 26px 26px 18px;
+  opacity: 0; transition: opacity .7s var(--tc-ease) .25s, translate .8s var(--tc-ease) .25s; isolation: isolate;
+}
+.rules-rubbing.is-in .rules-rubbing-sheet { opacity: 1; translate: 0 -50%; }
+/* Rice paper: warm fibres and a deckled edge, no frame. */
+.rules-rubbing-sheet::before {
+  content: ""; position: absolute; inset: 0; z-index: -2; border-radius: 3px;
+  background:
+    repeating-linear-gradient(93deg, rgba(120, 100, 70, .035) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(-4deg, rgba(120, 100, 70, .03) 0 1px, transparent 1px 11px),
+    var(--r-paper);
+  box-shadow: 0 18px 50px rgba(40, 32, 20, .22), 0 2px 6px rgba(40, 32, 20, .12);
+  -webkit-mask: radial-gradient(130% 110% at 50% 50%, #000 70%, transparent 100%);
+  mask: radial-gradient(130% 110% at 50% 50%, #000 70%, transparent 100%);
+}
+.rules-rubbing-stone { position: relative; isolation: isolate; min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 26px; padding: 22px 24px; }
+.rules-rubbing-ink { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; border-radius: 2px; }
+.rules-rubbing-ink:focus-visible { outline: 2px dashed var(--r-seal); outline-offset: 4px; }
+/* Inscription: paper-coloured, faintly embossed; it reads only where ink has been rubbed over it. */
+.rules-rubbing-sheet :is(.rules-rubbing-title, .rules-rubbing-body) {
+  color: var(--r-paper); text-shadow: 1px 1px 0 rgba(60, 48, 30, .26), -1px -1px 0 rgba(255, 255, 255, .7); pointer-events: none; user-select: none;
+}
+.rules-rubbing-sheet.is-done :is(.rules-rubbing-title, .rules-rubbing-body) { user-select: text; text-shadow: none; }
+.rules-rubbing-title {
+  margin: 0; writing-mode: vertical-rl; letter-spacing: .22em; white-space: nowrap;
+  font: 400 calc(clamp(40px, 4vw, 62px) * var(--text-scale, 1)) / 1 var(--tc-brush);
+}
+.rules-rubbing-no { display: block; margin-bottom: .6em; font: 600 calc(14px * var(--text-scale, 1)) / 1 var(--tc-display); letter-spacing: .3em; }
+.rules-rubbing-body { align-self: center; overflow: auto; margin: 0; font: 600 calc(clamp(17px, 1.45vw, 21px) * var(--text-scale, 1)) / 2.05 var(--tc-display); letter-spacing: .04em; }
+.rules-rubbing-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 10px; }
+.rules-rubbing-sheet.is-done .rules-rubbing button { font: 700 calc(14px * var(--text-scale, 1)) / 1 var(--tc-display); letter-spacing: .1em; cursor: pointer; }
+.rules-rubbing-auto { min-height: 40px; padding: 0 14px; border: 1.5px solid var(--r-ink); border-radius: 6px; background: transparent; color: var(--r-ink); }
+.rules-rubbing-sheet.is-done .rules-rubbing-auto { visibility: hidden; }
+/* Little vermilion stamp lands in the corner when the rubbing is finished. */
+.rules-rubbing-stamp {
+  position: absolute; right: 16px; bottom: 64px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 4px; rotate: -8deg;
+  background: var(--r-seal); color: #f6efe0; font: 400 22px / 1 var(--tc-brush); opacity: 0; scale: 1.8; pointer-events: none;
+}
+.rules-rubbing-sheet.is-done .rules-rubbing-stamp { opacity: .92; scale: 1; transition: opacity .3s ease .1s, scale .45s cubic-bezier(.3, 1.5, .5, 1) .1s; }
+.rules-rubbing-nav { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; align-items: center; gap: 8px;
+  padding: 6px; border-radius: 999px; background: color-mix(in srgb, var(--r-paper) 82%, transparent); box-shadow: 0 6px 22px rgba(30, 24, 14, .16);
+  opacity: 0; transition: opacity .6s ease .4s; }
+.rules-rubbing.is-in .rules-rubbing-nav { opacity: 1; }
+.rules-rubbing-nav button { min-width: 44px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--r-ink); }
+.rules-rubbing-nav button:hover { background: color-mix(in srgb, var(--r-ink) 9%, transparent); }
+.rules-rubbing-count { white-space: nowrap; min-width: 5.5em; text-align: center; font: 600 calc(13px * var(--text-scale, 1)) / 1 var(--tc-display); letter-spacing: .2em; }
+.rules-rubbing-close { position: absolute; top: max(16px, env(safe-area-inset-top)); right: max(16px, 2vw); width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: color-mix(in srgb, var(--r-paper) 82%, transparent); color: var(--r-ink); font-size: 22px !important; }
+.rules-rubbing :is(button):focus-visible { outline: 3px solid var(--r-seal); outline-offset: 2px; }
+@media (max-aspect-ratio: 3/4), (max-width: 760px) {
+  .rules-rubbing-sheet { left: 14px; right: 14px; top: auto; bottom: 84px; width: auto; height: min(52svh, 460px); translate: 0 24px;
+    gap: 10px; padding: 16px 16px 14px; }
+  .rules-rubbing-stone { gap: 0 16px; padding: 16px; }
+  .rules-rubbing.is-in .rules-rubbing-sheet { translate: 0 0; }
+  .rules-rubbing-title { font-size: calc(clamp(32px, 9vw, 44px) * var(--text-scale, 1)); }
+  .rules-rubbing-body { font-size: calc(15.5px * var(--text-scale, 1)); line-height: 1.85; }
+  .rules-rubbing-stamp { bottom: 58px; right: 12px; width: 32px; height: 32px; font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rules-lantern::before, .rules-lantern-panel, .rules-stele-shape, .rules-rubbing-scene, .rules-rubbing-fog, .rules-rubbing-sheet, .rules-rubbing-nav { transition: none !important; animation: none !important; }
+  .rules-seal.is-stamping .rules-seal-ink, .rules-seal.is-stamping::after { animation: none !important; }
+}
+
+/* The static page sits on light paper whatever the hour: day palette. */
+.rules-scene.is-static { --r-ink: #27303a; --r-body: #3c4651; --r-halo: var(--tc-paper); background: var(--tc-paper); }

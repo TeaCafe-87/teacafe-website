@@ -22,6 +22,10 @@
  * flags the pinned stage (data-scene-pinned) so it paints on top. A scene more than ~1.5 screens
  * away sleeps: its renderer, frames, decoder and live layers are released, and it remounts
  * before it comes back into view, so a long page never holds every scene's media at once.
+ *
+ * Day/night: a manifest may add `sources.night.{desktop,mobile}` (rules-01). The scene then follows
+ * the site theme (localStorage 'teacafe-theme', else Taipei 18:00-06:00) and its 'teacafe-theme'
+ * event, swaps film and poster at the same scroll position, and sets data-scene-theme on the section.
  */
 (() => {
   'use strict';
@@ -36,6 +40,15 @@
   const lowData = () => Boolean(navigator.connection?.saveData) || /(^|-)2g$/.test(navigator.connection?.effectiveType || '')
     || (navigator.deviceMemory || 8) <= 1;
   const override = new URLSearchParams(location.search).get('renderer');
+  // Day/night, same rule as the home film (home-journey.js): a saved choice wins, else Taipei 18:00-06:00.
+  const taipeiHour = () => Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
+  function nightNow() {
+    let pref = 'auto';
+    try { pref = localStorage.getItem('teacafe-theme') || 'auto'; } catch { /* storage blocked */ }
+    if (pref === 'day' || pref === 'night') return pref === 'night';
+    const h = taipeiHour();
+    return h >= 18 || h < 6;
+  }
 
   // Beat envelope: 0 -> 1 over the first `edge` of its range, holds, 1 -> 0 over the last `edge`.
   // Pure function of progress, so reversing the scroll reverses the animation exactly.
@@ -318,6 +331,10 @@
       document.addEventListener('visibilitychange', this.onVisibility);
       reducedQuery.addEventListener('change', this.sync);
       portraitQuery.addEventListener('change', this.sync);
+      if (m.sources.night) {        // a scene with night films follows the theme setting and the clock
+        addEventListener('teacafe-theme', this.sync);
+        this.clock = setInterval(() => { if (this.theme() !== this.themeShown) this.mount(); }, 60000);
+      }
       this.motionObserver = new MutationObserver(this.sync);
       this.motionObserver.observe(root, { attributes: true, attributeFilter: ['data-motion'] });
       this.io = new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; if (this.visible) this.queue(); });
@@ -340,7 +357,7 @@
       if (!r || !src) return null;
       if (r.video) {
         const v = r.video;
-        return { image: v.readyState >= 2 ? v : null, frame: Math.round(v.currentTime * this.manifest.fps), size: src.size || [v.videoWidth, v.videoHeight], focus: src.focus, fit: src.fit, masks: src.masks, maskSize: src.maskSize, variant: this.variant };
+        return { image: v.readyState >= 2 ? v : null, frame: Math.round(v.currentTime * this.manifest.fps), size: src.size || [v.videoWidth, v.videoHeight], focus: src.focus, fit: src.fit, masks: src.masks, maskSize: src.maskSize, variant: this.variant, theme: this.themeShown };
       }
       return { image: r.images[r.drawn] || null, frame: r.drawn, size: src.size, focus: src.focus, fit: src.fit, masks: src.masks, maskSize: src.maskSize, variant: this.variant };
     }
@@ -383,12 +400,18 @@
       let still = reduced() || lowData() || this.failed;
       const variant = portraitQuery.matches ? 'mobile' : 'desktop';
       this.variant = variant;
-      const src = this.manifest.sources[variant] || {};
+      const theme = this.theme();
+      this.themeShown = theme;
+      if (this.manifest.sources.night) this.section.dataset.sceneTheme = theme;
+      const set = theme === 'night' ? this.manifest.sources.night : this.manifest.sources;
+      const src = set[variant] || {};
+      this.posters(set);
       let kind = override || this.manifest.renderer?.[variant] || 'video';
       if (!src[kind]) kind = src.frames ? 'frames' : src.video ? 'video' : '';   // use whatever the scene ships
       if (!kind) still = true;
       this.section.classList.toggle('is-static', still);
-      const key = still ? 'static' : `${variant}:${kind}`;
+      // Day and night films share one camera, so a theme switch remounts at the same scroll position.
+      const key = still ? 'static' : `${theme}:${variant}:${kind}`;
       if (key === this.mountedKey) return this.queue();
       this.mountedKey = key;
       this.renderer?.destroy();
@@ -405,6 +428,15 @@
       }
       this.attachLayers();
       this.queue();
+    }
+    theme() { return this.manifest?.sources.night && nightNow() ? 'night' : 'day'; }
+    // The <picture> poster follows the theme too (its <source> is the portrait poster).
+    posters(set) {
+      const img = this.stage.querySelector('.scroll-scene-poster');
+      if (!img || !set.desktop?.poster) return;
+      const source = img.parentElement?.querySelector('source');
+      if (source && set.mobile?.poster && !source.srcset.endsWith(set.mobile.poster)) source.srcset = set.mobile.poster;
+      if (!img.src.endsWith(set.desktop.poster)) img.src = set.desktop.poster;
     }
     progress() {
       const r = this.section.getBoundingClientRect();
@@ -496,6 +528,8 @@
       document.removeEventListener('visibilitychange', this.onVisibility);
       reducedQuery.removeEventListener('change', this.sync);
       portraitQuery.removeEventListener('change', this.sync);
+      removeEventListener('teacafe-theme', this.sync);
+      clearInterval(this.clock);
       this.motionObserver?.disconnect();
       this.io?.disconnect();
       this.awakeIo?.disconnect();

@@ -27,3 +27,4 @@ jobs:
           node tests/brand-icon.mjs
           node tests/home-featured.mjs
           node tests/wiki-reader.mjs
+          node tests/rules-scene.mjs
