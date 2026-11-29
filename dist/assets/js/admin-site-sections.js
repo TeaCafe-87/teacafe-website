@@ -11,7 +11,7 @@
   const anchor = form.elements.anchor;
   const labels = {
     wiki: { start: '入門與帳號', travel: '移動與家園', progress: '職業與成長', economy: '經濟與道具', activities: '活動與探索', extras: '更多玩法' },
-    rules: { intro: '伺服器介紹', features: '伺服器特色', basic: '基本遊玩規則', automation: '生電與自動化', 'new-residents': '給新居民的話' }
+    rules: { automation: '石燈籠・避免事項', basic: '碑林・十二條規則', 'new-residents': '登頂・給新居民的話' }
   };
   const cache = new Map();
   const channel = 'BroadcastChannel' in window ? new BroadcastChannel('teacafe-site-copy') : null;

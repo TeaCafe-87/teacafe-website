@@ -39,8 +39,9 @@ assert.match(js, /journey-night-/);
 assert.match(js, /Asia\/Taipei/);
 assert.match(js, /teacafe-theme/);
 // Content pages ride the v1 film as a fixed, scroll-scrubbed background, until a page gets its own
-// scene (scroll-scene.js): the Wiki has its Blender flight, the others still share the film.
-for (const page of ['rules', 'news', 'forum', 'gallery', 'supporters', 'careers', 'market']) {
+// scene (scroll-scene.js): the Wiki has its Blender flight, the rules page its ink scroll (rules-01,
+// tests/rules-scene.mjs), the others still share the film.
+for (const page of ['news', 'forum', 'gallery', 'supporters', 'careers', 'market']) {
   const doc = read(`${page}.html`);
   assert.match(doc, /<main class="page[^"]*" data-journey><div class="page-backdrop" aria-hidden="true">/, `${page}: backdrop`);
   assert.ok(doc.includes('src="/assets/video/journey.mp4"') && doc.includes('/assets/js/home-journey.js'), `${page}: film + driver`);

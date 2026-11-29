@@ -1,0 +1,29 @@
+{
+  "id": "rules-01",
+  "chapter": "rules",
+  "title": "伺服器規則：登山長卷",
+  "version": "2026-11-29",
+  "note": "Film and camera from docs/scenes/rules-01/HANDOFF.md (tools/rules-video/render.py). 480 frames at 30 fps; progress p -> frame round(p * 479). Day and night share one camera, so rules-scene.js uses the day camera.json of the layout for both themes. Stations (p): title 0-.06, lanterns .27-.36, gate transition .40-.555 (no copy), steles .70-.84, summit .97-1.",
+  "fps": 30,
+  "frames": 480,
+  "renderer": { "desktop": "video", "mobile": "video" },
+  "sources": {
+    "desktop": { "video": "/assets/scenes/rules-01/rules-day-desktop.mp4", "poster": "/assets/scenes/rules-01/rules-day-desktop-start.webp", "size": [1600, 900], "focus": [0.5, 0.5] },
+    "mobile": { "video": "/assets/scenes/rules-01/rules-day-portrait.mp4", "poster": "/assets/scenes/rules-01/rules-day-portrait-start.webp", "size": [810, 1440], "focus": [0.5, 0.5] },
+    "night": {
+      "desktop": { "video": "/assets/scenes/rules-01/rules-night-desktop.mp4", "poster": "/assets/scenes/rules-01/rules-night-desktop-start.webp", "size": [1600, 900], "focus": [0.5, 0.5] },
+      "mobile": { "video": "/assets/scenes/rules-01/rules-night-portrait.mp4", "poster": "/assets/scenes/rules-01/rules-night-portrait-start.webp", "size": [810, 1440], "focus": [0.5, 0.5] }
+    }
+  },
+  "rulesCamera": {
+    "desktop": "/assets/scenes/rules-01/rules-day-desktop.camera.json",
+    "mobile": "/assets/scenes/rules-01/rules-day-portrait.camera.json"
+  },
+  "beats": [
+    { "id": "title", "from": 0, "to": 0.13, "edge": 0.3, "why": "stream, pine, foot of the steps: title only" },
+    { "id": "cue", "from": 0, "to": 0.05 },
+    { "id": "lanterns", "from": 0.22, "to": 0.41, "edge": 0.22, "why": "the lantern pair; each lantern opens its panel" },
+    { "id": "steles", "from": 0.62, "to": 0.9, "edge": 0.18, "why": "camera layer B: the twelve steles, one rule each" },
+    { "id": "summit", "from": 0.93, "to": 1, "edge": 0.45, "why": "peak, pavilion, sun/moon: words for new residents + the seal" }
+  ]
+}

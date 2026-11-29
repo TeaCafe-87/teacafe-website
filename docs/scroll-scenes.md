@@ -27,7 +27,7 @@
 - **renderer**：`frames`（WebP 影格序列畫到 canvas）或 `video`（MP4 currentTime，seek 不重疊）。在 JSON 依桌機／手機設定，可用 `?renderer=video|frames` 覆寫。
 - **影格編號**：每個場景的檔案從 `0001` 開始。索引 `i = round(p × (frames − 1))` 對應檔案 `i + 1`；MP4 跳到 `i / fps` 秒。
 - **退回靜態**：`prefers-reduced-motion`、`html[data-motion="reduced"]`、Save-Data／2G、`navigator.deviceMemory ≤ 1`、素材錯誤 → `.is-static`：海報 + 依序排列的文字，區塊回到自然高度、不重疊。尚未啟動的後段場景在開機時就標成靜態，頁面不會跳動。無 JS 由 `<noscript>` 樣式處理。
-- **只有白天**：日夜輪替只屬於首頁影片。場景頁永遠是白天素材，不套假夜色濾鏡，也不改寫使用者的日夜偏好。
+- **日夜**：預設只有白天素材，不套假夜色濾鏡，也不改寫使用者的日夜偏好。manifest 若有 `sources.night.{desktop,mobile}`（目前只有 rules-01），場景就跟首頁同一套規則（`teacafe-theme` 設定，`auto` 時台灣時間 18:00–06:00），收到 `teacafe-theme` 事件或跨過整點時在同一捲動位置換片與海報，區塊加上 `data-scene-theme`。
 
 ### 多場景串接（wiki-01 → 02 → 03）
 
@@ -220,3 +220,15 @@ BENCH_FLAGS=--force-prefers-reduced-motion python tools/bench-server.py desktop 
 - 錦鯉是程序化外形（已改良）；水面折射只用輕微晃動近似。
 - 快速導覽的時長固定（約 4.6 s），網路很慢時以「等起點影格最多 3 秒、否則直接開介面」降級；途中尚未載入的影格會停在最近一格，不會倒退。
 - `/api/*`（登入、Discord、伺服器狀態）在純靜態伺服器不可用；需要 Cloudflare Pages 本機環境（wrangler）才能驗證。
+
+## 七、規則頁：水墨長卷（rules-01）
+
+交接：`docs/scenes/rules-01/HANDOFF.md`；影片與鏡頭：`tools/rules-video/render.py`。檔案：`rules.html`、`data/scenes/rules-01.json`、`assets/js/rules-scene.js`（熱點、燈籠、碑、印）、`assets/js/rules-rubbing.js`（單碑拓印）、`assets/js/rules-live.js`（白天鳥群、夜晚燈火與星月）、`assets/css/rules-scene.css`、`tests/rules-scene.mjs`。
+
+- **四卷**：卷一大標（0–.13）→ 卷二石燈籠（.22–.41）→ 牌坊轉場（無文字）→ 卷三「規則」十二座碑（.62–.90）→ 卷四給新居民的話＋蓋印（.93–1）。停靠點 `0.03,0.315,0.77,1`。頁面只放使用者提供的文字，不加說明句。
+- **熱點**：camera.json 的 u/v 依每格鏡頭 `[cx, cy, w, layer]` 投影（`x = (u−cx)/w·W + W/2`，`y = (v−cy)·paintingAspect/w·W + H/2`），再套 `object-fit: cover`。用 `requestVideoFrameCallback` 的實際顯示格；seek 結束後若回呼沒來，退回 `currentTime`。日夜共用同一份鏡頭。燈籠只在 layer A 且 p∈[.22,.40]、石碑只在 layer B 且 p∈[.62,.90] 可點（門洞階段不可點）。第一次到站時燈籠／石碑各亮一次，之後滑鼠移上才亮。水墨游標（ink-fluid `exclude`）不在按鈕、連結上作用。
+- **燈籠**：`<dialog>`（非 modal）。沒有 JS 時帶 `open` 直接顯示；有 JS 時開啟才 `show()`，靜態模式由 CSS 顯示。滑鼠移上燈籠頭出現一圈燈光。桌機在燈籠同側的霧上，旁邊放不下時改在同側上方或下方；手機全寬、放在空間較大的一側，必要時框內捲動。
+- **石碑**：第 n 條規則＝第 n 座碑（`<li>` 疊在碑上，熱區延伸到相鄰碑的中點、最多 60 px）。滑鼠移上：碑身亮起、墨線輪廓＋碑頂直書標題。超過碑數的規則照順序列在後面、不可點。手機 375 px 寬時直式影片左右各裁約 40 px，最左的碑在畫面外，可用鍵盤或拓印檢視的箭頭走到。
+- **拓印**：modal `<dialog>`。凍結當下影格、放大到那座碑（最多 3.2 倍，原畫偏軟），其餘沉入霧中。碑文用紙色印在宣紙上，滑鼠滑過（不用按住）或手指拖曳上墨，墨刷很寬，覆蓋約四成就自動拓完；點一下、Enter 或「直接拓好」也行；reduced-motion 直接完成。標題永遠單行直書（依碑高縮字）。碑兩側的箭頭、← →、滾輪、左右滑換碑；Esc／× ／點空白處返回，焦點回到該碑。網址 `#rule-n` 可直接開啟。
+- **印**：拓過的碑記在 `localStorage['teacafe-rules-rubbed']`（碑頂留朱點）。卷四蓋印記在 `teacafe-rules-sealed`；十二座都拓過時印文由「已讀」變「全碑」。只是儀式，不送後端。
+- **書法字**：`tools/build-title-font.py` 會收錄 `<li><b>` 規則標題、燈籠標題與 JS 設定的印文。改規則標題後重跑。
