@@ -508,7 +508,8 @@
       }
       let pending = false;
       if (this.renderer && this.visible) pending = this.renderer.draw(this.shown);
-      if (this.shown !== target || pending) this.queue();
+      // `moving` too: one more tick after the camera lands clears it (else the ink cursor stays off).
+      if (this.shown !== target || pending || moving) this.queue();
     }
     fail() {
       this.failed = true;

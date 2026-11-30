@@ -64,9 +64,13 @@ assert.match(scene, /teacafe-rules-rubbed/);
 assert.ok(!/fetch\([^)]*(sealed|rubbed)/.test(scene), 'the seal is not sent anywhere');
 assert.match(scene, /try \{ return localStorage\.getItem\(key\); \} catch/);
 
-// Rubbing: modal dialog (page inert), nav paused, #rule-n shareable, keyboard walk.
+// Rubbing and lantern scrolls: modal dialogs that keep the topbar hidden ([data-scene-panel]),
+// #rule-n shareable, keyboard walk, no scratch-off or "直接拓好" button.
 assert.match(rubbing, /showModal\(\)/);
-assert.match(rubbing, /data-journey-paused/);
+assert.match(rubbing, /dataset\.scenePanel/);
+assert.doesNotMatch(rubbing, /直接拓好|autoRub/);
+assert.match(read('assets/js/rules-scene.js'), /panel\.dataset\.scenePanel/);
+assert.match(read('assets/js/journey-nav.js'), /dialog\[open\]:not\(\[data-scene-panel\]\)/);
 assert.match(rubbing, /#rule-\$\{index \+ 1\}/);
 assert.match(rubbing, /ArrowLeft/);
 assert.match(css, /prefers-reduced-motion: reduce/);

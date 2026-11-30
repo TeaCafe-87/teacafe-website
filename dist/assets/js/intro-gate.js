@@ -17,11 +17,13 @@
   var put = function (store, key, value) { try { window[store].setItem(key, value); } catch (e) { /* private mode */ } };
   var home = body.classList.contains('ink-home');
 
-  if (home) {
-    var pref = get('localStorage', 'teacafe-theme') || 'auto';
-    var hour = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
-    body.classList.toggle('theme-night', pref === 'night' || (pref === 'auto' && (hour >= 18 || hour < 6)));
-  }
+  // Day/night (settings, else Taipei 18:00-06:00): the home films and, on every page, the topbar
+  // (html[data-site-theme]; app.js keeps it current).
+  var pref = get('localStorage', 'teacafe-theme') || 'auto';
+  var hour = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
+  var night = pref === 'night' || (pref === 'auto' && (hour >= 18 || hour < 6));
+  root.dataset.siteTheme = night ? 'night' : 'day';
+  if (home) body.classList.toggle('theme-night', night);
 
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion === 'reduced';
   var arriving = get('sessionStorage', 'teacafe-arrive') === '1';
