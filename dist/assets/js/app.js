@@ -597,6 +597,18 @@ $$('.auth-required').forEach((button) => button.addEventListener("click", async 
   toast("目前尚未開放購買");
 }));
 
+// Day/night for the topbar on every page (intro-gate.js sets it before the first paint): follows the
+// settings switch and, on 自動, the Taipei clock.
+const siteTheme = () => {
+  let pref = "auto";
+  try { pref = localStorage.getItem("teacafe-theme") || "auto"; } catch { /* storage blocked */ }
+  const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Taipei", hour: "numeric", hourCycle: "h23" }).format(new Date()));
+  document.documentElement.dataset.siteTheme = pref === "night" || (pref === "auto" && (hour >= 18 || hour < 6)) ? "night" : "day";
+};
+siteTheme();
+addEventListener("teacafe-theme", siteTheme);
+setInterval(siteTheme, 60000);
+
 // The navigation stays fixed after the opening reveal.
 const topbar = $(".topbar");
 if (topbar) {
