@@ -36,7 +36,7 @@ assert.match(html, /<canvas class="journey-overlay" data-journey-live>/);
 assert.match(html, /<canvas class="ink-fluid" data-ink-fluid>/);
 for (const act of ['data-p="0.31,0.41"', 'data-p="0.58,0.67"', 'data-p="0.9,1"']) assert.ok(html.includes(act), `act anchor ${act} missing`);
 assert.match(js, /journey-night-/);
-assert.match(js, /TeaSettings\.night\(\)/);   // the Taipei rule lives in site-settings.js (tests/site-settings.mjs)
+assert.match(js, /Asia\/Taipei/);
 assert.match(js, /teacafe-theme/);
 // Content pages ride the v1 film as a fixed, scroll-scrubbed background, until a page gets its own
 // scene (scroll-scene.js): the Wiki has its Blender flight, the rules page its ink scroll (rules-01,

@@ -28,4 +28,3 @@ jobs:
           node tests/home-featured.mjs
           node tests/wiki-reader.mjs
           node tests/rules-scene.mjs
-          node tests/site-settings.mjs

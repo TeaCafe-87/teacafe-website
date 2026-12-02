@@ -27,7 +27,14 @@
   const poster = journey.querySelector('.journey-poster');
   const liveCanvas = journey.querySelector('[data-journey-live]');
   const fluidCanvas = journey.querySelector('[data-ink-fluid]');
-  const isNight = () => window.TeaSettings.night();
+  const taipeiHour = () => Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
+  const isNight = () => {
+    let pref = 'auto';
+    try { pref = localStorage.getItem('teacafe-theme') || 'auto'; } catch {}
+    if (pref === 'day' || pref === 'night') return pref === 'night';
+    const h = taipeiHour();
+    return h >= 18 || h < 6;
+  };
   let base = '';
   const pickBase = () => (isNight() ? 'journey-night-' : 'journey-') + (innerWidth / innerHeight <= 0.75 ? 'portrait' : 'desktop');
   let live = null;

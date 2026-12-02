@@ -184,15 +184,11 @@ precision highp float; in vec2 vUv; out vec4 o; ${['ink', 'show', 'seed'].includ
     addEventListener('touchend', onTouchEnd, { passive: true });
     addEventListener('resize', resize, { passive: true });
 
-    let uploadedAt = -1;
     function upload() {
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       gl.bindTexture(gl.TEXTURE_2D, videoTex);
-      // A paused, scrubbed <video> only changes picture when its time changes: skip the costly
-      // full-frame upload otherwise (a <canvas> source cannot tell, so it always uploads).
-      const at = isCanvas ? NaN : media.currentTime;
-      if (mediaReady() && (fresh || at !== uploadedAt)) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, media); uploadedAt = at; }
+      if (mediaReady()) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, media);
       const live = opts.overlay;
       const hasOverlay = live && !live.hidden && live.width > 1;
       if (hasOverlay) {

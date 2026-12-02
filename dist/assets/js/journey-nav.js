@@ -130,10 +130,9 @@
     function updateTopbar() {
       if (!topbar || document.body.classList.contains('site-intro-pending')) return;
       const inHero = scrollY < heroY();
-      // A menu, the settings/login dialogs or a page panel (pinTopbar) keep it in place; a scene's
-      // own panels (lantern scroll, stele view: [data-scene-panel]) leave it hidden.
+      // A menu, the settings/login dialogs or a page panel (pinTopbar) keep it in place.
       const engaged = topbar.matches(':hover, :focus-within') || topbar.querySelector('details[open]')
-        || document.querySelector('dialog[open]:not([data-scene-panel])') || (opts.pinTopbar && opts.pinTopbar());
+        || document.querySelector('dialog[open]') || (opts.pinTopbar && opts.pinTopbar());
       const show = inHero || engaged || performance.now() < peekUntil;
       topbar.classList.toggle('topbar-hidden', !show);
       clearTimeout(topbarTimer);

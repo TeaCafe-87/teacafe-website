@@ -70,7 +70,7 @@ document.body.insertAdjacentHTML("beforeend", `
     <h3 id="prm-ui-h">介面</h3>
     <div class="prm-row"><div class="prm-text"><b>文字大小</b><small>標題與內文按比例調整</small></div><div class="prm-seg" id="text-size-seg" role="group" aria-label="文字大小"></div></div>
     <div class="prm-row"><div class="prm-text"><b>文字樣式</b></div><div class="prm-seg" id="font-style-seg" role="group" aria-label="文字樣式"></div></div>
-    <div class="prm-row"><div class="prm-text"><b>日夜</b><small>自動：台灣時間 18:00–06:00 為夜晚</small></div><div class="prm-seg" id="theme-seg" role="group" aria-label="首頁山水日夜"></div></div>
+    <div class="prm-row"><div class="prm-text"><b>首頁山水</b><small>自動：台灣時間 18:00–06:00 為夜晚</small></div><div class="prm-seg" id="theme-seg" role="group" aria-label="首頁山水日夜"></div></div>
     <div class="prm-row"><div class="prm-text"><b>頁面開場動畫</b><small>新版本首次造訪仍會播放一次</small></div><button type="button" class="prm-switch" id="intro-switch" role="switch" aria-checked="true" aria-label="頁面開場動畫"><span class="prm-knob"></span></button></div>
   </section>
   <section class="prm-group" aria-labelledby="prm-acct-h">
@@ -103,9 +103,9 @@ const musicAudio = new Audio("/audio/" + encodeURIComponent("山居吟.mp3"));
 musicAudio.preload = "none";
 musicAudio.loop = true;
 
-let musicOn = TeaSettings.get("musicOn") !== "false";
+let musicOn = localStorage.getItem("teacafe-music-on") !== "false";
 
-let musicVol = Math.max(0, Math.min(100, Number(TeaSettings.get("musicVol") ?? 18) || 0));
+let musicVol = Math.max(0, Math.min(100, Number(localStorage.getItem("teacafe-music-vol") ?? 18) || 0));
 let audioUnlocked = false;
 musicAudio.addEventListener("loadedmetadata", () => {
   if (resumeMusicTime > 0 && resumeMusicTime < musicAudio.duration - 1) musicAudio.currentTime = resumeMusicTime;
@@ -133,9 +133,9 @@ document.addEventListener("keydown", unlockAudio, { once: true });
 
 // Functional interface settings.
 const textScaleOptions = ["normal", "125", "150", "200"];
-const savedScale = TeaSettings.get("textSize");
+const savedScale = localStorage.getItem("teacafe-text-size");
 let textScale = textScaleOptions.includes(savedScale) ? savedScale : savedScale === "large" ? "125" : "normal";
-let pixelText = TeaSettings.get("fontStyle") === "pixel";
+let pixelText = localStorage.getItem("teacafe-font-style") === "pixel";
 function applyInterfaceSettings() {
   document.documentElement.dataset.textSize = textScale;
   document.documentElement.dataset.fontStyle = pixelText ? "pixel" : "normal";
@@ -333,7 +333,7 @@ function renderMusic() {
 }
 function toggleMusic() {
   musicOn = !musicOn;
-  TeaSettings.set("musicOn", musicOn);
+  localStorage.setItem("teacafe-music-on", String(musicOn));
   renderMusic();
   if (musicOn) { audioUnlocked = true; startMusic(); } else stopMusic();
 }
@@ -348,16 +348,16 @@ if (volumeHost && window.TeaVolumeBars) window.TeaVolumeBars(volumeHost, {
   onInput: (value) => {
     musicVol = value;
     if (musicValueOut) musicValueOut.textContent = String(value);
-    TeaSettings.set("musicVol", value);
+    localStorage.setItem("teacafe-music-vol", String(value));
     musicAudio.volume = value / 100;
   }
 });
 const introSwitch = $("#intro-switch");
-let introEnabled = TeaSettings.get("intro") !== "false";
+let introEnabled = localStorage.getItem("teacafe-intro-enabled") !== "false";
 setSwitch(introSwitch, introEnabled);
 introSwitch?.addEventListener("click", () => {
   introEnabled = !introEnabled;
-  TeaSettings.set("intro", introEnabled);
+  localStorage.setItem("teacafe-intro-enabled", String(introEnabled));
   setSwitch(introSwitch, introEnabled);
 });
 function buildSegment(host, options, setter) {
@@ -373,34 +373,25 @@ function buildSegment(host, options, setter) {
 }
 buildSegment($("#text-size-seg"), [["normal", "標準"], ["125", "125%"], ["150", "150%"], ["200", "200%"]], (value) => {
   textScale = value;
-  TeaSettings.set("textSize", value);
+  localStorage.setItem("teacafe-text-size", value);
 });
 buildSegment($("#font-style-seg"), [["normal", "一般"], ["pixel", "像素"]], (value) => {
   pixelText = value === "pixel";
-  TeaSettings.set("fontStyle", value);
+  localStorage.setItem("teacafe-font-style", value);
 });
-// Day/night for the whole site (films, topbar): every page reads TeaSettings and listens for teacafe-theme.
+// Home film day/night: home-journey.js reads the same key and listens for the event.
 const themeOptions = ["auto", "day", "night"];
-const savedTheme = TeaSettings.get("theme");
+const savedTheme = localStorage.getItem("teacafe-theme");
 let homeTheme = themeOptions.includes(savedTheme) ? savedTheme : "auto";
 const paintTheme = () => $$('#theme-seg [data-value]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === homeTheme)));
 buildSegment($("#theme-seg"), [["auto", "自動"], ["day", "白天"], ["night", "夜晚"]], (value) => {
   homeTheme = value;
-  TeaSettings.set("theme", value);
+  localStorage.setItem("teacafe-theme", value);
+  dispatchEvent(new Event("teacafe-theme"));
 });
 $("#theme-seg")?.addEventListener("click", paintTheme);
 paintTheme();
 applyInterfaceSettings();
-// A signed-in visitor's saved settings arrived from another device (TeaSettings.sync): adopt them.
-addEventListener("teacafe-settings", ({ detail: { name, value } }) => {
-  if (name === "textSize") textScale = textScaleOptions.includes(value) ? value : "normal";
-  else if (name === "fontStyle") pixelText = value === "pixel";
-  else if (name === "theme") { homeTheme = themeOptions.includes(value) ? value : "auto"; paintTheme(); }
-  else if (name === "intro") { introEnabled = value !== "false"; setSwitch(introSwitch, introEnabled); }
-  else if (name === "musicVol") { musicVol = Math.max(0, Math.min(100, Number(value) || 0)); musicAudio.volume = musicVol / 100; if (musicValueOut) musicValueOut.textContent = String(musicVol); }
-  else if (name === "musicOn" && (value !== "false") !== musicOn) { musicOn = value !== "false"; renderMusic(); if (!musicOn) stopMusic(); else if (audioUnlocked) startMusic(); }
-  applyInterfaceSettings();
-});
 
 $$('[data-copy]').forEach((button) => button.addEventListener("click", async () => {
   const value = button.dataset.copy === "SERVER_IP" ? "teacafe.xyz" : button.dataset.copy;
@@ -519,7 +510,6 @@ async function loadAuth() {
   } catch {
     authState = { authenticated: false };
   }
-  if (authState.authenticated) TeaSettings.sync();
   $$('[data-official-link]').forEach(link => { link.hidden = !authState.is_official; });
   const menuAuth = $('[data-settings-discord]');
   if (menuAuth) menuAuth.textContent = authState.authenticated ? 'Discord 帳號' : 'Discord 登入';
@@ -606,13 +596,6 @@ $$('.auth-required').forEach((button) => button.addEventListener("click", async 
   if (!authState.authenticated) { openAuth(event); return; }
   toast("目前尚未開放購買");
 }));
-
-// Day/night for the topbar on every page (intro-gate.js sets it before the first paint): follows the
-// settings switch and, on 自動, the Taipei clock.
-const siteTheme = () => { document.documentElement.dataset.siteTheme = TeaSettings.night() ? "night" : "day"; };
-siteTheme();
-addEventListener("teacafe-theme", siteTheme);
-setInterval(siteTheme, 60000);
 
 // The navigation stays fixed after the opening reveal.
 const topbar = $(".topbar");
