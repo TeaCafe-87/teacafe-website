@@ -11,7 +11,7 @@ const rubbing = read('assets/js/rules-rubbing.js');
 const css = read('assets/css/rules-scene.css');
 
 // The page is one scroll scene with stops at the station midpoints; the gate gets no stop.
-assert.match(html, /<section class="scroll-scene rules-scene" data-scroll-scene="\/data\/scenes\/rules-01\.json" data-scene-stops="0\.03,0\.315,0\.77,1"/);
+assert.match(html, /<section class="scroll-scene rules-scene" data-scroll-scene="\/data\/scenes\/rules-01\.json" data-scene-stops="0\.315,0\.77,1"/);
 for (const js of ['scroll-scene.js', 'journey-nav.js', 'scene-journey.js', 'ink-fluid.js', 'rules-live.js', 'rules-rubbing.js', 'rules-scene.js', 'site-copy-core.js', 'site-copy-public.js']) {
   assert.ok(html.includes(`/assets/js/${js}`), `rules: ${js}`);
 }

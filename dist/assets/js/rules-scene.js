@@ -194,6 +194,37 @@
   // ---------------------------------------------------------------- film, camera, frame on screen
   const cameras = {};
   let scene = null, cam = null, camKey = '', video = null, presented = -1, rvfcId = 0;
+  // Resolve each chapter destination from the film's current geometry on every press.
+  const wayfinding = section.querySelector('.rules-wayfinding');
+  const chapterButtons = [...section.querySelectorAll('[data-rules-stop]')];
+  const chapterHint = section.querySelector('[data-rules-hint]');
+  let currentChapter = -1, currentHint = '';
+  for (const button of chapterButtons) button.addEventListener('click', () => {
+    if (!scene || section.classList.contains('is-static')) return;
+    const p = Number(button.dataset.rulesStop);
+    const y = p === 0 ? 0 : scene.scrollAt(p);
+    window.TeaSceneJourney?.nav.glide(y);
+  });
+  function updateWayfinding(still) {
+    if (!wayfinding) return;
+    wayfinding.hidden = still || !window.TeaSceneJourney;
+    if (wayfinding.hidden) return;
+    const p = scene.progress();
+    // Change the chapter at the next beat's entrance, rather than halfway through a long flight.
+    const chapter = p < LANTERN_P[0] ? 0 : p < STELE_P[0] ? 1 : p < .93 ? 2 : 3;
+    if (chapter !== currentChapter) {
+      currentChapter = chapter;
+      chapterButtons.forEach((b, i) => {
+        if (i === chapter) b.setAttribute('aria-current', 'step');
+        else b.removeAttribute('aria-current');
+      });
+    }
+    const hint = hot.includes('lanterns') ? '點選石燈，查看機器守則'
+      : hot.includes('steles') ? '點選石碑，拓讀十二條居民守則'
+      : p >= .97 ? '點選印框，留下你的已讀印記'
+      : p <= .06 ? '向下捲動，前往機器守則' : '沿石階前行，也可點選下方章節';
+    if (hint !== currentHint) { currentHint = hint; chapterHint.textContent = hint; }
+  }
   const view = { w: 0, h: 0 };
   function measure() { const r = stage.getBoundingClientRect(); view.w = r.width; view.h = r.height; dirty = true; }
   let dirty = true;
@@ -327,6 +358,7 @@
         if (hot.includes('steles')) placeSteles(f);
       }
     } else setHot('');
+    updateWayfinding(still);
     // Ambient world (rules-live.js): world time keeps moving whichever way the page scrolls.
     if (!live && liveCanvas && window.TeaRulesLive && !still) live = window.TeaRulesLive.attach(liveCanvas);
     if (live) {
