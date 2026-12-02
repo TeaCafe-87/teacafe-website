@@ -40,8 +40,8 @@
 .rules-scene :is(.rules-lanterns, .rules-steles)[data-beat] { transform: none; }
 .rules-scene :is(.rules-lanterns, .rules-steles)[data-beat-active] { will-change: opacity; }
 
-/* ---------- 卷二: lanterns. Each lantern is a button over the painted lantern; its panel is paper
-   lit by the lamp through the fog: no pointer line, the warm light itself joins them. ---------- */
+/* ---------- 卷二: lanterns. Each lantern is a button over the painted lantern: hover lights the lamp;
+   a click unrolls its hanging scroll in the middle of the screen over a veil of mist. ---------- */
 .rules-scene .rules-lanterns { align-self: end; max-width: min(24em, 40vw); }
 .rules-lantern {
   position: absolute; left: 0; top: 0; width: 64px; height: 120px; padding: 0; border: 0; border-radius: 40% 40% 12px 12px;
@@ -49,63 +49,51 @@
   visibility: hidden;
 }
 .rules-scene[data-hot~="lanterns"] .rules-lantern { visibility: visible; }
-/* The lamp: a warm radial glow on the lantern head. Day: faint on hover/focus, full when open.
-   Night: the painted lamp is already lit, so the glow breathes and grows when open. */
+/* The lamp: a warm glow on the lantern head that comes on under the pointer (the "press me" sign).
+   Night: the painted lamp is already lit, so the glow breathes and flares on hover. */
 .rules-lantern::before {
   content: ""; position: absolute; left: 50%; top: 34%; width: 260%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(var(--r-glow), .9), rgba(var(--r-glow), .38) 38%, rgba(var(--r-glow), 0) 100%);
-  mix-blend-mode: normal; opacity: 0; scale: .7; transition: opacity .45s var(--tc-ease), scale .6s var(--tc-ease);
+  background: radial-gradient(closest-side, rgba(var(--r-glow), .95), rgba(var(--r-glow), .42) 38%, rgba(var(--r-glow), 0) 100%);
+  opacity: 0; scale: .7; transition: opacity .4s var(--tc-ease), scale .5s var(--tc-ease);
 }
-.rules-lantern:is(:hover, :focus-visible)::before { opacity: .7; scale: 1.05; }   /* day: the stone lamp warms up */
-.rules-lantern[aria-expanded="true"]::before { opacity: .62; scale: 1.25; }
+.rules-lantern:is(:hover, :focus-visible, [aria-expanded="true"])::before { opacity: .9; scale: 1.15; }
 .rules-scene[data-scene-theme="night"] .rules-lantern::before { mix-blend-mode: screen; opacity: .35; animation: rules-breathe 3.6s ease-in-out infinite; }
-.rules-scene[data-scene-theme="night"] .rules-lantern[aria-expanded="true"]::before { opacity: .95; scale: 1.6; animation: rules-flicker 2.3s steps(1, end) infinite, rules-breathe 3.6s ease-in-out infinite; }
+.rules-scene[data-scene-theme="night"] .rules-lantern:is(:hover, :focus-visible, [aria-expanded="true"])::before { opacity: 1; scale: 1.6; animation: rules-flicker 2.3s steps(1, end) infinite, rules-breathe 3.6s ease-in-out infinite; }
+/* At the lantern stop the lamps keep pulsing in turn (the "press me" sign), until one is pointed at. */
+.rules-scene[data-hot~="lanterns"] .rules-lantern:not(:hover, :focus-visible, [aria-expanded="true"])::before { animation: rules-hint-lamp 2.6s ease-in-out infinite; }
+.rules-scene[data-hot~="lanterns"] .rules-lantern[data-lantern="r"]::before { animation-delay: 1.3s; }
+@keyframes rules-hint-lamp { 0%, 100% { opacity: .12; scale: .75; } 40% { opacity: .85; scale: 1.1; } }
 @keyframes rules-breathe { 50% { scale: 1.1; } }
 @keyframes rules-flicker { 0%, 100% { opacity: .95; } 37% { opacity: .78; } 41% { opacity: .98; } 68% { opacity: .86; } 71% { opacity: 1; } }
-.rules-lantern:focus-visible { outline: none; }   /* the ring of light is the focus mark */
+.rules-lantern:focus-visible { outline: none; }   /* the lit lamp is the focus mark */
 .rules-lantern-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* A ring of lamplight round the lantern head on hover: the clear "this can be pressed" signal. */
-.rules-lantern::after {
-  content: ""; position: absolute; left: 50%; top: 34%; width: 150%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
-  border: 2px solid rgba(var(--r-glow), .95); box-shadow: 0 0 18px 4px rgba(var(--r-glow), .55), inset 0 0 14px rgba(var(--r-glow), .45);
-  opacity: 0; scale: .8; transition: opacity .3s ease, scale .45s var(--tc-ease);
-}
-.rules-lantern:is(:hover, :focus-visible)::after { opacity: 1; scale: 1; }
-.rules-lantern[aria-expanded="true"]::after { opacity: .5; scale: 1.15; }
-.rules-scene.is-hint-lanterns .rules-lantern::after { animation: rules-hint-ring 1.3s ease-in-out 2; }
-.rules-scene.is-hint-lanterns .rules-lantern[data-lantern="r"]::after { animation-delay: .35s; }
-@keyframes rules-hint-ring { 0%, 100% { opacity: 0; scale: .8; } 45% { opacity: 1; scale: 1.05; } }
 
+/* The scroll: rice paper in the middle of the screen, unrolling downwards. */
 .rules-lantern-panel {
-  position: absolute; inset: auto; left: 0; top: 0; margin: 0; width: min(380px, 40vw); max-height: none; overflow: visible;
-  padding: 32px 36px 28px; border: 0; color: var(--r-ink); background: transparent; isolation: isolate; overscroll-behavior: contain;
-  opacity: 0; translate: 0 10px; transition: opacity .5s var(--tc-ease), translate .6s var(--tc-ease);
+  position: fixed; inset: 0; margin: auto; width: min(660px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 48px);
+  overflow: auto; overscroll-behavior: contain; padding: clamp(28px, 4vw, 48px) clamp(22px, 4vw, 52px) clamp(26px, 3.6vw, 44px);
+  border: 0; border-radius: 3px; color: var(--r-ink); isolation: isolate;
+  background:
+    repeating-linear-gradient(93deg, rgba(120, 100, 70, .035) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(-4deg, rgba(120, 100, 70, .03) 0 1px, transparent 1px 11px),
+    #f1e9d6;
+  clip-path: inset(0 0 100% 0); opacity: 0;
+  transition: clip-path .6s var(--tc-ease), opacity .3s ease;
 }
+.rules-lantern-panel.is-on { clip-path: inset(0); opacity: 1; }
+.rules-lantern-panel::backdrop { background: rgba(var(--r-fog, 242, 236, 221), .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); opacity: 0; transition: opacity .4s ease; }
+.rules-lantern-panel.is-on::backdrop { opacity: 1; }
+.rules-scene[data-scene-theme="night"] .rules-lantern-panel::backdrop { background: rgba(10, 18, 32, .6); }
 /* Undo the site-wide Minecraft dialog skin (styles.css: frame, inset bevel, 9999px dimming shadow). */
 :is(.rules-lantern-panel, .rules-rubbing) { box-shadow: none; text-align: left; }
-.rules-lantern-panel[open] { display: block; }
-.rules-lantern-panel.is-on { opacity: 1; translate: 0 0; }
-/* Paper on the fog, brighter on the lamp side (--lamp-x/--lamp-y: the lantern, in panel %). Feathered
-   edges instead of a frame. */
-.rules-lantern-panel::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(ellipse 90% 80% at var(--lamp-x, 0%) var(--lamp-y, 50%), rgba(var(--r-glow), .5), rgba(var(--r-glow), 0) 70%),
-    color-mix(in srgb, var(--r-paper) 90%, transparent);
-  -webkit-mask: radial-gradient(ellipse 72% 68% at 50% 50%, #000 58%, transparent 100%);
-  mask: radial-gradient(ellipse 72% 68% at 50% 50%, #000 58%, transparent 100%);
-  inset: -18% -16%;
+.rules-lantern-panel.is-on { box-shadow: 0 24px 70px rgba(20, 16, 10, .28); }
+.rules-lantern-close {
+  position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: #3a434d; font: 400 26px / 1 var(--tc-sans) !important; cursor: pointer;
 }
-/* The light leaving the lamp towards the paper (between lantern and panel), soft and additive. */
-.rules-lantern-beam {
-  position: absolute; left: 0; top: 0; width: 10px; height: 10px; pointer-events: none; z-index: 0; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(var(--r-glow), .55), rgba(var(--r-glow), .16) 42%, rgba(var(--r-glow), 0) 100%);
-  mix-blend-mode: normal; opacity: 0; transition: opacity .6s var(--tc-ease);
-}
-.rules-lantern-beam.is-on { opacity: .45; }
-.rules-scene[data-scene-theme="night"] .rules-lantern-beam.is-on { opacity: 1; }
-.rules-scene[data-scene-theme="night"] .rules-lantern-beam { mix-blend-mode: screen; }
-.rules-lantern-panel h3 { margin: 0 0 12px; white-space: nowrap; font: 400 calc(clamp(28px, 2.5vw, 40px) * var(--text-scale, 1)) / 1.15 var(--tc-brush); letter-spacing: .06em; color: #26303a; text-shadow: none; }
+.rules-lantern-close:hover { background: rgba(43, 49, 56, .08); }
+.rules-lantern-close:focus-visible { outline: 2px solid var(--r-seal); outline-offset: 2px; }
+.rules-lantern-panel h3 { margin: 0 0 16px; padding-right: 36px; white-space: nowrap; font: 400 calc(clamp(28px, 2.5vw, 40px) * var(--text-scale, 1)) / 1.15 var(--tc-brush); letter-spacing: .06em; color: #26303a; text-shadow: none; }
 .rules-lantern-panel :is(p, li, b, span) { text-shadow: none !important; }
 .rules-scene .rules-lantern-panel p { margin: 0 0 14px; font: 500 calc(16.5px * var(--text-scale, 1)) / 1.9 var(--tc-sans); color: #3a434d; }
 .rules-lantern-panel .rule-alert { display: grid; gap: 6px; margin: 4px 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
@@ -150,9 +138,16 @@
   border-color: rgba(246, 236, 210, .95); background: rgba(var(--r-glow), .16); box-shadow: 0 0 0 4px rgba(var(--r-glow), .22), 0 0 28px 6px rgba(var(--r-glow), .45);
 }
 .rules-steles .rules-stele-hit { cursor: pointer; }
-/* First arrival: the stones light one after another, left to right. */
-.rules-scene.is-hint-steles .rules-steles li .rules-stele-shape { animation: rules-hint-stele 1.1s ease-in-out calc(var(--i, 0) * .14s) 1 both; }
-@keyframes rules-hint-stele { 0%, 100% { opacity: 0; scale: 1.08; } 45% { opacity: 1; scale: 1; } }
+/* At the garden stop a light keeps running across the unrubbed stones, left to right. */
+.rules-scene[data-hot~="steles"] .rules-steles li:not(.is-rubbed, :hover, :focus-within) .rules-stele-shape {
+  animation: rules-hint-stele 4.2s ease-in-out calc(var(--i, 0) * .16s) infinite both;
+  border-width: 2px; border-color: color-mix(in srgb, var(--r-ink) 90%, transparent);
+  background: rgba(var(--r-glow), .32); box-shadow: 0 0 0 3px rgba(var(--r-glow), .35), 0 0 30px 8px rgba(var(--r-glow), .7);
+}
+.rules-scene[data-scene-theme="night"][data-hot~="steles"] .rules-steles li:not(.is-rubbed, :hover, :focus-within) .rules-stele-shape {
+  border-color: rgba(246, 236, 210, .95); background: rgba(var(--r-glow), .18); box-shadow: 0 0 0 3px rgba(var(--r-glow), .25), 0 0 28px 6px rgba(var(--r-glow), .5);
+}
+@keyframes rules-hint-stele { 0%, 30%, 100% { opacity: 0; scale: 1.08; } 12% { opacity: .9; scale: 1; } }
 .rules-scene[data-scene-theme="night"] .rules-stele-shape { border-color: rgba(238, 229, 208, .7); box-shadow: 0 0 16px rgba(var(--r-glow), .35); }
 .rules-steles li:is(:hover, :focus-within) .rules-stele-shape { opacity: 1; scale: 1; }
 .rules-scene:not(.is-static) .rules-steles .rule-list > li > b {
@@ -191,6 +186,9 @@
   transition: rotate .3s ease, scale .3s ease;
 }
 .rules-seal:is(:hover, :focus-visible)::before { rotate: 0deg; scale: 1.05; }
+/* The empty frame breathes until it is stamped. */
+.rules-seal:not([aria-pressed="true"], :hover, :focus-visible)::before { animation: rules-hint-seal 2.4s ease-in-out infinite; }
+@keyframes rules-hint-seal { 0%, 100% { scale: 1; box-shadow: 0 0 0 0 transparent; } 50% { scale: 1.08; box-shadow: 0 0 18px 2px color-mix(in srgb, var(--r-seal) 40%, transparent); } }
 .rules-seal:focus-visible { outline: 3px solid var(--r-seal); outline-offset: 4px; border-radius: 8px; }
 .rules-seal-ink {
   position: absolute; inset: 4px; display: grid; place-items: center; border-radius: 6px; rotate: -5deg;
@@ -229,9 +227,8 @@
 .rules-scene.is-static .scroll-scene-poster { position: relative; height: 46svh; inset: auto; }
 .rules-scene.is-static .rules-sub { writing-mode: horizontal-tb; margin: 0; white-space: normal; }
 .rules-scene.is-static .rules-lantern { display: none; }
-.rules-scene.is-static .rules-lantern-panel { position: static; display: block; width: auto; max-height: none; opacity: 1; translate: none; padding: 18px 0; overflow: visible; }
-.rules-scene.is-static .rules-lantern-panel::before { display: none; }
-.rules-scene.is-static .rules-lantern-beam { display: none; }
+.rules-scene.is-static .rules-lantern-panel { position: static; display: block; width: auto; max-height: none; opacity: 1; clip-path: none; background: none; padding: 18px 0; overflow: visible; }
+.rules-scene.is-static .rules-lantern-close { display: none; }
 .rules-scene.is-static :is(.rules-lanterns, .rules-steles, .rules-summit) { max-width: none; text-align: left; align-self: stretch; }
 .rules-scene.is-static .scroll-scene-copy > :is(h1, .rules-sub) { align-self: start; }
 .rules-scene.is-static .rules-steles .rule-list { display: grid; gap: 14px; padding-left: 1.6em; }
@@ -243,7 +240,7 @@
 .rules-scene.is-static .rules-steles .rule-list > li { border: 0; padding: 10px 0; }
 @media (scripting: none) {
   .rules-scene .rules-steles .rule-list { display: grid; gap: 14px; text-align: left; }
-  .rules-scene .rules-lantern-panel { position: static; opacity: 1; translate: none; width: auto; }
+  .rules-scene .rules-lantern-panel { position: static; opacity: 1; clip-path: none; width: auto; }
 }
 
 /* ---------- Phones (portrait films) ---------- */
@@ -251,17 +248,9 @@
   .rules-scene .scroll-scene-copy h1.rules-title { justify-self: start; margin: clamp(8px, 4svh, 40px) 0 0 4vw; }
   .rules-scene .scroll-scene-copy .rules-sub { justify-self: start; margin: calc(clamp(8px, 4svh, 40px) + 1.4em) 0 0 calc(4vw + clamp(44px, 13vw, 64px) + 18px); font-size: calc(15px * var(--text-scale, 1)); }
   .rules-scene .rules-lanterns { max-width: none; }
-  /* Phones: the panel may scroll, so the lit paper is painted on the panel itself (a pseudo-element
-     would be clipped into a hard box) and its edges are feathered with a mask. */
-  .rules-lantern-panel { width: auto; padding: 22px 22px; overflow: auto;
-    background: radial-gradient(ellipse 90% 70% at var(--lamp-x, 50%) var(--lamp-y, 0%), rgba(var(--r-glow), .42), rgba(var(--r-glow), 0) 70%), color-mix(in srgb, var(--r-paper) 93%, transparent);
-    -webkit-mask: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent), linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent);
-    mask: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent), linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent);
-    -webkit-mask-composite: source-in; mask-composite: intersect; }
-  .rules-lantern-panel::before { display: none; }
-  .rules-lantern-panel .avoid-grid { gap: 4px 12px; }
-  .rules-lantern-panel .avoid-grid li { font-size: calc(13px * var(--text-scale, 1)); }
-  .rules-scene .rules-lantern-panel p { font-size: calc(14px * var(--text-scale, 1)); line-height: 1.7; }
+  .rules-lantern-panel .avoid-grid { grid-template-columns: 1fr; gap: 6px; }
+  .rules-lantern-panel .avoid-grid li { font-size: calc(14.5px * var(--text-scale, 1)); }
+  .rules-scene .rules-lantern-panel p { font-size: calc(15px * var(--text-scale, 1)); line-height: 1.8; }
   .rules-scene .rules-steles { justify-self: center; }
   .rules-scene .rules-steles .scene-heading { writing-mode: horizontal-tb; margin: clamp(8px, 4svh, 40px) 0 0; font-size: calc(clamp(34px, 11vw, 48px) * var(--text-scale, 1)); }
   .rules-scene .rules-summit { align-self: start; max-width: none; position: relative; isolation: isolate; }
@@ -295,7 +284,7 @@
 .rules-rubbing.is-in .rules-rubbing-fog { opacity: 1; }
 .rules-rubbing-sheet {
   position: absolute; right: max(5vw, 24px); top: 50%; width: min(540px, 44vw); height: min(80svh, 640px); translate: 24px -50%;
-  display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 14px; padding: 26px 26px 18px;
+  display: grid; grid-template-rows: minmax(0, 1fr); padding: 26px;
   opacity: 0; transition: opacity .7s var(--tc-ease) .25s, translate .8s var(--tc-ease) .25s; isolation: isolate;
 }
 .rules-rubbing.is-in .rules-rubbing-sheet { opacity: 1; translate: 0 -50%; }
@@ -311,28 +300,27 @@
   mask: radial-gradient(130% 110% at 50% 50%, #000 70%, transparent 100%);
 }
 .rules-rubbing-stone { position: relative; isolation: isolate; min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 26px; padding: 22px 24px; }
-.rules-rubbing-ink { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; border-radius: 2px; }
-.rules-rubbing-ink:focus-visible { outline: 2px dashed var(--r-seal); outline-offset: 4px; }
-/* Inscription: paper-coloured, faintly embossed; it reads only where ink has been rubbed over it. */
-.rules-rubbing-sheet :is(.rules-rubbing-title, .rules-rubbing-body) {
-  color: var(--r-paper); text-shadow: 1px 1px 0 rgba(60, 48, 30, .26), -1px -1px 0 rgba(255, 255, 255, .7); pointer-events: none; user-select: none;
+.rules-rubbing-ink { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; border-radius: 2px; pointer-events: none; }
+/* The rubbing comes off the stone top to bottom: a soft ink edge runs down the sheet. */
+.rules-rubbing-stone {
+  -webkit-mask: linear-gradient(#000 calc(var(--wash, 0%) - 12%), transparent var(--wash, 0%)); mask: linear-gradient(#000 calc(var(--wash, 0%) - 12%), transparent var(--wash, 0%));
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
 }
-.rules-rubbing-sheet.is-done :is(.rules-rubbing-title, .rules-rubbing-body) { user-select: text; text-shadow: none; }
+@property --wash { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+.rules-rubbing-sheet.is-done .rules-rubbing-stone { --wash: 112%; animation: rules-wash .85s cubic-bezier(.3, .7, .3, 1) .15s both; }
+@keyframes rules-wash { from { --wash: 0%; } to { --wash: 112%; } }
+.rules-rubbing-sheet :is(.rules-rubbing-title, .rules-rubbing-body) { color: var(--r-paper); text-shadow: none; }
 .rules-rubbing-title {
   margin: 0; writing-mode: vertical-rl; letter-spacing: .22em; white-space: nowrap;
   font: 400 calc(clamp(40px, 4vw, 62px) * var(--text-scale, 1)) / 1 var(--tc-brush);
 }
 .rules-rubbing-body { align-self: center; overflow: auto; margin: 0; font: 600 calc(clamp(17px, 1.45vw, 21px) * var(--text-scale, 1)) / 2.05 var(--tc-display); letter-spacing: .04em; }
-.rules-rubbing-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 10px; }
-.rules-rubbing-sheet.is-done .rules-rubbing button { font: 700 calc(14px * var(--text-scale, 1)) / 1 var(--tc-display); letter-spacing: .1em; cursor: pointer; }
-.rules-rubbing-auto { min-height: 40px; padding: 0 14px; border: 1.5px solid var(--r-ink); border-radius: 6px; background: transparent; color: var(--r-ink); }
-.rules-rubbing-sheet.is-done .rules-rubbing-auto { visibility: hidden; }
 /* Little vermilion stamp lands in the corner when the rubbing is finished. */
 .rules-rubbing-stamp {
-  position: absolute; right: 16px; bottom: 64px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 4px; rotate: -8deg;
+  position: absolute; right: 14px; bottom: 14px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 4px; rotate: -8deg;
   background: var(--r-seal); color: #f6efe0; font: 400 22px / 1 var(--tc-brush); opacity: 0; scale: 1.8; pointer-events: none;
 }
-.rules-rubbing-sheet.is-done .rules-rubbing-stamp { opacity: .92; scale: 1; transition: opacity .3s ease .1s, scale .45s cubic-bezier(.3, 1.5, .5, 1) .1s; }
+.rules-rubbing-sheet.is-done .rules-rubbing-stamp { opacity: .92; scale: 1; transition: opacity .3s ease .9s, scale .45s cubic-bezier(.3, 1.5, .5, 1) .9s; }
 .rules-rubbing-arrow {
   position: absolute; left: 0; top: 0; width: 56px; height: 72px; translate: -50% -50%; padding: 0; border: 0; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(var(--r-fog), .7), rgba(var(--r-fog), 0)); color: var(--r-ink); cursor: pointer;
@@ -349,15 +337,16 @@
 .rules-rubbing :is(button):focus-visible { outline: 3px solid var(--r-seal); outline-offset: 2px; }
 @media (max-aspect-ratio: 3/4), (max-width: 760px) {
   .rules-rubbing-sheet { left: 14px; right: 14px; top: auto; bottom: 84px; width: auto; height: min(52svh, 460px); translate: 0 24px;
-    gap: 10px; padding: 16px 16px 14px; }
+    padding: 16px; }
   .rules-rubbing-stone { gap: 0 16px; padding: 16px; }
   .rules-rubbing.is-in .rules-rubbing-sheet { translate: 0 0; }
   .rules-rubbing-title { font-size: calc(clamp(32px, 9vw, 44px) * var(--text-scale, 1)); }
   .rules-rubbing-body { font-size: calc(15.5px * var(--text-scale, 1)); line-height: 1.85; }
-  .rules-rubbing-stamp { bottom: 58px; right: 12px; width: 32px; height: 32px; font-size: 18px; }
+  .rules-rubbing-stamp { bottom: 10px; right: 10px; width: 32px; height: 32px; font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rules-lantern::before, .rules-lantern-panel, .rules-stele-shape, .rules-rubbing-scene, .rules-rubbing-fog, .rules-rubbing-sheet,   .rules-seal.is-stamping .rules-seal-ink, .rules-seal.is-stamping::after { animation: none !important; }
+  .rules-lantern-panel, .rules-lantern-panel::backdrop { transition: none !important; }
+  .rules-lantern::before, .rules-stele-shape, .rules-seal::before, .rules-rubbing-scene, .rules-rubbing-fog, .rules-rubbing-sheet, .rules-rubbing-stone,   .rules-seal.is-stamping .rules-seal-ink, .rules-seal.is-stamping::after { animation: none !important; }
 }
 
 /* The static page sits on light paper whatever the hour: day palette. */

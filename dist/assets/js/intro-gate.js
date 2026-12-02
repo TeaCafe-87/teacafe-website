@@ -17,17 +17,17 @@
   var put = function (store, key, value) { try { window[store].setItem(key, value); } catch (e) { /* private mode */ } };
   var home = body.classList.contains('ink-home');
 
-  if (home) {
-    var pref = get('localStorage', 'teacafe-theme') || 'auto';
-    var hour = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
-    body.classList.toggle('theme-night', pref === 'night' || (pref === 'auto' && (hour >= 18 || hour < 6)));
-  }
+  // Day/night (settings, else Taipei 18:00-06:00): the home films and, on every page, the topbar
+  // (html[data-site-theme]; app.js keeps it current).
+  var night = window.TeaSettings.night();   // site-settings.js, loaded just before this script
+  root.dataset.siteTheme = night ? 'night' : 'day';
+  if (home) body.classList.toggle('theme-night', night);
 
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion === 'reduced';
   var arriving = get('sessionStorage', 'teacafe-arrive') === '1';
   if (arriving) { try { sessionStorage.removeItem('teacafe-arrive'); } catch (e) { /* ignore */ } }
   var seen = get('localStorage', 'teacafe-intro-seen-version') === VERSION;
-  var enabled = get('localStorage', 'teacafe-intro-enabled') !== 'false';
+  var enabled = window.TeaSettings.get('intro') !== 'false';
   var playedThisSession = get('sessionStorage', 'teacafe-intro-session-version') === VERSION;
   var admin = body.classList.contains('moderation-page');
   var play = !admin && (home || (!reduced && (arriving || !seen || (enabled && !playedThisSession))));

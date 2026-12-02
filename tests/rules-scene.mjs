@@ -11,7 +11,7 @@ const rubbing = read('assets/js/rules-rubbing.js');
 const css = read('assets/css/rules-scene.css');
 
 // The page is one scroll scene with stops at the station midpoints; the gate gets no stop.
-assert.match(html, /<section class="scroll-scene rules-scene" data-scroll-scene="\/data\/scenes\/rules-01\.json" data-scene-stops="0\.03,0\.315,0\.77,1"/);
+assert.match(html, /<section class="scroll-scene rules-scene" data-scroll-scene="\/data\/scenes\/rules-01\.json" data-scene-stops="0\.315,0\.77,1"/);
 for (const js of ['scroll-scene.js', 'journey-nav.js', 'scene-journey.js', 'ink-fluid.js', 'rules-live.js', 'rules-rubbing.js', 'rules-scene.js', 'site-copy-core.js', 'site-copy-public.js']) {
   assert.ok(html.includes(`/assets/js/${js}`), `rules: ${js}`);
 }
@@ -28,7 +28,7 @@ for (const v of ['desktop', 'mobile']) {
 }
 assert.match(engine, /sources\.night/);
 assert.match(engine, /addEventListener\('teacafe-theme', this\.sync\)/);
-assert.match(engine, /Asia\/Taipei/);
+assert.match(engine, /TeaSettings\.night\(\)/);
 assert.match(engine, /`\$\{theme\}:\$\{variant\}:\$\{kind\}`/, 'a theme switch remounts the film');
 
 // The twelve rules, verbatim from the handoff appendix, as <li><b>title</b><span>text</span></li>.
@@ -64,9 +64,13 @@ assert.match(scene, /teacafe-rules-rubbed/);
 assert.ok(!/fetch\([^)]*(sealed|rubbed)/.test(scene), 'the seal is not sent anywhere');
 assert.match(scene, /try \{ return localStorage\.getItem\(key\); \} catch/);
 
-// Rubbing: modal dialog (page inert), nav paused, #rule-n shareable, keyboard walk.
+// Rubbing and lantern scrolls: modal dialogs that keep the topbar hidden ([data-scene-panel]),
+// #rule-n shareable, keyboard walk, no scratch-off or "直接拓好" button.
 assert.match(rubbing, /showModal\(\)/);
-assert.match(rubbing, /data-journey-paused/);
+assert.match(rubbing, /dataset\.scenePanel/);
+assert.doesNotMatch(rubbing, /直接拓好|autoRub/);
+assert.match(read('assets/js/rules-scene.js'), /panel\.dataset\.scenePanel/);
+assert.match(read('assets/js/journey-nav.js'), /dialog\[open\]:not\(\[data-scene-panel\]\)/);
 assert.match(rubbing, /#rule-\$\{index \+ 1\}/);
 assert.match(rubbing, /ArrowLeft/);
 assert.match(css, /prefers-reduced-motion: reduce/);
