@@ -183,20 +183,12 @@
     return [(view.w - W * s) / 2 + X * s, (view.h - H * s) / 2 + Y * s];
   }
 
+  // data-hot also drives the CSS hint pulses on the lanterns and the unrubbed steles.
   let hot = '';
-  const hinted = new Set();
   function setHot(next) {
     if (next === hot) return;
     hot = next;
     section.dataset.hot = next;
-    // The first time the lanterns or the steles become clickable, they glow once in turn, so it is
-    // clear they can be pressed (then only hover lights them).
-    for (const kind of ['lanterns', 'steles']) {
-      if (!next.includes(kind) || hinted.has(kind) || reduced()) continue;
-      hinted.add(kind);
-      section.classList.add(`is-hint-${kind}`);
-      setTimeout(() => section.classList.remove(`is-hint-${kind}`), kind === 'steles' ? 3200 : 2600);
-    }
     if (!next.includes('lanterns') && openLantern) hideLantern(openLantern, false);
   }
 

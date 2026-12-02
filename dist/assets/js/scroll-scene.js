@@ -24,7 +24,7 @@
  * before it comes back into view, so a long page never holds every scene's media at once.
  *
  * Day/night: a manifest may add `sources.night.{desktop,mobile}` (rules-01). The scene then follows
- * the site theme (localStorage 'teacafe-theme', else Taipei 18:00-06:00) and its 'teacafe-theme'
+ * the site theme (TeaSettings.night(): saved choice, else Taipei 18:00-06:00) and its 'teacafe-theme'
  * event, swaps film and poster at the same scroll position, and sets data-scene-theme on the section.
  */
 (() => {
@@ -41,14 +41,8 @@
     || (navigator.deviceMemory || 8) <= 1;
   const override = new URLSearchParams(location.search).get('renderer');
   // Day/night, same rule as the home film (home-journey.js): a saved choice wins, else Taipei 18:00-06:00.
-  const taipeiHour = () => Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
-  function nightNow() {
-    let pref = 'auto';
-    try { pref = localStorage.getItem('teacafe-theme') || 'auto'; } catch { /* storage blocked */ }
-    if (pref === 'day' || pref === 'night') return pref === 'night';
-    const h = taipeiHour();
-    return h >= 18 || h < 6;
-  }
+  // (Asia/Taipei: the rule lives in site-settings.js.)
+  const nightNow = () => window.TeaSettings.night();
 
   // Beat envelope: 0 -> 1 over the first `edge` of its range, holds, 1 -> 0 over the last `edge`.
   // Pure function of progress, so reversing the scroll reverses the animation exactly.

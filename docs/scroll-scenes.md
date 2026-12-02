@@ -27,7 +27,7 @@
 - **renderer**：`frames`（WebP 影格序列畫到 canvas）或 `video`（MP4 currentTime，seek 不重疊）。在 JSON 依桌機／手機設定，可用 `?renderer=video|frames` 覆寫。
 - **影格編號**：每個場景的檔案從 `0001` 開始。索引 `i = round(p × (frames − 1))` 對應檔案 `i + 1`；MP4 跳到 `i / fps` 秒。
 - **退回靜態**：`prefers-reduced-motion`、`html[data-motion="reduced"]`、Save-Data／2G、`navigator.deviceMemory ≤ 1`、素材錯誤 → `.is-static`：海報 + 依序排列的文字，區塊回到自然高度、不重疊。尚未啟動的後段場景在開機時就標成靜態，頁面不會跳動。無 JS 由 `<noscript>` 樣式處理。
-- **日夜**：預設只有白天素材，不套假夜色濾鏡，也不改寫使用者的日夜偏好。manifest 若有 `sources.night.{desktop,mobile}`（目前只有 rules-01），場景就跟首頁同一套規則（`teacafe-theme` 設定，`auto` 時台灣時間 18:00–06:00），收到 `teacafe-theme` 事件或跨過整點時在同一捲動位置換片與海報，區塊加上 `data-scene-theme`。
+- **日夜**：預設只有白天素材，不套假夜色濾鏡，也不改寫使用者的日夜偏好。manifest 若有 `sources.night.{desktop,mobile}`（目前只有 rules-01），場景就跟首頁同一套規則（`TeaSettings.night()`：設定「日夜」，`auto` 時台灣時間 18:00–06:00），收到 `teacafe-theme` 事件或跨過整點時在同一捲動位置換片與海報，區塊加上 `data-scene-theme`。
 
 ### 多場景串接（wiki-01 → 02 → 03）
 
@@ -225,8 +225,8 @@ BENCH_FLAGS=--force-prefers-reduced-motion python tools/bench-server.py desktop 
 
 交接：`docs/scenes/rules-01/HANDOFF.md`；影片與鏡頭：`tools/rules-video/render.py`。檔案：`rules.html`、`data/scenes/rules-01.json`、`assets/js/rules-scene.js`（熱點、燈籠、碑、印）、`assets/js/rules-rubbing.js`（單碑拓印）、`assets/js/rules-live.js`（白天鳥群、夜晚燈火與星月）、`assets/css/rules-scene.css`、`tests/rules-scene.mjs`。
 
-- **四卷**：卷一大標（0–.13）→ 卷二石燈籠（.22–.41）→ 牌坊轉場（無文字）→ 卷三「規則」十二座碑（.62–.90）→ 卷四給新居民的話＋蓋印（.93–1）。停靠點 `0.03,0.315,0.77,1`。頁面只放使用者提供的文字，不加說明句。
-- **熱點**：camera.json 的 u/v 依每格鏡頭 `[cx, cy, w, layer]` 投影（`x = (u−cx)/w·W + W/2`，`y = (v−cy)·paintingAspect/w·W + H/2`），再套 `object-fit: cover`。用 `requestVideoFrameCallback` 的實際顯示格；seek 結束後若回呼沒來，退回 `currentTime`。日夜共用同一份鏡頭。燈籠只在 layer A 且 p∈[.22,.40]、石碑只在 layer B 且 p∈[.62,.90] 可點（門洞階段不可點）。第一次到站時燈籠／石碑各亮一次，之後滑鼠移上才亮。水墨游標（ink-fluid `exclude`）在按鈕、連結上不作用，其他地方都有；鏡頭停下後 scroll-scene 會多跑一格把 `moving` 清掉，否則游標會一直停用。
+- **四卷**：卷一大標（0–.13）→ 卷二石燈籠（.22–.41）→ 牌坊轉場（無文字）→ 卷三「規則」十二座碑（.62–.90）→ 卷四給新居民的話＋蓋印（.93–1）。停靠點 `0.315,0.77,1`（0 由引擎內建）。頁面只放使用者提供的文字，不加說明句。
+- **熱點**：camera.json 的 u/v 依每格鏡頭 `[cx, cy, w, layer]` 投影（`x = (u−cx)/w·W + W/2`，`y = (v−cy)·paintingAspect/w·W + H/2`），再套 `object-fit: cover`。用 `requestVideoFrameCallback` 的實際顯示格；seek 結束後若回呼沒來，退回 `currentTime`。日夜共用同一份鏡頭。燈籠只在 layer A 且 p∈[.22,.40]、石碑只在 layer B 且 p∈[.62,.90] 可點（門洞階段不可點）。停在燈籠站時兩盞燈輪流亮、停在碑林時光從左到右掃過還沒拓過的碑、印框在蓋印前持續呼吸，指到的那一個改為 hover 樣式。水墨游標（ink-fluid `exclude`）在按鈕、連結上不作用，其他地方都有；鏡頭停下後 scroll-scene 會多跑一格把 `moving` 清掉，否則游標會一直停用。
 - **燈籠**：modal `<dialog>`（帶 `data-scene-panel`，導覽列不跳出）。沒有 JS 時帶 `open` 直接顯示；有 JS 時開啟才 `showModal()`，靜態模式由 CSS 顯示。滑鼠移上燈籠頭會亮燈（沒有外框圓圈）。點開後掛軸固定在畫面正中央由上往下展開，背後蒙一層霧；×、Esc、點霧或在霧上滾輪關閉，焦點回到燈籠。
 - **石碑**：第 n 條規則＝第 n 座碑（`<li>` 疊在碑上，熱區延伸到相鄰碑的中點、最多 60 px）。滑鼠移上：碑身亮起、墨線輪廓＋碑頂直書標題。超過碑數的規則照順序列在後面、不可點。手機 375 px 寬時直式影片左右各裁約 40 px，最左的碑在畫面外，可用鍵盤或拓印檢視的箭頭走到。
 - **拓印**：modal `<dialog>`（`data-scene-panel`）。凍結當下影格、放大到那座碑（最多 3.2 倍，原畫偏軟），其餘沉入霧中。旁邊的拓片直接顯現：黑底白字由上往下顯出，接著蓋上「拓」；沒有刮除互動、沒有按鈕；reduced-motion 直接顯示。標題永遠單行直書（依碑高縮字）。碑兩側的箭頭、← →、滾輪、左右滑換碑；Esc／× ／點空白處返回，焦點回到該碑。網址 `#rule-n` 可直接開啟。
