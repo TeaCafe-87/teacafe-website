@@ -226,9 +226,9 @@ BENCH_FLAGS=--force-prefers-reduced-motion python tools/bench-server.py desktop 
 交接：`docs/scenes/rules-01/HANDOFF.md`；影片與鏡頭：`tools/rules-video/render.py`。檔案：`rules.html`、`data/scenes/rules-01.json`、`assets/js/rules-scene.js`（熱點、燈籠、碑、印）、`assets/js/rules-rubbing.js`（單碑拓印）、`assets/js/rules-live.js`（白天鳥群、夜晚燈火與星月）、`assets/css/rules-scene.css`、`tests/rules-scene.mjs`。
 
 - **四卷**：卷一大標（0–.13）→ 卷二石燈籠（.22–.41）→ 牌坊轉場（無文字）→ 卷三「規則」十二座碑（.62–.90）→ 卷四給新居民的話＋蓋印（.93–1）。停靠點 `0.315,0.77,1`，開場使用共用導覽既有的頁首 `0`；移除 `0.03`，避免第一次滑動仍停在同一段標題。規則正文維持原文。
-- **閱讀導引**：舞台底部的「入山／機器守則／居民守則／山頂」共用既有滑行導覽，每次按下時依目前尺寸換算目的地；`aria-current="step"` 標示當前章節。操作提示依實際可互動的影片影格，提醒點選石燈、石碑或印框。無 JavaScript、靜態退回時隱藏導覽，沿用原本的直排閱讀頁面。
-- **熱點**：camera.json 的 u/v 依每格鏡頭 `[cx, cy, w, layer]` 投影（`x = (u−cx)/w·W + W/2`，`y = (v−cy)·paintingAspect/w·W + H/2`），再套 `object-fit: cover`。用 `requestVideoFrameCallback` 的實際顯示格；seek 結束後若回呼沒來，退回 `currentTime`。日夜共用同一份鏡頭。燈籠只在 layer A 且 p∈[.22,.40]、石碑只在 layer B 且 p∈[.62,.90] 可點（門洞階段不可點）。第一次到站時燈籠／石碑各亮一次，之後滑鼠移上才亮。水墨游標（ink-fluid `exclude`）不在按鈕、連結上作用。
-- **燈籠**：`<dialog>`（非 modal）。沒有 JS 時帶 `open` 直接顯示；有 JS 時開啟才 `show()`，靜態模式由 CSS 顯示。滑鼠移上燈籠頭出現一圈燈光。桌機在燈籠同側的霧上，旁邊放不下時改在同側上方或下方；手機全寬、放在空間較大的一側，必要時框內捲動。
+- **操作提示**：舞台底部一行字（`[data-rules-hint]`），依實際可互動的影片影格提醒點選石燈、石碑或印框；沒有章節按鈕。無 JavaScript、靜態退回時隱藏，沿用原本的直排閱讀頁面。
+- **熱點**：camera.json 的 u/v 依每格鏡頭 `[cx, cy, w, layer]` 投影（`x = (u−cx)/w·W + W/2`，`y = (v−cy)·paintingAspect/w·W + H/2`），再套 `object-fit: cover`。用 `requestVideoFrameCallback` 的實際顯示格；seek 結束後若回呼沒來，退回 `currentTime`。日夜共用同一份鏡頭。燈籠只在 layer A 且 p∈[.22,.40]、石碑只在 layer B 且 p∈[.62,.90] 可點（門洞階段不可點）。停在燈籠站時兩盞燈輪流亮、停在碑林時暖光從左到右掃過還沒拓過的碑、印框在蓋印前持續呼吸；指到的那一個改為 hover 樣式。水墨游標（ink-fluid `exclude`）不在按鈕、連結上作用。
+- **燈籠**：`<dialog>`（非 modal）。沒有 JS 時帶 `open` 直接顯示；有 JS 時開啟才 `show()`，靜態模式由 CSS 顯示。滑鼠移上燈籠頭會亮燈（沒有外框圓圈）。桌機在燈籠同側的霧上，旁邊放不下時改在同側上方或下方；手機全寬、放在空間較大的一側，必要時框內捲動。
 - **石碑**：第 n 條規則＝第 n 座碑（`<li>` 疊在碑上，熱區延伸到相鄰碑的中點、最多 60 px）。滑鼠移上：碑身亮起、墨線輪廓＋碑頂直書標題。超過碑數的規則照順序列在後面、不可點。手機 375 px 寬時直式影片左右各裁約 40 px，最左的碑在畫面外，可用鍵盤或拓印檢視的箭頭走到。
 - **拓印**：modal `<dialog>`。凍結當下影格、放大到那座碑（最多 3.2 倍，原畫偏軟），其餘沉入霧中。碑文用紙色印在宣紙上，滑鼠滑過（不用按住）或手指拖曳上墨，墨刷很寬，覆蓋約四成就自動拓完；點一下、Enter 或「直接拓好」也行；reduced-motion 直接完成。標題永遠單行直書（依碑高縮字）。碑兩側的箭頭、← →、滾輪、左右滑換碑；Esc／× ／點空白處返回，焦點回到該碑。網址 `#rule-n` 可直接開啟。
 - **印**：拓過的碑記在 `localStorage['teacafe-rules-rubbed']`（碑頂留朱點）。卷四蓋印記在 `teacafe-rules-sealed`；十二座都拓過時印文由「已讀」變「全碑」。只是儀式，不送後端。

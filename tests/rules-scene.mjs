@@ -71,4 +71,11 @@ assert.match(rubbing, /#rule-\$\{index \+ 1\}/);
 assert.match(rubbing, /ArrowLeft/);
 assert.match(css, /prefers-reduced-motion: reduce/);
 assert.match(css, /\.rules-scene\.is-static \.rules-lantern-panel \{ position: static; display: block;/, 'static page shows both lantern texts');
+// Hints: one line of text at the bottom, no chapter buttons, no gold ring round the lanterns.
+assert.match(html, /<p class="rules-wayfinding" data-rules-hint hidden>/);
+assert.ok(!html.includes('data-rules-stop'), 'no chapter buttons');
+assert.doesNotMatch(css, /\.rules-lantern::after|wayfinding-stops/);
+assert.match(css, /\[data-hot~="lanterns"\] \.rules-lantern:not/);
+assert.match(css, /\[data-hot~="steles"\] \.rules-steles li:not\(\.is-rubbed/);
+assert.match(css, /\.rules-seal:not\(\[aria-pressed="true"\]/);
 console.log('rules scene ok');
