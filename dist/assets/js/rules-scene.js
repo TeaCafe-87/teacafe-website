@@ -194,6 +194,19 @@
   // ---------------------------------------------------------------- film, camera, frame on screen
   const cameras = {};
   let scene = null, cam = null, camKey = '', video = null, presented = -1, rvfcId = 0;
+  // One line at the bottom of the stage: what can be pressed at this stop.
+  const hintEl = section.querySelector('[data-rules-hint]');
+  function updateWayfinding(still) {
+    if (!hintEl) return;
+    hintEl.hidden = still;
+    if (still) return;
+    const p = scene.progress();
+    const hint = hot.includes('lanterns') ? '點選石燈，查看機器守則'
+      : hot.includes('steles') ? '點選石碑，拓讀十二條居民守則'
+      : p >= .97 ? '點選印框，留下你的已讀印記'
+      : p <= .06 ? '向下捲動，前往機器守則' : '沿石階前行';
+    if (hintEl.textContent !== hint) hintEl.textContent = hint;
+  }
   const view = { w: 0, h: 0 };
   function measure() { const r = stage.getBoundingClientRect(); view.w = r.width; view.h = r.height; dirty = true; }
   let dirty = true;
@@ -234,20 +247,12 @@
     return [(view.w - W * s) / 2 + X * s, (view.h - H * s) / 2 + Y * s];
   }
 
+  // data-hot also drives the CSS hints: lamps pulse at the lantern stop, light sweeps the steles.
   let hot = '';
-  const hinted = new Set();
   function setHot(next) {
     if (next === hot) return;
     hot = next;
     section.dataset.hot = next;
-    // The first time the lanterns or the steles become clickable, they glow once in turn, so it is
-    // clear they can be pressed (then only hover lights them).
-    for (const kind of ['lanterns', 'steles']) {
-      if (!next.includes(kind) || hinted.has(kind) || reduced()) continue;
-      hinted.add(kind);
-      section.classList.add(`is-hint-${kind}`);
-      setTimeout(() => section.classList.remove(`is-hint-${kind}`), kind === 'steles' ? 3200 : 2600);
-    }
     if (!next.includes('lanterns') && openLantern) hideLantern(openLantern, false);
   }
 
@@ -327,6 +332,7 @@
         if (hot.includes('steles')) placeSteles(f);
       }
     } else setHot('');
+    updateWayfinding(still);
     // Ambient world (rules-live.js): world time keeps moving whichever way the page scrolls.
     if (!live && liveCanvas && window.TeaRulesLive && !still) live = window.TeaRulesLive.attach(liveCanvas);
     if (live) {

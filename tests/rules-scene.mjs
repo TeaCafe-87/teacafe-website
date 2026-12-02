@@ -11,7 +11,7 @@ const rubbing = read('assets/js/rules-rubbing.js');
 const css = read('assets/css/rules-scene.css');
 
 // The page is one scroll scene with stops at the station midpoints; the gate gets no stop.
-assert.match(html, /<section class="scroll-scene rules-scene" data-scroll-scene="\/data\/scenes\/rules-01\.json" data-scene-stops="0\.03,0\.315,0\.77,1"/);
+assert.match(html, /<section class="scroll-scene rules-scene" data-scroll-scene="\/data\/scenes\/rules-01\.json" data-scene-stops="0\.315,0\.77,1"/);
 for (const js of ['scroll-scene.js', 'journey-nav.js', 'scene-journey.js', 'ink-fluid.js', 'rules-live.js', 'rules-rubbing.js', 'rules-scene.js', 'site-copy-core.js', 'site-copy-public.js']) {
   assert.ok(html.includes(`/assets/js/${js}`), `rules: ${js}`);
 }
@@ -71,4 +71,11 @@ assert.match(rubbing, /#rule-\$\{index \+ 1\}/);
 assert.match(rubbing, /ArrowLeft/);
 assert.match(css, /prefers-reduced-motion: reduce/);
 assert.match(css, /\.rules-scene\.is-static \.rules-lantern-panel \{ position: static; display: block;/, 'static page shows both lantern texts');
+// Hints: one line of text at the bottom, no chapter buttons, no gold ring round the lanterns.
+assert.match(html, /<p class="rules-wayfinding" data-rules-hint hidden>/);
+assert.ok(!html.includes('data-rules-stop'), 'no chapter buttons');
+assert.doesNotMatch(css, /\.rules-lantern::after|wayfinding-stops/);
+assert.match(css, /\[data-hot~="lanterns"\] \.rules-lantern:not/);
+assert.match(css, /\[data-hot~="steles"\] \.rules-steles li:not\(\.is-rubbed/);
+assert.match(css, /\.rules-seal:not\(\[aria-pressed="true"\]/);
 console.log('rules scene ok');
