@@ -1,17 +1,19 @@
 /* Rules page: the single-stele view, done as a rubbing (拓印).
  *
  * Opening a stele freezes the film frame on screen into a canvas and zooms into that very stele
- * (no drawn stand-in); the rest of the garden sinks into fog. Beside it the finished rubbing comes
- * off the stone by itself: the inked sheet, white characters on black, is revealed top to bottom
- * (nothing to scrub, no button). Opening a stele counts as rubbing it (rules-scene.js stores it).
+ * (no drawn stand-in); the rest of the garden sinks into fog. A sheet of rice paper lies beside it.
+ * The inscription is printed in the paper's own colour, so it is all but invisible until ink is
+ * dabbed over it: sweep the mouse over the paper (or drag a finger) and the rule appears as white
+ * characters on black, the way a rubbing comes off a stone. A tap, Enter or "直接拓好" rubs the whole sheet; reduced motion shows
+ * it finished. A rubbed stele stays rubbed (rules-scene.js stores it and marks the stele).
  *
  *   TeaRulesRubbing.open({ index, items: [{ title, body(html) }], rects: [{ x, y, w, h }] (stage px),
  *                          image: <video>, size: [W, H], view: { w, h }, theme, isRubbed(i), onRubbed(i), onClose(i) })
  *   TeaRulesRubbing.go(i) / close() / isOpen()
  *
  * The arrows beside the stele, ← →, the wheel or a swipe walk the garden; Esc, × or a tap on the scene goes back.
- * A modal <dialog> ([data-scene-panel]): the page behind is inert, journey-nav stands down and the
- * topbar stays hidden; the URL carries #rule-n while open so it can be shared.
+ * A modal <dialog>: the page behind is inert, journey-nav stands down, the topbar stays pinned
+ * (html[data-journey-paused]); the URL carries #rule-n while open so it can be shared.
  */
 (() => {
   'use strict';
@@ -21,22 +23,25 @@
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const INK = '24, 27, 31';
 
-  let dlg, sceneCanvas, fog, sheet, stone, inkCanvas, ink, titleH, titleEl, bodyEl, prevBtn, nextBtn;
-  let opts = null, index = 0;
+  let dlg, sceneCanvas, fog, sheet, stone, inkCanvas, ink, titleH, titleEl, bodyEl, autoBtn, prevBtn, nextBtn;
+  let opts = null, index = 0, cells = null, inked = 0, done = false, sweep = 0;
+  const GRID = 22;
 
   function build() {
     dlg = document.createElement('dialog');
     dlg.className = 'rules-rubbing';
-    dlg.dataset.scenePanel = '';
     dlg.setAttribute('aria-labelledby', 'rules-rubbing-title');
     dlg.innerHTML = `
       <canvas class="rules-rubbing-scene" aria-hidden="true"></canvas>
       <div class="rules-rubbing-fog" aria-hidden="true"></div>
       <div class="rules-rubbing-sheet">
         <div class="rules-rubbing-stone">
-          <canvas class="rules-rubbing-ink" aria-hidden="true"></canvas>
+          <canvas class="rules-rubbing-ink" tabindex="0" aria-label="宣紙：滑過即可拓下碑文，或按 Enter 直接拓好"></canvas>
           <h2 class="rules-rubbing-title" id="rules-rubbing-title"><span class="rules-rubbing-name"></span></h2>
           <p class="rules-rubbing-body"></p>
+        </div>
+        <div class="rules-rubbing-tools">
+          <button type="button" class="rules-rubbing-auto">直接拓好</button>
         </div>
         <span class="rules-rubbing-stamp" aria-hidden="true">拓</span>
       </div>
@@ -48,8 +53,10 @@
     sceneCanvas = $('.rules-rubbing-scene'); fog = $('.rules-rubbing-fog'); sheet = $('.rules-rubbing-sheet');
     stone = $('.rules-rubbing-stone'); inkCanvas = $('.rules-rubbing-ink'); ink = inkCanvas.getContext('2d');
     titleH = $('.rules-rubbing-title'); titleEl = $('.rules-rubbing-name'); bodyEl = $('.rules-rubbing-body');
+    autoBtn = $('.rules-rubbing-auto');
     prevBtn = $('.rules-rubbing-arrow.is-prev'); nextBtn = $('.rules-rubbing-arrow.is-next');
 
+    autoBtn.addEventListener('click', () => autoRub());
     prevBtn.addEventListener('click', () => go(index - 1));
     nextBtn.addEventListener('click', () => go(index + 1));
     $('.rules-rubbing-close').addEventListener('click', () => close());
@@ -57,8 +64,40 @@
     dlg.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
+      else if (e.key === 'Enter' && e.target === inkCanvas) { e.preventDefault(); autoRub(); }
     });
 
+    // Ink: a mouse inks just by passing over the paper (no button held); touch inks while dragging.
+    // A broad pad, so two quick sweeps are enough. A tap or click rubs the whole sheet.
+    let last = null, down = null;
+    const stroke = (p) => {
+      if (last) {
+        const d = Math.hypot(p.x - last.x, p.y - last.y), r = radius();
+        const steps = Math.max(1, Math.ceil(d / (r * 0.4)));
+        for (let s = 1; s <= steps; s++) dab(last.x + (p.x - last.x) * s / steps, last.y + (p.y - last.y) * s / steps);
+      } else dab(p.x, p.y);
+      last = p;
+      check();
+    };
+    inkCanvas.addEventListener('pointerdown', (e) => {
+      if (done) return;
+      if (e.pointerType !== 'mouse') inkCanvas.setPointerCapture(e.pointerId);
+      down = point(e);
+      stroke(down);
+    });
+    inkCanvas.addEventListener('pointermove', (e) => {
+      if (done || (e.pointerType !== 'mouse' && !down)) return;
+      stroke(point(e));
+    });
+    inkCanvas.addEventListener('pointerup', (e) => {
+      if (!down) return;
+      const p = point(e), tap = Math.hypot(p.x - down.x, p.y - down.y) < 8;
+      down = null;
+      if (e.pointerType !== 'mouse') last = null;
+      if (tap) autoRub();
+    });
+    inkCanvas.addEventListener('pointerleave', () => { last = null; });
+    inkCanvas.addEventListener('pointercancel', () => { last = null; down = null; });
     // The wheel walks the garden too (one stele per burst of notches).
     let wheelAt = 0;
     dlg.addEventListener('wheel', (e) => {
@@ -83,25 +122,80 @@
     addEventListener('resize', () => { if (dlg.open) { paintScene(); frame(false); sizeInk(); fitTitle(); } });
   }
 
-  // The inked sheet: near-black with a little stone grain left in it (drawn once per size).
+  const point = (e) => { const r = inkCanvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const radius = () => clamp(inkCanvas.clientWidth * 0.17, 44, 86);
+
   function sizeInk() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
-    const w = inkCanvas.clientWidth, h = inkCanvas.clientHeight;
-    inkCanvas.width = Math.round(w * dpr); inkCanvas.height = Math.round(h * dpr);
+    inkCanvas.width = Math.round(inkCanvas.clientWidth * dpr);
+    inkCanvas.height = Math.round(inkCanvas.clientHeight * dpr);
     ink.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ink.fillStyle = `rgba(${INK}, .92)`;
+    if (done) fillAll(); else redrawCells();
+  }
+  function resetInk() {
+    cells = new Uint8Array(GRID * GRID); inked = 0; done = false;
+    cancelAnimationFrame(sweep);
+    sheet.classList.remove('is-done');
+    ink.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+  }
+  // A dab: a cluster of soft, uneven ink blots, like a pad pressed on paper over stone.
+  function dab(x, y, mark = true) {
+    const r = radius();
+    for (let k = 0; k < 8; k++) {
+      const a = Math.random() * Math.PI * 2, d = Math.random() * r * 0.5, rr = r * (0.5 + Math.random() * 0.5);
+      const g = ink.createRadialGradient(x + Math.cos(a) * d, y + Math.sin(a) * d, 0, x + Math.cos(a) * d, y + Math.sin(a) * d, rr);
+      g.addColorStop(0, `rgba(${INK}, .5)`); g.addColorStop(0.7, `rgba(${INK}, .22)`); g.addColorStop(1, `rgba(${INK}, 0)`);
+      ink.fillStyle = g;
+      ink.beginPath(); ink.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, rr, 0, Math.PI * 2); ink.fill();
+    }
+    if (!mark) return;
+    const w = inkCanvas.clientWidth, h = inkCanvas.clientHeight;
+    const c0 = Math.floor(((x - r) / w) * GRID), c1 = Math.floor(((x + r) / w) * GRID);
+    const r0 = Math.floor(((y - r) / h) * GRID), r1 = Math.floor(((y + r) / h) * GRID);
+    for (let row = Math.max(0, r0); row <= Math.min(GRID - 1, r1); row++) for (let col = Math.max(0, c0); col <= Math.min(GRID - 1, c1); col++) {
+      if (!cells[row * GRID + col]) { cells[row * GRID + col] = 1; inked++; }
+    }
+  }
+  function redrawCells() {   // after a resize, put the ink back roughly where it was
+    const w = inkCanvas.clientWidth, h = inkCanvas.clientHeight;
+    for (let i = 0; i < cells.length; i++) if (cells[i]) dab(((i % GRID) + 0.5) / GRID * w, (Math.floor(i / GRID) + 0.5) / GRID * h, false);
+  }
+  function check() { if (!done && inked / cells.length > 0.42) finish(); }   // the rest settles by itself
+  function fillAll() {
+    const w = inkCanvas.clientWidth, h = inkCanvas.clientHeight;
+    ink.fillStyle = `rgba(${INK}, .9)`;
     ink.fillRect(0, 0, w, h);
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 90; i++) {   // stone grain left in the ink
       ink.fillStyle = `rgba(242, 232, 210, ${0.03 + Math.random() * 0.05})`;
       ink.beginPath(); ink.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 3.5, 0, Math.PI * 2); ink.fill();
     }
   }
-  // Lift the sheet off the stone again for this stele: the CSS reveal replays.
-  function reveal() {
-    sheet.classList.remove('is-done');
-    void sheet.offsetWidth;
+  function finish() {
+    if (done) return;
+    done = true;
+    fillAll();
     sheet.classList.add('is-done');
     opts.onRubbed?.(index);
+  }
+  // Rub the whole sheet: a quick zigzag of dabs, then the ink settles.
+  function autoRub() {
+    if (done) return;
+    if (reduced()) { finish(); return; }
+    const w = inkCanvas.clientWidth, h = inkCanvas.clientHeight, r = radius();
+    const rows = Math.ceil(h / (r * 1.1)), path = [];
+    for (let row = 0; row <= rows; row++) {
+      const y = (row + 0.5) * (h / (rows + 1));
+      for (let c = 0; c <= 8; c++) path.push([(row % 2 ? 8 - c : c) / 8 * w, y + (Math.random() - 0.5) * r * 0.6]);
+    }
+    const t0 = performance.now(), dur = 850;
+    let at = 0;
+    cancelAnimationFrame(sweep);
+    const stepFn = (now) => {
+      const upto = Math.min(path.length, Math.ceil(((now - t0) / dur) * path.length));
+      for (; at < upto; at++) dab(path[at][0], path[at][1]);
+      if (at < path.length) sweep = requestAnimationFrame(stepFn); else finish();
+    };
+    sweep = requestAnimationFrame(stepFn);
   }
 
   // Freeze the film frame under the dialog, cover-fit exactly like the <video> on the stage.
@@ -139,8 +233,9 @@
     bodyEl.innerHTML = it.body;   // the page's own admin-editable <span> markup (text + <br>)
     prevBtn.disabled = index === 0; nextBtn.disabled = index >= opts.items.length - 1;
     fitTitle();
+    resetInk();
     sizeInk();
-    reveal();
+    if (opts.isRubbed?.(index)) { done = true; fillAll(); sheet.classList.add('is-done'); }
     try { history.replaceState(history.state, '', `#rule-${index + 1}`); } catch { /* rate limited */ }
   }
 
@@ -165,6 +260,7 @@
     if (dlg.open) return;
     opts = o; index = o.index;
     dlg.dataset.theme = o.theme;
+    root.setAttribute('data-journey-paused', '');
     paintScene();
     // Start from the untouched frame, then glide in.
     sceneCanvas.style.transition = 'none';
@@ -172,16 +268,18 @@
     dlg.showModal();
     fill();
     requestAnimationFrame(() => requestAnimationFrame(() => { frame(true); dlg.classList.add('is-in'); }));
-    dlg.querySelector('.rules-rubbing-close').focus({ preventScroll: true });
+    inkCanvas.focus({ preventScroll: true });
   }
 
   function close() {
     if (!dlg?.open) return;
+    cancelAnimationFrame(sweep);
     dlg.classList.remove('is-in');
     sceneCanvas.style.transform = 'none';
     const at = index;
     const end = () => {
       dlg.close();
+      root.removeAttribute('data-journey-paused');
       try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* rate limited */ }
       opts?.onClose?.(at);
       opts = null;

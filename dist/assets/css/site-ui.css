@@ -87,14 +87,6 @@ body .topbar .top-tools .mc-nav {
 body .topbar .top-tools .mc-nav:is(:hover, :focus-visible) { background: var(--tc-ink) !important; border-color: var(--tc-ink) !important; color: var(--tc-paper); }
 body .topbar .topnav.mobile-open .mc-nav { padding: 14px 4px; text-align: left; border-bottom: 1px solid var(--tc-line) !important; }
 body .topbar .topnav.mobile-open .mc-nav::after { display: none; }
-/* Night topbar on every page (html[data-site-theme], intro-gate.js + app.js): the home night palette. */
-html[data-site-theme="night"] body .topbar {
-  --tc-ink: #ebe5d6; --tc-body: #cfd4dc; --tc-muted: #a7afba; --tc-line: rgba(235, 229, 214, .18);
-  --tc-paper: #0c1423; --tc-surface: #16213a; --tc-accent: #d6b47c;
-  --tea-nav-backdrop: rgba(12, 20, 35, .9); --tea-nav-paper: rgba(235, 229, 214, .18);
-  color: var(--tc-ink); color-scheme: dark;
-}
-html[data-site-theme="night"] body .topbar .discord-invite:not(:hover) { background: #2b3a55; }
 
 /* ---------- Buttons: one control language for every page ---------- */
 .ink-btn, .mc-button, .discord-button {

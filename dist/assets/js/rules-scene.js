@@ -8,8 +8,7 @@
  * actually presented (requestVideoFrameCallback), so hotspots never drift from the picture while
  * scrubbing fast. Day and night films share one camera, so a theme switch keeps every position.
  *
- *   lanterns  layer A, p .22-.40: two buttons; each unrolls its hanging scroll in the middle of the
- *             screen over a veil of mist (a modal <dialog>, [data-scene-panel]: the topbar stays hidden).
+ *   lanterns  layer A, p .22-.40: two buttons; each opens its paper panel, lit by the lamp (no line).
  *   steles    layer B, p .62-.90: rule n = stele n (left to right). Hover lights the stele and shows its
  *             title written vertically above; a click opens the rubbing (rules-rubbing.js).
  *   seal      the summit's stamp, remembered in localStorage (a ritual, not a consent record).
@@ -23,6 +22,7 @@
   if (!section) return;
   const root = document.documentElement;
   const stage = section.querySelector('.scroll-scene-stage');
+  const portraitQuery = matchMedia('(max-aspect-ratio: 3/4)');
   const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
   const reduced = () => reducedQuery.matches || root.dataset.motion === 'reduced';
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -79,30 +79,17 @@
   renderTally();
 
   // ---------------------------------------------------------------- 卷二: lanterns
+  const lanternBeat = section.querySelector('.rules-lanterns');
   const lanterns = [...section.querySelectorAll('.rules-lantern')].map((button) => {
     const panel = document.getElementById(button.getAttribute('aria-controls'));
-    panel.removeAttribute('open');                 // with JS the scrolls open on demand (static mode shows them by CSS)
-    panel.dataset.scenePanel = '';
+    panel.removeAttribute('open');                 // with JS the panels open on demand (static mode shows them by CSS)
     const title = panel.querySelector('h3');
     if (title) title.tabIndex = -1;
-    const x = document.createElement('button');
-    x.type = 'button';
-    x.className = 'rules-lantern-close';
-    x.setAttribute('aria-label', '關閉');
-    x.textContent = '×';
-    panel.append(x);
-    const l = { button, panel, side: button.dataset.lantern, closeTimer: 0 };
-    x.addEventListener('click', () => hideLantern(l, true));
-    panel.addEventListener('cancel', (e) => { e.preventDefault(); hideLantern(l, true); });
-    // A click or a wheel on the mist around the scroll (the dialog's backdrop) rolls it up.
-    const outside = (e) => {
-      if (e.target !== panel) return false;
-      const r = panel.getBoundingClientRect();
-      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-    };
-    panel.addEventListener('pointerdown', (e) => { if (outside(e)) hideLantern(l, true); });
-    panel.addEventListener('wheel', (e) => { if (outside(e)) { e.preventDefault(); hideLantern(l, true); } }, { passive: false });
-    return l;
+    const beam = document.createElement('div');
+    beam.className = 'rules-lantern-beam';
+    beam.setAttribute('aria-hidden', 'true');
+    lanternBeat.insertBefore(beam, lanternBeat.firstChild);
+    return { button, panel, beam, side: button.dataset.lantern, box: null, closeTimer: 0 };
   });
   let openLantern = null;
   function showLantern(l) {
@@ -110,20 +97,84 @@
     clearTimeout(l.closeTimer);
     openLantern = l;
     l.button.setAttribute('aria-expanded', 'true');
-    if (!l.panel.open) l.panel.showModal();
-    l.panel.scrollTop = 0;
-    requestAnimationFrame(() => l.panel.classList.add('is-on'));
+    if (!l.panel.open) l.panel.show();
+    placePanel(l);
+    requestAnimationFrame(() => { l.panel.classList.add('is-on'); l.beam.classList.add('is-on'); });
     (l.panel.querySelector('h3') || l.panel).focus({ preventScroll: true });
   }
   function hideLantern(l, returnFocus) {
     if (openLantern === l) openLantern = null;
     l.button.setAttribute('aria-expanded', 'false');
     l.panel.classList.remove('is-on');
+    l.beam.classList.remove('is-on');
+    const focusInside = l.panel.contains(document.activeElement);
     clearTimeout(l.closeTimer);
-    l.closeTimer = setTimeout(() => { if (openLantern !== l) l.panel.close(); }, reduced() ? 0 : 420);
-    if (returnFocus) l.button.focus({ preventScroll: true });
+    l.closeTimer = setTimeout(() => { if (openLantern !== l) l.panel.close(); }, reduced() ? 0 : 480);
+    if (returnFocus || focusInside) l.button.focus({ preventScroll: true });
   }
   for (const l of lanterns) l.button.addEventListener('click', () => (openLantern === l ? hideLantern(l, true) : showLantern(l)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && openLantern && !document.querySelector('dialog[open]:modal')) { e.preventDefault(); hideLantern(openLantern, true); }
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!openLantern) return;
+    if (openLantern.panel.contains(e.target) || openLantern.button.contains(e.target)) return;
+    if (lanterns.some((l) => l.button.contains(e.target))) return;   // the other lantern's click opens it
+    hideLantern(openLantern, false);
+  });
+
+  // Panel beside its lantern: desktop left lantern -> panel on the left mist, right -> right;
+  // phones: full width just below the lantern (above when there is no room).
+  function placePanel(l) {
+    if (!l.box) return;
+    const { w: cw, h: ch } = view;
+    const gutter = Math.max(16, Math.min(cw * 0.04, 48));
+    const top0 = (parseFloat(getComputedStyle(root).getPropertyValue('--tc-topbar')) || 72) + 12;
+    const b = l.box, p = l.panel;
+    let left, width;
+    if (portraitQuery.matches || cw < 760) {
+      width = cw - 2 * 16; left = 16;
+      p.style.width = `${width}px`;
+      p.style.maxHeight = '';
+      const h = p.offsetHeight;
+      const roomBelow = ch - 16 - (b.y + b.h + 12), roomAbove = b.y - 12 - top0;
+      // Below if it fits, else above if it fits, else the roomier side, scrolling inside (never over the lamp).
+      const below = h <= roomBelow || (h > roomAbove && roomBelow >= roomAbove);
+      const room = below ? roomBelow : roomAbove;
+      if (h > room) p.style.maxHeight = `${Math.max(160, room)}px`;
+      const hh = Math.min(h, Math.max(160, room));
+      p.style.top = `${below ? b.y + b.h + 12 : b.y - 12 - hh}px`;
+    } else {
+      const room = l.side === 'l' ? b.x - 22 - gutter * 0.5 : cw - (b.x + b.w + 22) - gutter * 0.5;
+      // The left panel holds two lines, the right one a list: they need different widths beside the lantern.
+      if (room >= (l.side === 'l' ? 280 : 360)) {   // beside the lantern, on its own side's mist
+        width = Math.min(room, 460);
+        left = l.side === 'l' ? b.x - 22 - width : b.x + b.w + 22;
+        p.style.width = `${width}px`;
+        const h = p.offsetHeight;
+        p.style.top = `${clamp(b.y + b.h * 0.35 - h / 2, top0, Math.max(top0, ch - 20 - h))}px`;
+      } else {                       // no room beside it: same side, a wider (so shorter) sheet above or below
+        width = clamp(cw * 0.44, 420, 580);
+        left = l.side === 'l' ? b.x + b.w * 0.5 - width * 0.35 : b.x + b.w * 0.5 - width * 0.65;
+        p.style.width = `${width}px`;
+        const h = p.offsetHeight;
+        const above = b.y - 14 - h, below = b.y + b.h + 14;
+        const roomAbove = b.y - 14 - top0, roomBelow = ch - 20 - below;
+        // Prefer the side where it fits; otherwise the roomier side, keeping the lamp head (top third) clear.
+        let top = h <= roomAbove ? above : h <= roomBelow ? below : roomAbove >= roomBelow ? top0 : Math.max(b.y + b.h * 0.4, ch - 20 - h);
+        p.style.top = `${clamp(top, top0, Math.max(top0, ch - 20 - h))}px`;
+      }
+      left = clamp(left, gutter * 0.5, cw - width - gutter * 0.5);
+    }
+    p.style.left = `${left}px`;
+    const pt = parseFloat(p.style.top), ph = p.offsetHeight;
+    const lx = b.x + b.w / 2, ly = b.y + b.h * 0.3;
+    p.style.setProperty('--lamp-x', `${((lx - left) / width) * 100}%`);
+    p.style.setProperty('--lamp-y', `${((ly - pt) / ph) * 100}%`);
+    // The light spreads from the lamp past the paper's near edge.
+    const r = Math.hypot(left + width / 2 - lx, pt + ph / 2 - ly) * 1.15 + 60;
+    Object.assign(l.beam.style, { left: `${lx - r}px`, top: `${ly - r}px`, width: `${2 * r}px`, height: `${2 * r}px` });
+  }
 
   // ---------------------------------------------------------------- 卷三: stele buttons
   const steleUi = items.map((li, i) => {
@@ -183,12 +234,20 @@
     return [(view.w - W * s) / 2 + X * s, (view.h - H * s) / 2 + Y * s];
   }
 
-  // data-hot also drives the CSS hint pulses on the lanterns and the unrubbed steles.
   let hot = '';
+  const hinted = new Set();
   function setHot(next) {
     if (next === hot) return;
     hot = next;
     section.dataset.hot = next;
+    // The first time the lanterns or the steles become clickable, they glow once in turn, so it is
+    // clear they can be pressed (then only hover lights them).
+    for (const kind of ['lanterns', 'steles']) {
+      if (!next.includes(kind) || hinted.has(kind) || reduced()) continue;
+      hinted.add(kind);
+      section.classList.add(`is-hint-${kind}`);
+      setTimeout(() => section.classList.remove(`is-hint-${kind}`), kind === 'steles' ? 3200 : 2600);
+    }
     if (!next.includes('lanterns') && openLantern) hideLantern(openLantern, false);
   }
 
@@ -201,8 +260,10 @@
       const [x1, y1] = project(f, pt[0] + LANTERN_BOX.du, pt[1] + LANTERN_BOX.down);
       const w = Math.max(44, x1 - x0), h = Math.max(56, y1 - y0);
       const x = (x0 + x1) / 2 - w / 2, y = (y0 + y1) / 2 - h / 2;
+      l.box = { x, y, w, h };
       Object.assign(l.button.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
     }
+    if (openLantern) placePanel(openLantern);
   }
 
   // Hit boxes reach halfway to the neighbours (never overlapping, as wide as the garden allows, up to
@@ -270,8 +331,7 @@
     if (!live && liveCanvas && window.TeaRulesLive && !still) live = window.TeaRulesLive.attach(liveCanvas);
     if (live) {
       if (still) { live.destroy(); live = null; }
-      // ~30 fps is plenty for birds and lamp flicker, and leaves the frame budget to the film and the ink.
-      else if (now - (loop.drawn || 0) >= 32 && (loop.drawn = now)) live.draw(now, { frame: f, cam, project: f >= 0 && cam ? (u, vv) => project(f, u, vv) : null, theme: section.dataset.sceneTheme || 'day', view, visible: visibleStage(), active: lanternActive() });
+      else live.draw(now, { frame: f, cam, project: f >= 0 && cam ? (u, vv) => project(f, u, vv) : null, theme: section.dataset.sceneTheme || 'day', view, visible: visibleStage(), active: lanternActive() });
     }
     schedule();
   }
