@@ -30,8 +30,7 @@ pad = Image.new('RGB', (1024, 1024), tuple(int(c * 255) for c in PAPER))
 inner = master.resize((820, 820), Image.LANCZOS); pad.paste(inner, (102, 102), inner)
 pad.resize((512, 512), Image.LANCZOS).save(f'{out}/teacafe-icon-maskable-512.png', optimize=True)
 sm = to_rgba(small, rounded(160))
-for s in (48, 32, 16):
-    save(sm, f'favicon-{s}.png', s)
+save(sm, 'favicon-32.png', 32)
 sm.resize((256, 256), Image.LANCZOS).save(f'{out}/favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
 # share image 1200x630
 og = Image.new('RGB', (1200, 630), tuple(int(c * 255) for c in PAPER))

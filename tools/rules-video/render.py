@@ -283,11 +283,11 @@ def cmd_encode(day, night, outdir):
         for layout in SIZES:
             pt = Painting(path, work_width(layout))
             stem = f'{outdir}/rules-{theme}-{layout}'
-            first, last = encode(pt, layout, stem + '.mp4', crf=23)
+            first, _ = encode(pt, layout, stem + '.mp4', crf=23)
             Image.fromarray(first).save(stem + '-start.jpg', quality=86)
-            Image.fromarray(last).save(stem + '-end.jpg', quality=86)
-            with open(stem + '.camera.json', 'w') as f:
-                json.dump(camera_json(layout, theme, pt.aspect), f, ensure_ascii=False, separators=(',', ':'))
+            if theme == 'day':   # night is aligned to day and shares its camera (rules-01.json rulesCamera)
+                with open(stem + '.camera.json', 'w') as f:
+                    json.dump(camera_json(layout, theme, pt.aspect), f, ensure_ascii=False, separators=(',', ':'))
             print(stem, os.path.getsize(stem + '.mp4') // 1024, 'KB')
 
 

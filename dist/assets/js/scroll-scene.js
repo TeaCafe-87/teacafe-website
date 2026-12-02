@@ -32,7 +32,6 @@
   const root = document.documentElement;
   const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
   const portraitQuery = matchMedia('(max-aspect-ratio: 3/4)');
-  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
   const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
   const smooth = v => { const t = clamp(v); return t * t * (3 - 2 * t); };
   const reduced = () => reducedQuery.matches || root.dataset.motion === 'reduced';
@@ -365,21 +364,20 @@
         liveCanvas.hidden = false;
         this.live = window.TeaSceneLive.attach(this, liveCanvas, { camera: this.camera, live: this.manifest.live });
       }
-      // The ink-fluid cursor needs a mouse; touch scrolling would stir it constantly on phones.
-      if (fluidCanvas && window.TeaInkFluid && finePointer.matches) {
+      // The ink-fluid cursor, exactly as on the home page (same module, same rules).
+      if (fluidCanvas && window.TeaInkFluid) {
         const picture = this.renderer.video || this.renderer.canvas;
         // A fresh <canvas> per attach: a WebGL context cannot be re-created on a lost canvas.
         const fresh = fluidCanvas.cloneNode(false);
         fluidCanvas.replaceWith(fresh);
         // Over frames the live world is already inside the picture canvas; over video it is its own layer.
         const overlay = this.renderer.video ? liveCanvas : null;
-        // Interactive things (steles, lanterns, links) keep their own hover; the ink stays off them.
-        this.fluid = window.TeaInkFluid.attach(fresh, { video: picture, overlay, active: () => this.fluidActive(), exclude: 'button, a, [role="button"], dialog[open]' });
+        this.fluid = window.TeaInkFluid.attach(fresh, { video: picture, overlay, active: () => this.fluidActive() });
       }
     }
     fluidActive() {
       const r = this.stage.getBoundingClientRect();
-      return this.visible && !this.moving && r.top > -8 && r.bottom > innerHeight * 0.9 && !root.hasAttribute('data-wiki-reader');
+      return this.visible && r.top > -8 && r.bottom > innerHeight * 0.9 && !root.hasAttribute('data-wiki-reader');
     }
     // (Re)choose renderer + source for the current device state.
     mount() {
@@ -484,11 +482,6 @@
       if (this.shown === null || still) this.shown = target;
       else this.shown += (target - this.shown) * (1 - Math.exp(-dt / 80));
       if (Math.abs(target - this.shown) < 1 / (this.frameCount * 4)) this.shown = target;
-      // While the camera moves the ink-fluid layer rests and forgets what it stirred (fluidActive).
-      const moving = this.shown !== target || this.shown !== this.lastShown;
-      if (moving && !this.moving) this.fluid?.reset?.();
-      this.moving = moving;
-      this.lastShown = this.shown;
       this.section.style.setProperty('--scene-progress', this.shown.toFixed(4));
       this.section.dataset.sceneLive = '';
       for (const b of this.beatData) {
@@ -502,8 +495,7 @@
       }
       let pending = false;
       if (this.renderer && this.visible) pending = this.renderer.draw(this.shown);
-      // `moving` too: one more tick after the camera lands clears it (else the ink cursor stays off).
-      if (this.shown !== target || pending || moving) this.queue();
+      if (this.shown !== target || pending) this.queue();
     }
     fail() {
       this.failed = true;

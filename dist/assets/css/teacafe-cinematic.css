@@ -50,8 +50,7 @@ body .topbar .nav-more > summary.mc-nav {
   text-shadow: none !important;
   color: inherit;
 }
-body .topbar .nav-more > div,
-body .topbar .topnav.mobile-open {
+body .topbar .nav-more > div {
   background: var(--tc-paper) !important;
 }
 body .topbar .nav-more:not([open]) > div { display: none; }
@@ -71,7 +70,7 @@ body.moderation-page .page-title-inner > :is(h1,p) { animation: none !important;
 .topbar-music-toggle.is-muted .speaker-off { display: block; }
 .reveal-on-scroll { opacity: .72; transform: translate3d(0,14px,0); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.75,.25,1); }
 .reveal-on-scroll.reveal-visible { opacity: 1; transform: none; }
-html[data-intro-skipped="true"] .home-hero-content > h1 { animation: none !important; opacity: 1 !important; transform: none !important; }
+
 @media (prefers-reduced-motion: reduce) { .reveal-on-scroll { opacity: 1 !important; transform: none !important; transition: none !important; } }
 [data-copy-edited] { white-space: pre-line; }
 .site-custom-section { margin-top: clamp(24px, 3vw, 42px); padding: clamp(18px, 2vw, 27px); border-left: 3px solid #7e9877; background: rgba(233, 235, 221, .62); }
@@ -102,7 +101,6 @@ body.site-intro-pending:not(.site-nav-reveal) .topbar {
 /* When there is no intro on a page, the nav remains accessible immediately. */
 body:not(.site-intro-pending):not(.site-nav-reveal) .topbar::after { transform: scaleX(1); }
 /* Old invisible trigger area is no longer required. */
-.topbar-hotzone { display: none !important; pointer-events: none !important; }
 
 /* Intro panels: only GPU-composited translations; never resize the panels. */
 .site-intro {
@@ -239,13 +237,6 @@ body.is-page-leaving .page-transition { transform: translate3d(0,0,0); }
 .page-transition-seal-text { font: 400 clamp(31px, 3.4vw, 46px)/1 "Noto Serif TC", "Songti TC", "PMingLiU", serif; }
 html[data-font-style="pixel"] .page-transition-seal-text { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif !important; }
 
-.home-page .home-hero-shade {
-  background: linear-gradient(180deg, rgba(0,0,0,.11), rgba(0,0,0,.04) 50%, rgba(0,0,0,.51)) !important;
-}
-
-@media (max-width: 760px) {
-  .home-page .home-hero-fallback { background-position: 56% center !important; }
-}
 @media (prefers-reduced-motion: reduce) {
   .page-transition { display: none !important; }
   /* the home loader still covers loading, then simply lifts */
@@ -260,30 +251,5 @@ html[data-motion="reduced"] .intro-play .site-intro * { animation: none !importa
 html[data-motion="reduced"] body .topbar { animation: none !important; opacity: 1 !important; pointer-events: auto !important; }
 html[data-motion="reduced"] body .topbar::after { animation: none !important; transform: scaleX(1) !important; }
 
-.music-track-controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 8px;
-  align-items: center;
-  padding: 12px 0;
-  border-top: 2px solid #8d8d87;
-}
-.music-track-controls small { display: block; margin-top: 3px; color: #555; }
-.music-track-controls .mc-menu-button { min-height: 38px; }
-@media (max-width: 700px) {
-  .music-track-controls { grid-template-columns: 1fr 1fr; }
-  .music-track-controls > div { grid-column: 1 / -1; }
-}
-
 /* The complete opening sentence stays on a single line at every width. */
-.home-page .home-hero-content { grid-template-columns: minmax(0, 1fr) minmax(0, 31vw); }
-.home-page .home-hero-tagline {
-  max-width: none;
-  white-space: nowrap;
-  font-size: clamp(12px, 1.65vw, 25px);
-  letter-spacing: .025em;
-}
-@media (max-width: 760px) {
-  .home-page .home-hero-content { grid-template-columns: 1fr; }
-  .home-page .home-hero-tagline { font-size: clamp(11px, 3.3vw, 16px); }
-}
+

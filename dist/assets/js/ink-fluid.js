@@ -11,8 +11,8 @@
  * it hides and the untouched film/overlay underneath show through, pixel-identical.
  * No WebGL2 / float render targets / reduced motion: never attaches, page is unchanged.
  *
- *   const fluid = TeaInkFluid.attach(canvas, { video, overlay, active: () => bool, exclude?: 'css selector' });
- * `exclude`: the pointer over a matching element (a hotspot, a link) leaves the ink alone.
+ *   const fluid = TeaInkFluid.attach(canvas, { video, overlay, active: () => bool, exclude?: "css selector" });
+ * `exclude` (default: buttons, links, open dialogs): the pointer over a match leaves the ink alone.
  *   fluid.destroy();
  *
  * `video` may also be a <canvas> that already paints the full picture over the same box
@@ -161,10 +161,12 @@ precision highp float; in vec2 vUv; out vec4 o; ${['ink', 'show', 'seed'].includ
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
 
+    // Buttons, links and open dialogs keep their own hover; the ink stays off them.
+    const exclude = opts.exclude || 'button, a, [role="button"], dialog[open]';
     const splats = [];
     let last = null, lastInput = 0, raf = 0, prev = 0, fresh = true, alive = true, visible = false;
     function pointer(x, y, boost, target) {
-      if ((opts.active && !opts.active()) || (opts.exclude && target?.closest?.(opts.exclude))) { last = null; return; }
+      if ((opts.active && !opts.active()) || target?.closest?.(exclude)) { last = null; return; }
       const now = performance.now();
       if (last && now - last.t < 80) {
         const dx = x - last.x, dy = y - last.y;
@@ -239,9 +241,6 @@ precision highp float; in vec2 vUv; out vec4 o; ${['ink', 'show', 'seed'].includ
 
     resize();
     return {
-      // Drop the stirred ink and start again from the live picture (a moving camera would otherwise
-      // keep old frames smeared where the cursor stirred).
-      reset() { fresh = true; last = null; splats.length = 0; if (visible) { visible = false; canvas.classList.remove('is-stirred'); } },
       destroy() {
         alive = false;
         cancelAnimationFrame(raf);

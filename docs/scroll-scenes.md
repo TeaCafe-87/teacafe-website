@@ -137,7 +137,7 @@ Cowork 的三幕是一段連續鏡頭：前一幕第 300 格＝下一幕第 1 �
 - 圖說會被搜尋到。沒有正式圖片的條目不需要放任何東西。
 
 ## 七、水墨流體與錦鯉
-- 流體是首頁同一份 ink-fluid.js、同一組參數。場景頁另外處理：鏡頭在移動時流體不接受攪動，並在開始移動時 `reset()`，丟掉已攪動的墨跡，從當下畫面重新開始。之前攪動過的區域會在捲動時停留舊影格，看起來像大片模糊或扭曲。文字層在流體之上，不受影響。
+- 流體和首頁完全相同：同一份 ink-fluid.js、同一組參數、同一套規則（捲動時照樣可攪、手機觸控也有）。按鈕、連結、開啟中的 dialog 上不攪墨（ink-fluid 預設 `exclude`，首頁與場景共用）。文字層在流體之上，不受影響。
 - 錦鯉（scene-live.js）重畫：鈍圓頭、胸鰭後最寬、細尾柄的外形；身體整條隨行進波擺動、轉彎時彎曲；半透明分叉尾鰭與圓形胸鰭；紅白／烏鯉的斑紋裁切在身體內；背線增加立體感；依深度混入水色並降低不透明度；湖底一層很淡的影子。數量、位置、游動邏輯與素材不變。
 
 ## 八、本機預覽與測試
@@ -226,8 +226,8 @@ BENCH_FLAGS=--force-prefers-reduced-motion python tools/bench-server.py desktop 
 交接：`docs/scenes/rules-01/HANDOFF.md`；影片與鏡頭：`tools/rules-video/render.py`。檔案：`rules.html`、`data/scenes/rules-01.json`、`assets/js/rules-scene.js`（熱點、燈籠、碑、印）、`assets/js/rules-rubbing.js`（單碑拓印）、`assets/js/rules-live.js`（白天鳥群、夜晚燈火與星月）、`assets/css/rules-scene.css`、`tests/rules-scene.mjs`。
 
 - **四卷**：卷一大標（0–.13）→ 卷二石燈籠（.22–.41）→ 牌坊轉場（無文字）→ 卷三「規則」十二座碑（.62–.90）→ 卷四給新居民的話＋蓋印（.93–1）。停靠點 `0.315,0.77,1`（0 由引擎內建）。頁面只放使用者提供的文字，不加說明句。
-- **熱點**：camera.json 的 u/v 依每格鏡頭 `[cx, cy, w, layer]` 投影（`x = (u−cx)/w·W + W/2`，`y = (v−cy)·paintingAspect/w·W + H/2`），再套 `object-fit: cover`。用 `requestVideoFrameCallback` 的實際顯示格；seek 結束後若回呼沒來，退回 `currentTime`。日夜共用同一份鏡頭。燈籠只在 layer A 且 p∈[.22,.40]、石碑只在 layer B 且 p∈[.62,.90] 可點（門洞階段不可點）。停在燈籠站時兩盞燈輪流亮、停在碑林時光從左到右掃過還沒拓過的碑、印框在蓋印前持續呼吸，指到的那一個改為 hover 樣式。水墨游標（ink-fluid `exclude`）在按鈕、連結上不作用，其他地方都有；鏡頭停下後 scroll-scene 會多跑一格把 `moving` 清掉，否則游標會一直停用。
-- **燈籠**：modal `<dialog>`（帶 `data-scene-panel`，導覽列不跳出）。沒有 JS 時帶 `open` 直接顯示；有 JS 時開啟才 `showModal()`，靜態模式由 CSS 顯示。滑鼠移上燈籠頭會亮燈（沒有外框圓圈）。點開後掛軸固定在畫面正中央由上往下展開，背後蒙一層霧；×、Esc、點霧或在霧上滾輪關閉，焦點回到燈籠。
+- **熱點**：camera.json 的 u/v 依每格鏡頭 `[cx, cy, w, layer]` 投影（`x = (u−cx)/w·W + W/2`，`y = (v−cy)·paintingAspect/w·W + H/2`），再套 `object-fit: cover`。用 `requestVideoFrameCallback` 的實際顯示格；seek 結束後若回呼沒來，退回 `currentTime`。日夜共用同一份鏡頭。燈籠只在 layer A 且 p∈[.22,.40]、石碑只在 layer B 且 p∈[.62,.90] 可點（門洞階段不可點）。停在燈籠站時兩盞燈輪流亮、停在碑林時光從左到右掃過還沒拓過的碑、印框在蓋印前持續呼吸，指到的那一個改為 hover 樣式。舞台底部一行提示（`[data-rules-hint]`）依目前可按的東西換字；燈籠開啟時隱藏。沒有章節按鈕。
+- **燈籠**：非 modal `<dialog>`，帶 `data-scene-panel`（journey-nav 不因它叫出導覽列）。沒有 JS 時帶 `open` 直接顯示；有 JS 時開啟才 `show()`，靜態模式由 CSS 顯示。滑鼠移上燈籠頭會亮燈（沒有外框圓圈）。紙放在燈籠旁的霧上、靠燈籠那側被燈照亮（沒有指示線）：先放燈籠同側，放不下就放另一側，再不行才放上方或下方；手機全寬。再點、點空白或 Esc 關閉。
 - **石碑**：第 n 條規則＝第 n 座碑（`<li>` 疊在碑上，熱區延伸到相鄰碑的中點、最多 60 px）。滑鼠移上：碑身亮起、墨線輪廓＋碑頂直書標題。超過碑數的規則照順序列在後面、不可點。手機 375 px 寬時直式影片左右各裁約 40 px，最左的碑在畫面外，可用鍵盤或拓印檢視的箭頭走到。
 - **拓印**：modal `<dialog>`（`data-scene-panel`）。凍結當下影格、放大到那座碑（最多 3.2 倍，原畫偏軟），其餘沉入霧中。旁邊的拓片直接顯現：黑底白字由上往下顯出，接著蓋上「拓」；沒有刮除互動、沒有按鈕；reduced-motion 直接顯示。標題永遠單行直書（依碑高縮字）。碑兩側的箭頭、← →、滾輪、左右滑換碑；Esc／× ／點空白處返回，焦點回到該碑。網址 `#rule-n` 可直接開啟。
 - **印**：打開過的碑記在 `localStorage['teacafe-rules-rubbed']`（碑頂留朱點）。卷四蓋印記在 `teacafe-rules-sealed`；十二座都拓過時印文由「已讀」變「全碑」。只是儀式，不送後端。

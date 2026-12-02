@@ -12,7 +12,7 @@
 > - **伺服器狀態**：`/api/server/status` 依序試 mcstatus.io、mcsrvstat.us。若防 DDoS 代理擋掉狀態查詢，可在 Pages 設定 `MINECRAFT_STATUS_ADDRESS`（例如源站 `host:port`）只供查詢使用，玩家看到的位址仍是 `MINECRAFT_SERVER_ADDRESS`。卷一的玩家卷軸每分鐘更新一次。
 > - **游標效果**：`ink-fluid.js` 是 Art-Of-Ink `project_5.pde`（PixelFlow 流體）的 WebGL2 移植。墨水來源是影片加上 `journey-live.js` 的動態層，所以瀑布、飛鳥、小舟也會被推散，平靜後以 project_5 的比例（約 1%／格）慢慢回到原畫。只有被攪動時才渲染，靜止 4 秒後交回原本的影片層。沒有 WebGL2 或開啟「減少動態效果」時不啟用。
 
-相關檔案：`dist/index.html`、`dist/assets/js/home-journey.js`、`dist/assets/css/home-journey.css`、`dist/assets/video/journey.mp4`（連同 `journey-start.webp`、`journey-end.webp` 海報）、`tools/journey-video/`（影片產生器）、`tests/home-journey.mjs`。
+相關檔案：`dist/index.html`、`dist/assets/js/home-journey.js`、`dist/assets/css/home-journey.css`、`dist/assets/video/journey.mp4`（連同 `journey-start.webp` 海報）、`tools/journey-video/`（影片產生器）、`tests/home-journey.mjs`。
 
 設計參考：[Art-Of-Ink](https://github.com/clouder118/Art-Of-Ink) 的水墨流體概念——首頁以一幅山水為背景，游標推動墨水（`dist/assets/js/ink-fluid.js`），捲動則推動鏡頭進入畫中。
 

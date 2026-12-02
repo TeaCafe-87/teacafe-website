@@ -57,7 +57,8 @@ assert.match(journey, /history\.scrollRestoration = 'manual'/);
 assert.match(nav, /topbar-hidden/); assert.match(nav, /pointermove/); assert.match(nav, /focusin/);
 assert.match(engine, /readyAt\(p\)/); assert.match(engine, /keepFull\(on\)/);
 assert.match(engine, /Never step against the motion/, 'frames never step back during fast moves');
-assert.match(read('assets/js/ink-fluid.js'), /reset\(\)/); assert.match(engine, /this\.fluid\?\.reset\?\.\(\)/);
+// The ink cursor behaves as on the home page: no scene-only rules (camera moving, mouse only).
+assert.doesNotMatch(engine, /fluid\?\.reset|finePointer|exclude:/);
 // Search: a real form whose magnifier is the submit button; filtering only with the results.
 assert.match(html, /<form class="search-bar" role="search"[^>]*>[\s\S]*?<button class="wiki-search-go" type="submit" aria-label="搜尋">/);
 assert.match(js, /form\.addEventListener\('submit'/);

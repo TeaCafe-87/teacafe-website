@@ -1,7 +1,7 @@
 /* Site-wide premium UI: shared tokens, navigation, controls, content-page shell, settings dialog,
    volume bars, paused-feature notice, admin featured manager.
    Linked in every page head (no flash) and moved last by app.js, so it wins over the legacy
-   Minecraft-bevel layers in styles.css / polish.css / site-refresh.css / community.css. */
+   Minecraft-bevel layers in styles.css / site-refresh.css / community.css. */
 
 /* ---------- Tokens: ink-landscape palette taken from the journey films ---------- */
 :root {
@@ -85,8 +85,7 @@ body .topbar .top-tools .mc-nav {
   transition: background-color .2s ease, color .2s ease, border-color .2s ease;
 }
 body .topbar .top-tools .mc-nav:is(:hover, :focus-visible) { background: var(--tc-ink) !important; border-color: var(--tc-ink) !important; color: var(--tc-paper); }
-body .topbar .topnav.mobile-open .mc-nav { padding: 14px 4px; text-align: left; border-bottom: 1px solid var(--tc-line) !important; }
-body .topbar .topnav.mobile-open .mc-nav::after { display: none; }
+
 /* Night topbar on every page (html[data-site-theme], intro-gate.js + app.js): the home night palette. */
 html[data-site-theme="night"] body .topbar {
   --tc-ink: #ebe5d6; --tc-body: #cfd4dc; --tc-muted: #a7afba; --tc-line: rgba(235, 229, 214, .18);
@@ -129,30 +128,29 @@ html[data-site-theme="night"] body .topbar .discord-invite:not(:hover) { backgro
 .site-footer nav a:hover { color: var(--tc-ink); }
 
 /* ---------- Content pages: title, index, reading column ---------- */
-.page:not(.home-page-main) > .page-title, .gallery-heading, .forum-main > .page-title {
+.page:not(.home-page-main) > .page-title {
   min-height: 0; background: transparent; color: var(--tc-ink); border: 0;
 }
-.page:not(.home-page-main) > .page-title .page-title-inner, .forum-main .page-title-inner {
+.page:not(.home-page-main) > .page-title .page-title-inner {
   width: 100%; max-width: var(--tc-max); margin-inline: auto;
   padding: calc(var(--tc-topbar) + clamp(56px, 11vh, 132px)) var(--tc-gutter) clamp(40px, 7vh, 80px);
 }
 .page-title h1 { margin: 18px 0 20px; color: var(--tc-ink); font-family: var(--tc-display); font-weight: 700; line-height: 1.1; letter-spacing: .04em; }
 .page-title p { max-width: 38em; margin: 0; color: var(--tc-muted); font-size: clamp(17px, 1.5vw, 21px); line-height: 1.75; }
 .page-title .crumb { font: 700 13px/1.4 var(--tc-sans) !important; letter-spacing: .24em; color: var(--tc-muted); }
-.forum-main, .integration-page { background: transparent; }
-.content-layout, .community-layout, .forum-layout { max-width: var(--tc-max); margin-inline: auto; padding-top: clamp(24px, 4vh, 48px); padding-bottom: clamp(72px, 10vw, 140px); }
+.integration-page { background: transparent; }
+.content-layout, .community-layout { max-width: var(--tc-max); margin-inline: auto; padding-top: clamp(24px, 4vh, 48px); padding-bottom: clamp(72px, 10vw, 140px); }
 .page:not(.home-page-main) > .content-layout { min-height: 0; }
 .content-panel h2 { padding-bottom: 18px; border-bottom: 1px solid var(--tc-line); color: var(--tc-ink); font-family: var(--tc-display); font-weight: 700; letter-spacing: .03em; }
 .content-panel h3 { color: var(--tc-ink); }
 .content-panel :is(p, li), .rule-list span { color: var(--tc-body); }
 .content-panel > :is(p, ul, ol), .rule-section > p { max-width: 46em; }
-.content-panel code, .command-table code { font-family: var(--tc-mono); color: var(--tc-ink); }
-.tip, .warning, .rule-alert { background: var(--tc-surface); border-left: 3px solid var(--tc-ink); color: var(--tc-body); }
+.content-panel code { font-family: var(--tc-mono); color: var(--tc-ink); }
+.tip, .rule-alert { background: var(--tc-surface); border-left: 3px solid var(--tc-ink); color: var(--tc-body); }
 .rule-section, .chapter-screen { border-bottom: 1px solid var(--tc-line); }
 .rule-list li { border-top-color: var(--tc-line); }
 .rule-list li::before { font-family: var(--tc-mono); color: var(--tc-muted); }
-.rule-list b, .rule-lead, .resident-welcome { color: var(--tc-ink) !important; }
-.new-resident-card { background: var(--tc-surface); }
+.rule-list b, .resident-welcome { color: var(--tc-ink) !important; }
 
 /* Content pages ride over the landscape film (journey.mp4, scroll-scrubbed by home-journey.js).
    The title floats on the painting; the content sits on a translucent paper sheet so it stays
@@ -181,24 +179,19 @@ html[data-motion='reduced'] .page-backdrop .journey-video { display: none; }
 }
 :is(.wiki-card, .block-card, .forum-post-card, .community-post):hover { border-color: var(--tc-ink); transform: none; }
 .career-guide .job[aria-pressed="true"] { background: var(--tc-ink); color: var(--tc-paper); border-color: var(--tc-ink); box-shadow: none; }
-.pass-box, .forum-profile-card { background: var(--tc-ink); border: 0; box-shadow: none; }
+.pass-box { background: var(--tc-ink); border: 0; box-shadow: none; }
 :is(.search-bar, .forum-search, .forum-toolbar select, .gallery-comment-form textarea, .gallery-upload-dialog :is(input, textarea)) {
   background: var(--tc-paper); color: var(--tc-ink); border: 1px solid var(--tc-line); border-radius: 0; box-shadow: none;
 }
 .search-bar input { color: var(--tc-ink); }
-.search-bar:focus-within, .forum-search:focus-within { border-color: var(--tc-ink); outline: 0; }
-.command-table th, .command-table td { border: 0; border-bottom: 1px solid var(--tc-line); background: transparent; }
-.command-table th { color: var(--tc-muted); font-weight: 700; }
+.search-bar:focus-within { border-color: var(--tc-ink); outline: 0; }
+
 :is(.wiki-forum-link, .career-jump-links a, .forum-sidebar nav a) { background: transparent; color: var(--tc-ink); border: 1px solid var(--tc-line); border-radius: 6px; box-shadow: none; }
 :is(.wiki-forum-link, .career-jump-links a, .forum-sidebar nav a):is(:hover, .active) { background: var(--tc-ink); color: var(--tc-paper); border-color: var(--tc-ink); box-shadow: none; transform: none; }
 .notice-list { border-top: 1px solid var(--tc-line); }
 .notice-row { border-bottom: 1px solid var(--tc-line); padding-inline: 0; }
 .notice-row time { font-family: var(--tc-mono); color: var(--tc-muted); }
-.gallery-stage { background: var(--tc-ink); }
-.gallery-shot { border: 0; box-shadow: none; }
-.gallery-arrow { background: transparent; color: #fff; border: 1px solid rgb(255 255 255 / 40%); border-radius: 50%; box-shadow: none; font-family: var(--tc-sans); }
-.gallery-arrow:hover { background: #fff; color: var(--tc-ink); }
-.gallery-discussion { background: transparent; border-top: 1px solid var(--tc-line); }
+
 .toast {
   display: flex; align-items: center; gap: 12px; padding: 9px 18px 9px 9px;
   background: var(--tc-paper); color: var(--tc-ink); border: 1px solid var(--tc-line); border-radius: 6px;

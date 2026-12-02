@@ -28,7 +28,7 @@
 |---|---|
 | `rules-{day,night}-desktop.mp4` | 1600×900，30 fps，480 格（16 秒），H.264 High、yuv420p、GOP 4、無 B 幀、無音訊、+faststart |
 | `rules-{day,night}-portrait.mp4` | 810×1440（獨立取景的直式畫面，不是裁切），GOP 8，其餘同上 |
-| `rules-{theme}-{layout}-start.webp`／`-end.webp` | 第一格／最後一格海報 |
+| `rules-{theme}-{layout}-start.webp` | 第一格海報（最後一格不需要） |
 | `rules-{theme}-{layout}.camera.json` | 每格鏡頭、停留站、門洞、十二座碑與其他熱點座標、文字區 |
 
 - **橫直式**：與首頁相同，視窗寬高比小於 3:4 用 `portrait`，其餘用 `desktop`。

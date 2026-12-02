@@ -24,7 +24,7 @@ def shell(title, description, slug, inner, scripts="", extra_css=""):
     return f'''<!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{description}"><title>{title}｜TeaCafe 茶咖暖居</title>
-<link rel="canonical" href="https://teacafe.xyz/{slug}.html"><link rel="icon" href="/image/server_icon.png" type="image/png">
+<link rel="canonical" href="https://teacafe.xyz/{slug}.html"><link rel="icon" href="/image/brand/favicon-32.png" type="image/png">
 <link rel="stylesheet" href="/assets/css/styles.css?v=20261017"><link rel="stylesheet" href="/assets/css/community.css?v=20261017">
 <link rel="stylesheet" href="/assets/css/integrations.css?v=20261017">{extra_css}</head>
 <body class="{slug}-page"><div data-header></div><main class="page"><div class="integration-page">{inner}</div></main><div data-footer></div>

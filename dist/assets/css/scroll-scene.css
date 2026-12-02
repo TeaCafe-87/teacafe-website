@@ -16,7 +16,7 @@
 /* Live world (scene-live.js): koi, falling water, shimmer, mist. Never takes a click. */
 .scroll-scene-live { z-index: 2; pointer-events: none; }
 /* Ink-fluid cursor (ink-fluid.js), the home page's layer: invisible until the pointer stirs it. */
-.scroll-scene-fluid { z-index: 3; pointer-events: none; opacity: 0; transition: opacity .35s ease; }
+.scroll-scene-fluid { z-index: 3; pointer-events: none; opacity: 0; }
 .scroll-scene-fluid.is-stirred { opacity: 1; }
 /* Paper wash over the lower ~40% (the water band) keeps copy legible on any frame. */
 .scroll-scene-stage::before { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;

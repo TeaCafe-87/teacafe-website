@@ -1,5 +1,4 @@
 """Local static preview of dist/ with HTTP Range support (needed for video seeking).
-Python stand-in for tools/preview-home.mjs when Node is unavailable.
   python tools/preview-static.py [port]   -> http://127.0.0.1:4173
 The Cloudflare Functions API (/api/*) is not simulated."""
 import os, re, sys
