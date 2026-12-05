@@ -23,8 +23,8 @@ DIST = ROOT / "dist"
 OUT = DIST / "assets" / "fonts" / "teacafe-shufa.woff2"
 FAMILY = "TeaCafe Shufa"
 # Titles set in JavaScript rather than HTML, plus the seal-pass glyphs.
-EXTRA = "設定拓印已茶咖暖居山居" + "藏書閣卷壹貳參肆伍陸"  # wiki reader title, dock glyph, chapter numerals
-EXTRA += "已讀全碑第一二三四五六七八九十"  # rules page: seal text and stele numbers set in rules-scene.js / rules-rubbing.js
+EXTRA = "設定已茶咖暖居山居" + "藏書閣卷壹貳參肆伍陸"  # wiki reader title, dock glyph, chapter numerals
+EXTRA += "已讀柒捌玖拾"  # rules page: seal text, and the tablet's rule numbers (CSS counter 壹 … 拾貳)
 
 PATTERNS = [
     r"<h1[^>]*>(.*?)</h1>",
@@ -35,8 +35,7 @@ PATTERNS = [
     r'class="(?:ink|cta)-seal"[^>]*>(.*?)<',
     r'class="j-no"[^>]*>(.*?)<',
     r'class="ink-pass-seal"[^>]*><i>(.*?)</i>',
-    r'<li><b>(.*?)</b><span>',                      # rules: stele titles (vertical brush, rubbing)
-    r'<h3 id="lantern-[a-z]+-title">(.*?)</h3>',     # rules: lantern panel titles
+    r'<li id="rule-\d+"><b>(.*?)</b><span>',         # rules: the titles carved on the tablet
 ]
 
 
