@@ -1,0 +1,18 @@
+規則頁・碑林全文石板（2026-12-05，B 版：瓦簷石帽＋水墨筆觸）
+來源：rules-tablet-source-1024.png（1024×1536，已去背），Lanczos 放大到 2400 寬＋輕微銳化
+
+檔案（皆為 2400 px 寬、RGBA、左右邊緣對齊）
+  rules-tablet-top.png   2400×816   碑首（瓦簷石帽＋碑額＋刻線框上緣）
+  rules-tablet-mid.png   2400×1171  碑身中段，上下無縫，repeat-y
+  rules-tablet-base.png  2400×1280  刻線框下緣＋碑座
+  rules-tablet-full.png  2400×3267  完整石板（對照用）
+  rules-tablet-preview.png           top＋mid×3＋base 疊圖（檢查用，不上線）
+
+位置（px，以 2400 寬為準）
+  碑額：top 圖 x=816–1580，y=323–572
+  碑身左右邊緣：x=255–2140（瓦簷較寬，約 x=124–2276）
+  刻字區左右（刻線框內側）：x=375–2016
+  使用的變體：A（有刻線框）
+
+接合規則
+  top 最後一列 → mid 第一列、mid 最後一列 → mid 第一列、mid 最後一列 → base 第一列 都已做過混合，直接上下相接即可，不要重疊。

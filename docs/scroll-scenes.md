@@ -27,6 +27,7 @@
 - **renderer**：`frames`（WebP 影格序列畫到 canvas）或 `video`（MP4 currentTime，seek 不重疊）。在 JSON 依桌機／手機設定，可用 `?renderer=video|frames` 覆寫。
 - **影格編號**：每個場景的檔案從 `0001` 開始。索引 `i = round(p × (frames − 1))` 對應檔案 `i + 1`；MP4 跳到 `i / fps` 秒。
 - **退回靜態**：`prefers-reduced-motion`、`html[data-motion="reduced"]`、Save-Data／2G、`navigator.deviceMemory ≤ 1`、素材錯誤 → `.is-static`：海報 + 依序排列的文字，區塊回到自然高度、不重疊。尚未啟動的後段場景在開機時就標成靜態，頁面不會跳動。無 JS 由 `<noscript>` 樣式處理。
+- **停留段（dwell，選用）**：manifest `dwell: [{ at, element, media? }]`。影片停在進度 `at`，`element`（舞台之後的一般文件流區塊）以 1:1 原生捲動經過；`media` 限定在符合的媒體查詢。引擎替它設 `margin-top`、把區塊加長 D＝元素高＋一個舞台高（以 100lvh 量，手機網址列伸縮不會移動），停留段內寫 `--scene-dwell`（0–1，元素蓋住畫面的程度）與 `data-scene-dwell=<元素 id>`。`toProgress`／`toScroll` 是純函數、互為反函數；沒有 `dwell` 的場景行為不變。`scene-journey.js` 在停留段內改用原生捲動。
 - **日夜**：預設只有白天素材，不套假夜色濾鏡，也不改寫使用者的日夜偏好。manifest 若有 `sources.night.{desktop,mobile}`（目前只有 rules-01），場景就跟首頁同一套規則（`teacafe-theme` 設定，`auto` 時台灣時間 18:00–06:00），收到 `teacafe-theme` 事件或跨過整點時在同一捲動位置換片與海報，區塊加上 `data-scene-theme`。
 
 ### 多場景串接（wiki-01 → 02 → 03）
@@ -223,13 +224,13 @@ BENCH_FLAGS=--force-prefers-reduced-motion python tools/bench-server.py desktop 
 
 ## 七、規則頁：水墨長卷（rules-01）
 
-交接：`docs/scenes/rules-01/HANDOFF.md`；影片與鏡頭：`tools/rules-video/render.py`。檔案：`rules.html`、`data/scenes/rules-01.json`、`assets/js/rules-scene.js`（熱點、燈籠、碑、印）、`assets/js/rules-rubbing.js`（單碑拓印）、`assets/js/rules-live.js`（白天鳥群、夜晚燈火與星月）、`assets/css/rules-scene.css`、`tests/rules-scene.mjs`。
+交接：`docs/scenes/rules-01/HANDOFF.md`（卷二、卷三已由 `docs/scenes/rules-01/redesign-code-handoff.md` 取代）；影片與鏡頭：`tools/rules-video/render.py`。檔案：`rules.html`、`data/scenes/rules-01.json`、`assets/js/rules-scene.js`（鏡頭投影、印）、`assets/js/rules-live.js`（白天鳥群、燈籠亮起、夜晚燈火與星月）、`assets/css/rules-scene.css`、`assets/scenes/rules-01/tablet/`（石板素材，說明 `docs/scenes/rules-01/tablet-art-notes.txt`）、`tests/rules-scene.mjs`。
 
-- **四卷**：卷一大標（0–.13）→ 卷二石燈籠（.22–.41）→ 牌坊轉場（無文字）→ 卷三「規則」十二座碑（.62–.90）→ 卷四給新居民的話＋蓋印（.93–1）。停靠點 `0.315,0.77,1`，開場使用共用導覽既有的頁首 `0`；移除 `0.03`，避免第一次滑動仍停在同一段標題。規則正文維持原文。
-- **操作提示**：舞台底部一行字（`[data-rules-hint]`），依實際可互動的影片影格提醒點選石燈、石碑或印框；沒有章節按鈕。無 JavaScript、靜態退回時隱藏，沿用原本的直排閱讀頁面。
-- **熱點**：camera.json 的 u/v 依每格鏡頭 `[cx, cy, w, layer]` 投影（`x = (u−cx)/w·W + W/2`，`y = (v−cy)·paintingAspect/w·W + H/2`），再套 `object-fit: cover`。用 `requestVideoFrameCallback` 的實際顯示格；seek 結束後若回呼沒來，退回 `currentTime`。日夜共用同一份鏡頭。燈籠只在 layer A 且 p∈[.22,.40]、石碑只在 layer B 且 p∈[.62,.90] 可點（門洞階段不可點）。停在燈籠站時兩盞燈輪流亮、停在碑林時暖光從左到右掃過還沒拓過的碑、印框在蓋印前持續呼吸；指到的那一個改為 hover 樣式。水墨游標（ink-fluid `exclude`）不在按鈕、連結上作用。
-- **燈籠**：`<dialog>`（非 modal）。沒有 JS 時帶 `open` 直接顯示；有 JS 時開啟才 `show()`，靜態模式由 CSS 顯示。滑鼠移上燈籠頭會亮燈（沒有外框圓圈）。桌機在燈籠同側的霧上，旁邊放不下時改在同側上方或下方；手機全寬、放在空間較大的一側，必要時框內捲動。
-- **石碑**：第 n 條規則＝第 n 座碑（`<li>` 疊在碑上，熱區延伸到相鄰碑的中點、最多 60 px）。滑鼠移上：碑身亮起、墨線輪廓＋碑頂直書標題。超過碑數的規則照順序列在後面、不可點。手機 375 px 寬時直式影片左右各裁約 40 px，最左的碑在畫面外，可用鍵盤或拓印檢視的箭頭走到。
-- **拓印**：modal `<dialog>`。凍結當下影格、放大到那座碑（最多 3.2 倍，原畫偏軟），其餘沉入霧中。碑文用紙色印在宣紙上，滑鼠滑過（不用按住）或手指拖曳上墨，墨刷很寬，覆蓋約四成就自動拓完；點一下、Enter 或「直接拓好」也行；reduced-motion 直接完成。標題永遠單行直書（依碑高縮字）。碑兩側的箭頭、← →、滾輪、左右滑換碑；Esc／× ／點空白處返回，焦點回到該碑。網址 `#rule-n` 可直接開啟。
-- **印**：拓過的碑記在 `localStorage['teacafe-rules-rubbed']`（碑頂留朱點）。卷四蓋印記在 `teacafe-rules-sealed`；十二座都拓過時印文由「已讀」變「全碑」。只是儀式，不送後端。
-- **書法字**：`tools/build-title-font.py` 會收錄 `<li><b>` 規則標題、燈籠標題與 JS 設定的印文。改規則標題後重跑。
+- **四卷**：卷一大標（0–.13）→ 卷二機器守則（.22–.41）→ 牌坊轉場（無文字）→ 卷三石板上的十二條規則（停在 .77）→ 卷四給新居民的話＋蓋印（.93–1）。停靠點 `0.315,0.77,1`。規則正文維持原文。內容不藏在互動後面：沒有操作提示、沒有可點的燈籠或碑、沒有拓印。
+- **頁面順序**：舞台（大標）→ `.rules-machine-copy`（卷二）→ `#basic` 石板（卷三）→ `.rules-summit-copy`（卷四）。卷二、卷四各是一層 sticky 的文字層，隨 beat 出現；所以靜態模式、沒有 JS、螢幕閱讀器都依同一份 HTML 依序閱讀。
+- **霧上題字**（`.rules-mist`，卷二、卷四共用）：書法標題（桌機直書、在文字外側；手機橫書）、17px（手機 15px）內文，背後一團羽化的霧（`::before` radial-gradient，沒有邊框）。
+- **卷二**：寬度 ≥ 1200 px 的橫向畫面放在右上霧區（燈籠左上、右下，都不擋）。手機與 1200 px 以下放不下，改用停留段：影片停在燈籠那格，文字以原生捲動經過。兩盞燈籠由 `rules-live.js` 依 `lanterns` beat 亮起（白天暖光從 0 漸亮，夜晚光暈擴大）。
+- **卷三石板**：一般文件流，疊在固定的舞台上捲過去（`scroll-scene.js` 停留段，影片停在碑林那格，石板升起時背景模糊＋霧化）。可 Ctrl+F、可選取；`#rule-n` 是每條 `<li>` 的原生錨點。素材三段（top／mid repeat-y／base，2400 px 寬，手機用 1200 px），只有 mid 重複、不拉伸；base 上緣 140 art px 淡入蓋過 mid，看不到接縫。編號用 `@counter-style rules-formal`（壹…拾、拾壹、拾貳）。黑夜用 CSS filter 調成月光石色。刻字對比實測：白天 8.1:1、夜晚 6.9:1。
+- **分段導覽**：停留段內暫停分段滑行、改用原生捲動；停留段的頭尾都是停靠點，往上、往下都不會一次跳過石板。
+- **印**：卷四蓋印記在 `teacafe-rules-sealed`，印文一律「已讀」。只是儀式，不送後端。舊的 `teacafe-rules-rubbed` 不讀也不清。
+- **書法字**：`tools/build-title-font.py` 會收錄 `scene-heading` 標題、石板上的規則標題與 CSS 編號用字。改標題後重跑。

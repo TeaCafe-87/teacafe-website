@@ -2,8 +2,8 @@
   "id": "rules-01",
   "chapter": "rules",
   "title": "伺服器規則：登山長卷",
-  "version": "2026-11-29",
-  "note": "Film and camera from docs/scenes/rules-01/HANDOFF.md (tools/rules-video/render.py). 480 frames at 30 fps; progress p -> frame round(p * 479). Day and night share one camera, so rules-scene.js uses the day camera.json of the layout for both themes. Stations (p): title 0-.06, lanterns .27-.36, gate transition .40-.555 (no copy), steles .70-.84, summit .97-1.",
+  "version": "2026-12-06",
+  "note": "Film and camera from docs/scenes/rules-01/HANDOFF.md (tools/rules-video/render.py). 480 frames at 30 fps; progress p -> frame round(p * 479). Day and night share one camera, so rules-scene.js uses the day camera.json of the layout for both themes. Stations (p): title 0-.06, lanterns .27-.36, gate transition .40-.555 (no copy), steles .70-.84, summit .97-1. At the steles the film holds (dwell) while the stone tablet with the twelve rules (#basic) scrolls past at 1:1; on phones also at the lanterns, for the machine rules. See docs/scroll-scenes.md.",
   "fps": 30,
   "frames": 480,
   "renderer": { "desktop": "video", "mobile": "video" },
@@ -19,11 +19,14 @@
     "desktop": "/assets/scenes/rules-01/rules-day-desktop.camera.json",
     "mobile": "/assets/scenes/rules-01/rules-day-portrait.camera.json"
   },
+  "dwell": [
+    { "at": 0.315, "element": ".rules-machine-copy", "media": "(max-aspect-ratio: 3/4), (max-width: 1199px)", "why": "phones and narrow screens: no room beside the lanterns, so the machine rules scroll past the held lantern frame" },
+    { "at": 0.77, "element": "#basic", "why": "the stone tablet with the twelve rules scrolls past the held stele garden" }
+  ],
   "beats": [
     { "id": "title", "from": 0, "to": 0.13, "edge": 0.3, "why": "stream, pine, foot of the steps: title only" },
     { "id": "cue", "from": 0, "to": 0.05 },
-    { "id": "lanterns", "from": 0.22, "to": 0.41, "edge": 0.22, "why": "the lantern pair; each lantern opens its panel" },
-    { "id": "steles", "from": 0.62, "to": 0.9, "edge": 0.18, "why": "camera layer B: the twelve steles, one rule each" },
+    { "id": "lanterns", "from": 0.22, "to": 0.41, "edge": 0.22, "why": "the lantern pair lights up; the machine rules on the mist beside them" },
     { "id": "summit", "from": 0.93, "to": 1, "edge": 0.45, "why": "peak, pavilion, sun/moon: words for new residents + the seal" }
   ]
 }

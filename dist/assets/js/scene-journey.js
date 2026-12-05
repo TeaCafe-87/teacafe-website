@@ -9,7 +9,8 @@
  *
  * Paused (native scrolling, topbar pinned) while html has [data-journey-paused] (a reader panel is
  * open), and whenever the scenes are static (reduced motion, Save-Data): those visitors get plain
- * scrolling.
+ * scrolling. Inside a scene's dwell (scroll-scene.js: the film holds while a long block scrolls past)
+ * scrolling is native too; both ends of the dwell are stops, so a glide never skips the block.
  *
  *   TeaSceneJourney.fly({ from, to, duration })  -> Promise<boolean>
  * A short camera flight: from/to are { scene: <index or section>, p: 0..1 }. If the camera is still
@@ -36,13 +37,15 @@
   function stops() {
     const list = [0];
     for (const s of sections) for (const p of (s.dataset.sceneStops || '').split(',')) if (p.trim()) list.push(scrollAt(s, +p));
+    for (const s of sections) for (const d of sceneOf(s)?.dwellRanges?.() || []) list.push(...d);
     list.push(maxY());
     return list.sort((a, b) => a - b);
   }
+  const inDwell = () => sections.some((s) => (sceneOf(s)?.dwellRanges?.() || []).some(([a, b]) => scrollY >= a - 2 && scrollY <= b + 2));
   let flying = false;
   const nav = window.TeaJourneyNav({
     stops,
-    paused: () => flying || reduced() || isStatic() || root.hasAttribute('data-journey-paused'),
+    paused: () => flying || reduced() || isStatic() || root.hasAttribute('data-journey-paused') || inDwell(),
     pinTopbar: () => root.hasAttribute('data-journey-paused'),
   });
 

@@ -26,6 +26,13 @@
  * Day/night: a manifest may add `sources.night.{desktop,mobile}` (rules-01). The scene then follows
  * the site theme (localStorage 'teacafe-theme', else Taipei 18:00-06:00) and its 'teacafe-theme'
  * event, swaps film and poster at the same scroll position, and sets data-scene-theme on the section.
+ *
+ * Dwell (optional, manifest `dwell: [{ at, element, media? }]`, rules-01): the film holds still at
+ * progress `at` while `element`, a block in the section's normal flow after the stage, scrolls past
+ * over it at 1:1 (searchable, selectable, anchor-linkable); `media` limits it to a media query. The
+ * engine places each element (margin-top) and grows the section by D = element height + one stage
+ * height per dwell; inside one it sets --scene-dwell (0..1, how much of the screen the element
+ * covers) and data-scene-dwell=<element id> for a fog under it. Scenes without `dwell` are unchanged.
  */
 (() => {
   'use strict';
@@ -74,6 +81,27 @@
   function coverRect(mw, mh, cw, ch, focus = [0.5, 0.5]) {
     const s = Math.max(cw / mw, ch / mh), w = mw * s, h = mh * s;
     return [(cw - w) * focus[0], (ch - h) * focus[1], w, h];
+  }
+
+  // Scroll offset y into a section of travel T <-> film progress, with dwells [{ s0, D }] in order (s0 in
+  // film scroll px, i.e. without the dwells before it): linear, held at each s0 for D px, linear again.
+  // Pure, so the two are exact inverses; with no dwells it is the plain y / T.
+  const dwellTotal = (list) => list.reduce((sum, d) => sum + d.D, 0);
+  function toProgress(y, T, list = []) {
+    const T0 = Math.max(1, T - dwellTotal(list));
+    let shift = 0;
+    for (const d of list) {
+      if (y < d.s0 + shift) break;
+      if (y < d.s0 + shift + d.D) return clamp(d.s0 / T0);
+      shift += d.D;
+    }
+    return clamp((y - shift) / T0);
+  }
+  function toScroll(p, T, list = []) {
+    const y = clamp(p) * Math.max(1, T - dwellTotal(list));
+    let shift = 0;
+    for (const d of list) { if (y <= d.s0) break; shift += d.D; }
+    return y + shift;
   }
 
   function stats() {
@@ -306,9 +334,10 @@
       this.failed = false;
       this.stats = stats();
       this.startedAt = performance.now();
+      this.dwells = [];
       this.queue = this.queue.bind(this);
       this.tick = this.tick.bind(this);
-      this.onResize = () => { this.renderer?.resize(); this.queue(); };
+      this.onResize = () => { this.renderer?.resize(); this.layoutDwell(); this.queue(); };
       this.onGesture = () => this.renderer?.unlockOnGesture();
       this.onVisibility = () => (document.hidden ? this.cancel() : this.queue());
       this.sync = () => this.mount();
@@ -322,6 +351,13 @@
       const m = this.manifest;
       this.frameCount = m.frames ?? Math.round(m.duration * m.fps);
       this.section.dataset.sceneId = m.id;
+      this.dwellDefs = [].concat(m.dwell || []).map((d) => ({ ...d, el: this.section.querySelector(d.element), mq: d.media ? matchMedia(d.media) : null, m: 0 }))
+        .filter((d) => d.el);
+      // Their heights change with the text size and the width: re-place them then.
+      if (this.dwellDefs.length) {
+        this.dwellRo = new ResizeObserver(() => { this.layoutDwell(); this.queue(); });
+        for (const d of this.dwellDefs) this.dwellRo.observe(d.el);
+      }
       this.beatData = this.beats.map(el => ({ el, beat: m.beats.find(b => b.id === el.dataset.beat), last: '' }))
         .filter(b => b.beat);
       addEventListener('scroll', this.queue, { passive: true });
@@ -411,6 +447,7 @@
       if (!src[kind]) kind = src.frames ? 'frames' : src.video ? 'video' : '';   // use whatever the scene ships
       if (!kind) still = true;
       this.section.classList.toggle('is-static', still);
+      this.layoutDwell();
       // Day and night films share one camera, so a theme switch remounts at the same scroll position.
       const key = still ? 'static' : `${theme}:${variant}:${kind}`;
       if (key === this.mountedKey) return this.queue();
@@ -439,13 +476,53 @@
       if (source && set.mobile?.poster && !source.srcset.endsWith(set.mobile.poster)) source.srcset = set.mobile.poster;
       if (!img.src.endsWith(set.desktop.poster)) img.src = set.desktop.poster;
     }
-    progress() {
-      const r = this.section.getBoundingClientRect();
-      return clamp(-r.top / Math.max(1, r.height - innerHeight));
+    // Places each dwell element so its top meets the bottom of the screen at its progress `at`. Measured
+    // from the stage (100lvh), not innerHeight, so a phone's sliding URL bar never moves them.
+    layoutDwell() {
+      const defs = this.dwellDefs, s = this.section;
+      if (!defs?.length) return;
+      const still = s.classList.contains('is-static');
+      const V = this.stage.offsetHeight, L = s.offsetHeight - dwellTotal(this.dwells);
+      // Natural tops (every dwell margin taken out), read before anything moves.
+      let before = 0;
+      const natural = defs.map((d) => { before += d.m; return d.el.offsetTop - before; });
+      const list = [];
+      let shift = 0, margins = 0;
+      defs.forEach((d, i) => {
+        const on = !still && (!d.mq || d.mq.matches);
+        if (!on) { d.m = 0; d.el.style.marginTop = ''; return; }
+        const s0 = d.at * (L - V);
+        d.m = Math.round(s0 + shift + V - natural[i] - margins);
+        d.el.style.marginTop = `${d.m}px`;
+        margins += d.m;
+        const D = d.el.offsetHeight + V;
+        list.push({ at: d.at, D, el: d.el });
+        shift += D;
+      });
+      this.dwells = list;
+      s.style.height = still || !list.length ? '' : `calc(var(--scene-length, 400svh) + ${shift}px)`;   // L follows the window
+      // A #hash inside one was scrolled to before it moved.
+      const target = !this.hashDone && location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target && list.some((d) => d.el.contains(target))) { this.hashDone = true; target.scrollIntoView(); }
     }
+    // The dwells as toProgress wants them: each holds exactly at its `at` for travel T. (The element was
+    // placed with the stage height, so behind a phone's URL bar it may enter a few px off the hold.)
+    dwellList(T = this.travel()) {
+      const T0 = Math.max(1, T - dwellTotal(this.dwells));
+      return this.dwells.map((d) => ({ s0: d.at * T0, D: d.D, el: d.el }));
+    }
+    // Absolute scroll Y ranges of the dwells (scene-journey.js scrolls natively inside them).
+    dwellRanges() {
+      const top = this.section.getBoundingClientRect().top + scrollY;
+      let shift = 0;
+      return this.dwellList().map((d) => { const y = top + d.s0 + shift; shift += d.D; return [y, y + d.D]; });
+    }
+    travel() { return this.section.offsetHeight - innerHeight; }
+    progress() { return toProgress(-this.section.getBoundingClientRect().top, this.travel(), this.dwellList()); }
     // Scroll Y at which this scene shows `p` (0..1); scene-journey.js turns data-scene-stops into stops.
+    // Inside a dwell, `at` maps to its start.
     scrollAt(p) {
-      return this.section.getBoundingClientRect().top + scrollY + clamp(p) * Math.max(1, this.section.offsetHeight - innerHeight);
+      return this.section.getBoundingClientRect().top + scrollY + toScroll(p, this.travel(), this.dwellList());
     }
     // True once the picture at `p` (or a frame within 2 of it) can be drawn: a journey waits for this.
     readyAt(p) {
@@ -475,7 +552,8 @@
       const dt = Math.min(64, now - (this.lastTick || now - 16));
       this.lastTick = now;
       const r = this.section.getBoundingClientRect();
-      const target = clamp(-r.top / Math.max(1, r.height - innerHeight));
+      const dwells = this.dwellList(r.height - innerHeight);
+      const target = toProgress(-r.top, r.height - innerHeight, dwells);
       // Pinned = the sticky stage fills the viewport; the pinned stage of a chain paints on top.
       const pinned = r.top <= 0.5 && r.bottom >= this.stage.offsetHeight - 0.5;
       if (pinned !== this.pinned) { this.pinned = pinned; this.section.toggleAttribute('data-scene-pinned', pinned); }
@@ -496,6 +574,18 @@
       this.moving = moving;
       this.lastShown = this.shown;
       this.section.style.setProperty('--scene-progress', this.shown.toFixed(4));
+      if (dwells.length) {        // fog follows the element: in as it rises over the screen, out as it leaves
+        let shift = 0, fog = 0, id = '';
+        const V = this.stage.offsetHeight;
+        for (const d of dwells) {
+          const y = -r.top - d.s0 - shift;
+          shift += d.D;
+          if (y <= 0 || y >= d.D) continue;
+          fog = smooth(Math.min(y, d.D - y) / (V * 0.8)); id = d.el.id;
+        }
+        this.section.style.setProperty('--scene-dwell', fog.toFixed(3));
+        if (fog > 0) this.section.dataset.sceneDwell = id; else delete this.section.dataset.sceneDwell;
+      }
       this.section.dataset.sceneLive = '';
       for (const b of this.beatData) {
         const { enter, leave } = still ? { enter: 1, leave: 0 } : beatState(this.shown, b.beat);
@@ -532,6 +622,7 @@
       removeEventListener('teacafe-theme', this.sync);
       clearInterval(this.clock);
       this.motionObserver?.disconnect();
+      this.dwellRo?.disconnect();
       this.io?.disconnect();
       this.awakeIo?.disconnect();
     }
@@ -557,6 +648,6 @@
   }
   // Full teardown only when the page is really discarded; bfcache keeps scenes alive.
   addEventListener('pagehide', e => { if (!e.persisted) scenes.splice(0).forEach(s => s.destroy()); });
-  window.TeaScrollScene = { scenes, boot, beatState, loadOrder, coverRect };
+  window.TeaScrollScene = { scenes, boot, beatState, loadOrder, coverRect, toProgress, toScroll };
   boot();
 })();

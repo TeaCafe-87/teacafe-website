@@ -6,11 +6,13 @@
  *           boxes in journey-live.json), drifting across the high sky with beating wings
  *   night   the lanterns and the pavilion lamp breathe and flicker (camera.json hotspots), a few
  *           stars and a halo round the moon over the summit sky
+ *   both    the two lanterns light up with the "lanterns" beat (lanternGlow 0..1): by day a warm glow
+ *           comes up from nothing; by night the lit lamps' halo grows
  * No mist layer: the painting has its own, and a third moving layer muddied the ink cursor and the
  * hotspots.
  *
  *   const live = TeaRulesLive.attach(canvas)
- *   live.draw(now, { frame, cam, project(u, v) -> [x, y] | null, theme, view: { w, h }, visible, active })
+ *   live.draw(now, { frame, cam, project(u, v) -> [x, y] | null, theme, view: { w, h }, visible, lanternGlow })
  *   live.destroy()
  * rules-scene.js owns the loop and the camera; this file only paints.
  */
@@ -107,7 +109,12 @@
       const cam = st.cam, f = st.frame;
       const p = cam && f >= 0 ? f / (cam.frames - 1) : 0;
       const c = cam && f >= 0 ? cam.camera[f] : null;
-      if (!night) { birds(t, p); return; }
+      const lit = st.lanternGlow || 0;
+      if (!night) {
+        birds(t, p);
+        if (lit > 0.01 && c && c[3] === 'A' && st.project) lamps(t, ['lantern_l', 'lantern_r'], cam, st, () => [1.3 + 0.4 * lit, 1.6 * lit]);   // warm light reads faintly on paper: larger, stronger
+        return;
+      }
       if (!c || !st.project) return;
       if (p > 0.86) {                         // summit sky: stars, and a halo round the moon
         const a = smooth((p - 0.86) / 0.1);
@@ -126,16 +133,21 @@
           ctx.fillStyle = g; ctx.fillRect(mx - r * 1.5, my - r * 1.5, r * 3, r * 3);
         }
       }
-      const lamps = c[3] === 'A' ? ['lantern_l', 'lantern_r'] : ['pavilion'];
-      for (const [i, key] of lamps.entries()) {
+      lamps(t, c[3] === 'A' ? ['lantern_l', 'lantern_r'] : ['pavilion'], cam, st,
+        (key) => (key === 'pavilion' ? [1, 0.9] : [1 + 0.7 * lit, 0.9 + 0.35 * lit]));
+    }
+
+    // size(key) -> [radius scale, strength] for each lamp in `keys`.
+    function lamps(t, keys, cam, st, size) {
+      for (const [i, key] of keys.entries()) {
         const pt = cam.hotspots?.[key];
         if (!pt) continue;
         const lift = key === 'pavilion' ? 0.004 : -0.012;    // lamp head sits a little above the point
         const [x, y] = st.project(pt[0], pt[1] + lift);
         if (x < -200 || y < -200 || x > w + 200 || y > h + 200) continue;
         const r = Math.abs(st.project(pt[0] + (key === 'pavilion' ? 0.02 : 0.03), pt[1])[0] - x);
-        const open = st.active && key === (st.active === 'l' ? 'lantern_l' : 'lantern_r');
-        glow(x, y, clamp(r, 18, 260) * (open ? 1.7 : 1), t, i * 2.3 + (key === 'pavilion' ? 5 : 0), open ? 1.25 : 0.9);
+        const [k, strength] = size(key);
+        glow(x, y, clamp(r, 18, 260) * k, t, i * 2.3 + (key === 'pavilion' ? 5 : 0), strength);
       }
     }
 
