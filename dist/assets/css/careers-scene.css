@@ -1,0 +1,25 @@
+/* Careers: seven acts over one film (data/scenes/careers-01.json). Title, the five-career picker,
+   then one act per career/stall. Plain type on a feathered paper wash, no boxes. */
+.careers-scene .career-picker, .careers-scene .career-act { position: relative; isolation: isolate; max-width: min(1100px, 100%); text-align: left; justify-self: center; }
+.careers-scene :is(.career-picker, .career-act)::before { content: ""; position: absolute; z-index: -1; inset: -10% -8%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tc-paper) 82%, transparent), color-mix(in srgb, var(--tc-paper) 55%, transparent) 60%, transparent); }
+.careers-scene .career-picks { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px clamp(14px, 2vw, 32px); }
+.careers-scene .career-pick { display: grid; gap: 4px; padding: 10px 0; color: var(--tc-ink); text-decoration: none; }
+.careers-scene .career-pick-no { color: var(--tc-muted); font: 400 calc(24px * var(--text-scale, 1)) / 1 var(--tc-brush); }
+.careers-scene .career-pick-name { justify-self: start; font: 700 calc(clamp(19px, 1.6vw, 24px) * var(--text-scale, 1)) / 1.35 var(--tc-display); letter-spacing: .08em;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .45s var(--tc-ease); }
+.careers-scene .career-pick-short { color: var(--tc-body); font: 500 calc(13.5px * var(--text-scale, 1)) / 1.6 var(--tc-sans); }
+.careers-scene .career-pick:is(:hover, :focus-visible) .career-pick-name { background-size: 100% 1px; }
+.careers-scene .career-pick:focus-visible { outline: 2px solid var(--tc-ink); outline-offset: 4px; }
+.careers-scene .scroll-scene-copy .career-act p { font-size: calc(15px * var(--text-scale, 1)); line-height: 1.75; max-width: none; }
+.careers-scene .scroll-scene-copy .career-act .career-short { font-size: calc(18px * var(--text-scale, 1)); margin: 0 0 18px; }
+.careers-scene .career-body { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: clamp(18px, 2.4vw, 40px); align-items: start; }
+.careers-scene .career-body :is(h3, h4) { margin: 0 0 6px; color: var(--tc-ink); font: 700 calc(17px * var(--text-scale, 1)) / 1.45 var(--tc-display); }
+.careers-scene .career-body ol { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; }
+.careers-scene .career-body li { color: var(--tc-body); font: 500 calc(14px * var(--text-scale, 1)) / 1.7 var(--tc-sans); }
+.careers-scene .career-body li b { display: block; color: var(--tc-ink); }
+.careers-scene .career-stage { color: var(--tc-muted) !important; }
+@media (max-width: 900px) {
+  .careers-scene .career-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .careers-scene .career-body { grid-template-columns: 1fr; gap: 12px; }
+}

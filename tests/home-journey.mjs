@@ -41,10 +41,21 @@ assert.match(js, /teacafe-theme/);
 // Content pages ride the v1 film as a fixed, scroll-scrubbed background, until a page gets its own
 // scene (scroll-scene.js): the Wiki has its Blender flight, the rules page its ink scroll (rules-01,
 // tests/rules-scene.mjs), the others still share the film.
-for (const page of ['news', 'forum', 'gallery', 'supporters', 'careers', 'market']) {
+for (const page of ['news', 'forum', 'gallery', 'supporters', 'market']) {
   const doc = read(`${page}.html`);
   assert.match(doc, /<main class="page[^"]*" data-journey><div class="page-backdrop" aria-hidden="true">/, `${page}: backdrop`);
   assert.ok(doc.includes('src="/assets/video/journey.mp4"') && doc.includes('/assets/js/home-journey.js'), `${page}: film + driver`);
+}
+{
+  // Careers: seven acts over one scene (title, picker, one act per career/stall).
+  const careers = read('careers.html');
+  assert.match(careers, /data-scroll-scene="\/data\/scenes\/careers-01\.json" data-scene-stops="0\.14,0\.3,0\.46,0\.62,0\.78,0\.94"/, 'careers: own scene');
+  assert.ok(!careers.includes('/assets/js/home-journey.js'), 'careers: no shared film under its scene');
+  const manifest = JSON.parse(read('data/scenes/careers-01.json'));
+  const acts = ['title', 'picker', 'culinary', 'artist', 'scribe', 'inventor', 'apothecary'];
+  assert.deepEqual(manifest.beats.map((b) => b.id), acts, 'careers: seven acts in order');
+  for (const id of acts) assert.ok(careers.includes(`data-beat="${id}"`), `careers: act ${id}`);
+  assert.equal((careers.match(/data-career-go=/g) || []).length, 5, 'careers: picker reaches all five');
 }
 {
   const wiki = read('wiki.html');

@@ -1,0 +1,23 @@
+{
+  "id": "careers-01",
+  "chapter": "careers",
+  "title": "職業生活指南：五座攤販",
+  "version": "2026-12-06",
+  "note": "shortcut: the home v2 film stands in until the five-stall MP4 arrives; swap sources, fps and frames then. Acts (p): title 0-.08, picker .09-.21, culinary .23-.37, artist .39-.53, scribe .55-.69, inventor .71-.85, apothecary .87-1. Stops in careers.html data-scene-stops sit at each act's centre.",
+  "fps": 30,
+  "frames": 720,
+  "renderer": { "desktop": "video", "mobile": "video" },
+  "sources": {
+    "desktop": { "video": "/assets/video/journey-desktop.mp4", "poster": "/assets/video/journey-desktop-start.jpg", "size": [1600, 900], "focus": [0.5, 0.5] },
+    "mobile": { "video": "/assets/video/journey-portrait.mp4", "poster": "/assets/video/journey-portrait-start.jpg", "size": [810, 1440], "focus": [0.5, 0.5] }
+  },
+  "beats": [
+    { "id": "title", "from": 0, "to": 0.08, "edge": 0.3 },
+    { "id": "picker", "from": 0.09, "to": 0.21, "edge": 0.25 },
+    { "id": "culinary", "from": 0.23, "to": 0.37, "edge": 0.25 },
+    { "id": "artist", "from": 0.39, "to": 0.53, "edge": 0.25 },
+    { "id": "scribe", "from": 0.55, "to": 0.69, "edge": 0.25 },
+    { "id": "inventor", "from": 0.71, "to": 0.85, "edge": 0.25 },
+    { "id": "apothecary", "from": 0.87, "to": 1, "edge": 0.25 }
+  ]
+}
