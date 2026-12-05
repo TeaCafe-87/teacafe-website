@@ -445,7 +445,8 @@
       this.posters(set);
       let kind = override || this.manifest.renderer?.[variant] || 'video';
       if (!src[kind]) kind = src.frames ? 'frames' : src.video ? 'video' : '';   // use whatever the scene ships
-      if (!kind) still = true;
+      // data-scene-blank: no film yet (placeholder until the background arrives); beats and stops still run.
+      if (!kind && !this.section.hasAttribute('data-scene-blank')) still = true;
       this.section.classList.toggle('is-static', still);
       this.layoutDwell();
       // Day and night films share one camera, so a theme switch remounts at the same scroll position.
@@ -456,7 +457,7 @@
       this.renderer = null;
       this.mediaHost.classList.remove('is-ready');
       this.shown = null;
-      if (!still) {
+      if (!still && kind) {
         const source = { ...src, focus: src.focus || [0.5, 0.5] };
         this.stats = stats();
         this.stats.renderer = `${variant}:${kind}`;
@@ -527,7 +528,7 @@
     // True once the picture at `p` (or a frame within 2 of it) can be drawn: a journey waits for this.
     readyAt(p) {
       const r = this.renderer;
-      if (!r) return this.section.classList.contains('is-static');
+      if (!r) return this.section.classList.contains('is-static') || this.section.hasAttribute('data-scene-blank');
       if (r.video) return r.video.readyState >= 2;
       const want = Math.round(clamp(p) * (this.frameCount - 1)), have = r.nearest(want);
       return have >= 0 && Math.abs(have - want) <= 2;

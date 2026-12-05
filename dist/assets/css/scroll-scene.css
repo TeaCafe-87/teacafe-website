@@ -23,6 +23,10 @@
 .scroll-scene-stage::before { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
   background: linear-gradient(0deg, color-mix(in srgb, var(--tc-paper) 66%, transparent) 0, color-mix(in srgb, var(--tc-paper) 38%, transparent) 22%, transparent 40%); }
 
+/* Placeholder scene (data-scene-blank): pure white until its film arrives, no paper wash. */
+.scroll-scene[data-scene-blank] { background: #fff; }
+.scroll-scene[data-scene-blank] .scroll-scene-stage::before { content: none; }
+
 /* ---------- Chained scenes (wiki-01 -> 02 -> 03) ----------
  * The last frame of a scene and the first frame of the next are the same camera. Each next scene
  * overlaps the previous one by one stage height, so it pins at the exact scroll position where
