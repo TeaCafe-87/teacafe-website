@@ -53,9 +53,15 @@ assert.match(read('assets/fonts/LICENSE-teacafe-shufa.txt'), /Reserved Font Name
 assert.match(ui, /user-select: none/);
 assert.match(ui, /word-break: keep-all/);
 
-// The topbar has no hamburger button: phones get a swipeable link row instead.
-assert.ok(!app.includes('data-mobile') && !app.includes('mobile-menu'));
-assert.match(read('assets/css/site.css'), /\.topbar \.topnav\{display:flex;order:3/);
+// Four-category topbar: desktop dropdowns; phones open the same nav as a left drawer.
+for (const name of ['探索暖居', '遊戲百科', '玩家社群', '居民中心']) assert.ok(app.includes(`["${name}", [`), name);
+assert.ok(app.includes('data-nav-toggle') && app.includes('aria-controls="site-nav"'));
+assert.match(app, /function setDrawer\(open\)/);
+assert.match(app, /if \(closeNav\(\)\) \{ event\.preventDefault\(\); return; \}/, 'Esc closes the menu before anything else');
+const siteCss = read('assets/css/site.css');
+assert.match(siteCss, /@media \(max-width: 960px\)[\s\S]*body \.topbar\.nav-open \{ transform: none !important; will-change: auto !important;/, 'the drawer escapes the transformed topbar');
+assert.match(siteCss, /html\.nav-drawer-open, html\.nav-drawer-open body \{ overflow: hidden; \}/);
+assert.match(siteCss, /env\(safe-area-inset-bottom\)/);
 
 // Reveal animation is opt-out under reduced motion.
 assert.match(js, /prefers-reduced-motion: reduce/);

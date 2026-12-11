@@ -3,33 +3,43 @@ const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector
 const pathPage = (location.pathname.split("/").pop() || "index.html").toLowerCase();
 const page = pathPage.includes('.') ? pathPage : `${pathPage}.html`;
 
-const nav = [
-  ["index.html", "主頁"],
-  ["rules.html", "規則"],
-  ["news.html", "公告"],
-  ["wiki.html", "Wiki"],
-  ["forum.html", "論壇"],
-  ["gallery.html", "玩家相冊"]
+// Site map: four categories of [label, href, flag]. "soon" = page not built yet (shown, not linked);
+// "admin" = officials only (unhidden by loadAuth; the server still checks every admin request).
+// Links with a #hash are shortcuts straight to content, skipping a page's scene.
+const DISCORD_INVITE = "https://discord.gg/FHCSjfD9Fq";
+const SITE_NAV = [
+  ["探索暖居", [["首頁", "/"], ["規則", "/rules"], ["如何加入", "/#join"], ["關於我們", "/about", "soon"]]],
+  ["遊戲百科", [["百科全書", "/wiki"], ["百科：搜尋", "/wiki#search"], ["職業指南", "/careers"], ["職業：食藝家", "/careers#culinary"], ["職業：藝術家", "/careers#artist"], ["職業：銘文師", "/careers#scribe"], ["職業：造物師", "/careers#inventor"], ["職業：秘藥師", "/careers#apothecary"], ["指令指南", "/wiki/commands", "soon"]]],
+  ["玩家社群", [["公告", "/news"], ["玩家論壇", "/forum"], ["玩家相冊", "/gallery"], ["月映茶行", "/market"], ["感謝支持", "/supporters"]]],
+  ["居民中心", [["個人資料", "/resident/profile", "soon"], ["遊戲資訊", "/resident/game", "soon"], ["儲值與訂單", "/resident/orders", "soon"], ["客服中心", "/resident/support", "soon"], ["通知中心", "/resident/notifications", "soon"], ["我的內容", "/resident/content", "soon"], ["管理後台", "/admin", "admin"]]],
 ];
+const herePath = location.pathname.replace(/(\/index)?\.html$/, "").replace(/(.)\/$/, "$1") || "/";
+const navLink = ([label, href, flag]) => flag === "soon"
+  ? `<span class="nav-link is-soon" aria-disabled="true">${label}<small>即將開放</small></span>`
+  : `<a class="nav-link" href="${href}"${flag === "admin" ? " data-official-link hidden" : ""}${href === herePath ? ' aria-current="page"' : ""}>${label}</a>`;
 
 const header = $("[data-header]");
 if (header) {
   header.innerHTML = `<header class="topbar topbar-hidden">
+    <button class="nav-toggle" type="button" data-nav-toggle aria-controls="site-nav" aria-expanded="false" aria-label="開啟選單"><span aria-hidden="true"></span></button>
     <a class="brand" href="/"><img class="brand-icon" src="/image/brand/teacafe-icon-192.png" alt=""><span><b>茶咖暖居</b><small>TEACAFE</small></span></a>
-    <nav class="topnav">${nav.map(([url, name]) => `<a class="mc-nav ${page === url ? "active" : ""}" href="/${url}">${name}</a>`).join("")}<details class="nav-more"><summary class="mc-nav">更多</summary><div><a href="/supporters.html">感謝支持</a><a href="/careers.html">職業指南</a><a href="/market.html">月映茶行</a><a data-official-link href="/admin" hidden>管理後台</a></div></details></nav>
+    <nav class="site-nav" id="site-nav" aria-label="主要導覽">${SITE_NAV.map(([name, items]) => `<details class="nav-group"${items.some(([, href]) => href === herePath) ? " data-current" : ""}><summary class="nav-cat">${name}</summary><div class="nav-menu">${items.map(navLink).join("")}</div></details>`).join("")}<a class="nav-discord" href="${DISCORD_INVITE}" target="_blank" rel="noopener noreferrer">加入 Discord</a></nav>
     <div class="top-tools">
-      <a class="discord-invite" href="https://discord.gg/FHCSjfD9Fq" target="_blank" rel="noopener noreferrer" aria-label="加入茶咖暖居 Discord 伺服器" title="加入 Discord 伺服器"><img src="/image/discord.svg" alt=""></a>
+      <a class="discord-invite" href="${DISCORD_INVITE}" target="_blank" rel="noopener noreferrer" aria-label="加入茶咖暖居 Discord 伺服器" title="加入 Discord 伺服器"><img src="/image/discord.svg" alt=""></a>
       <button class="topbar-music-toggle" data-music-toggle type="button" aria-label="關閉背景音樂" aria-pressed="true" title="背景音樂"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="speaker-body" d="M3 9v6h4l5 4V5L7 9H3Z"/><path class="speaker-on" d="M16 8a6 6 0 0 1 0 8m2-11a10 10 0 0 1 0 14"/><path class="speaker-off" d="m16 9 5 6m0-6-5 6"/></svg></button>
       <button class="mc-nav settings-button" data-settings aria-label="設定">⚙</button>
+      <button class="avatar-button" type="button" data-avatar aria-label="Discord 登入" title="Discord 登入"><img alt="" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5a7.2 7.2 0 0 1 14.4 0"/></svg></button>
     </div>
-  </header>`;
+  </header>
+  <div class="nav-scrim" data-nav-scrim hidden></div>
+  <button class="topbar-peek" type="button" data-topbar-peek aria-label="顯示導覽列"></button>`;
 }
 
 const footer = $("[data-footer]");
 if (footer) {
   footer.innerHTML = `<footer class="site-footer">
     <a class="brand" href="#top" data-to-top aria-label="回到頁面頂端"><img class="brand-icon" src="/image/brand/teacafe-icon-192.png" alt=""><span><b>茶咖暖居</b><small>TEACAFE</small></span></a>
-    <nav><a href="/">主頁</a><a href="/rules.html">規則</a><a href="/news.html">公告</a><a href="/wiki.html">Wiki</a><a href="/forum.html">論壇</a><a href="/gallery.html">玩家相冊</a><a href="/supporters.html">感謝支持</a><a href="/careers.html">職業指南</a><a href="/market.html">月映茶行</a><a data-official-link href="/admin" hidden>管理後台</a></nav>
+    <nav class="footer-nav" aria-label="網站地圖">${SITE_NAV.map(([name, items]) => [name, items.filter(([, href, flag]) => !flag && !href.includes("#"))]).filter(([, items]) => items.length).map(([name, items]) => `<div><b>${name}</b>${items.map(navLink).join("")}</div>`).join("")}</nav>
   </footer>`;
   // The footer seal returns to the top of this page (the home page glides, see home-journey.js).
   footer.querySelector("[data-to-top]")?.addEventListener("click", (event) => {
@@ -135,6 +145,8 @@ settings?.addEventListener('click', (event) => { if (event.target === settings) 
 
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
+  // The menu closes first: the drawer, then an open category.
+  if (closeNav()) { event.preventDefault(); return; }
   const openDialog = [...document.querySelectorAll('dialog[open]')].at(-1);
   if (openDialog && openDialog !== settings && openDialog !== auth) return;
   // A page's own open modal panel (e.g. the Wiki reader) or a camera flight handles its own Esc.
@@ -495,6 +507,15 @@ async function loadAuth() {
     authState = { authenticated: false };
   }
   $$('[data-official-link]').forEach(link => { link.hidden = !authState.is_official; });
+  const avatar = $('[data-avatar]');
+  if (avatar) {
+    const label = authState.authenticated ? `帳號：${authName(authState.user)}` : 'Discord 登入';
+    avatar.setAttribute('aria-label', label);
+    avatar.title = label;
+    const image = avatar.querySelector('img');
+    if (authState.user?.avatar_url) { image.src = authState.user.avatar_url; image.hidden = false; }
+    avatar.classList.toggle('is-signed-in', Boolean(authState.authenticated));
+  }
   const menuAuth = $('[data-settings-discord]');
   if (menuAuth) menuAuth.textContent = authState.authenticated ? 'Discord 帳號' : 'Discord 登入';
   return authState;
@@ -574,6 +595,9 @@ authReady.then(() => {
 });
 window.addEventListener('teacafe-toast', (event) => toast(String(event.detail || '')));
 $('[data-settings-discord]')?.addEventListener('click', (event) => { settings.close(); openAuth(event); });
+// The avatar is the account menu: signed out it starts Discord login, signed in it opens the
+// profile card (which carries the admin link for officials and logout).
+$('[data-avatar]')?.addEventListener('click', openAuth);
 $$('.auth-required').forEach((button) => button.addEventListener("click", async (event) => {
   event.preventDefault();
   await authReady;
@@ -598,6 +622,64 @@ if (topbar) {
   });
   window.teaRevealTopbar = showTopbar;
 }
+
+// Categories: one open at a time (desktop dropdown, phone accordion). Phones (<=960px) get the
+// whole menu as a left drawer: Esc and the scrim close it, focus stays inside, the page behind
+// does not scroll, and picking a link closes it.
+const siteNav = $("#site-nav");
+const navToggle = $("[data-nav-toggle]");
+const navScrim = $("[data-nav-scrim]");
+const navGroups = $$(".nav-group");
+let navReturnFocus = null;
+const drawerOpen = () => Boolean(topbar?.classList.contains("nav-open"));
+function setDrawer(open) {
+  if (!topbar || !navToggle || open === drawerOpen()) return;
+  topbar.classList.toggle("nav-open", open);
+  document.documentElement.classList.toggle("nav-drawer-open", open);
+  navToggle.setAttribute("aria-expanded", String(open));
+  navToggle.setAttribute("aria-label", open ? "關閉選單" : "開啟選單");
+  if (navScrim) navScrim.hidden = !open;
+  if (open) {
+    navReturnFocus = document.activeElement;
+    const start = navGroups.find((group) => group.hasAttribute("data-current")) || navGroups[0];
+    start?.setAttribute("open", "");
+    start?.querySelector("summary")?.focus();
+  } else {
+    navGroups.forEach((group) => group.removeAttribute("open"));
+    if (siteNav?.contains(document.activeElement) || document.activeElement === document.body) navReturnFocus?.focus?.();
+  }
+}
+// Returns true when something was closed (used by the Esc handler).
+function closeNav() {
+  if (drawerOpen()) { setDrawer(false); navToggle?.focus(); return true; }
+  const open = navGroups.find((group) => group.open);
+  if (!open) return false;
+  open.removeAttribute("open");
+  open.querySelector("summary")?.focus();
+  return true;
+}
+navToggle?.addEventListener("click", () => setDrawer(!drawerOpen()));
+navScrim?.addEventListener("click", () => setDrawer(false));
+navGroups.forEach((group) => group.addEventListener("toggle", () => {
+  if (group.open) navGroups.forEach((other) => { if (other !== group) other.removeAttribute("open"); });
+}));
+siteNav?.addEventListener("click", (event) => {
+  if (!event.target.closest("a[href]")) return;
+  setDrawer(false);
+  navGroups.forEach((group) => group.removeAttribute("open"));
+});
+document.addEventListener("click", (event) => {
+  if (!drawerOpen() && !event.target.closest(".nav-group")) navGroups.forEach((group) => group.removeAttribute("open"));
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Tab" || !drawerOpen()) return;
+  const stops = [navToggle, ...$$("summary, a[href]:not([hidden])", siteNav).filter((el) => el.offsetParent !== null)];
+  const at = stops.indexOf(document.activeElement);
+  const next = at < 0 ? 0 : (at + (event.shiftKey ? -1 : 1) + stops.length) % stops.length;
+  event.preventDefault();
+  stops[next].focus();
+});
+matchMedia("(min-width: 961px)").addEventListener("change", (event) => { if (event.matches) setDrawer(false); });
 
 // D1 is the primary content source. Static JSON stays as a setup preview.
 async function loadNews() {

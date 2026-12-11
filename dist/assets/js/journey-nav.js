@@ -13,8 +13,9 @@
  * work normally. Reduced motion: glides become instant jumps.
  *
  * Topbar: shown near the top (y < heroY()) and while hovered, focused, a menu is open or
- * pinTopbar() is true; elsewhere it tucks away and peeks for a moment on the way back up, when the
- * pointer reaches the top edge, or when keyboard focus enters it.
+ * pinTopbar() is true; elsewhere it tucks into a thin ink line at the top edge and peeks for a
+ * moment on the way back up, when the pointer comes near the top, when the line is clicked or
+ * tapped (touch has no hover), or when keyboard focus enters it.
  */
 (() => {
   'use strict';
@@ -75,7 +76,7 @@
       }
       glide(nextTarget(dir), { chained: gliding });
     }
-    const blocked = (target) => paused() || document.querySelector('dialog[open]')
+    const blocked = (target) => paused() || document.querySelector('dialog[open]') || root.classList.contains('nav-drawer-open')
       || (target instanceof Element && target.closest('input, textarea, select, [contenteditable], dialog'));
     const intent = (dir) => {
       const now = performance.now();
@@ -131,7 +132,7 @@
       if (!topbar || document.body.classList.contains('site-intro-pending')) return;
       const inHero = scrollY < heroY();
       // A menu, the settings/login dialogs or a page panel (pinTopbar) keep it in place.
-      const engaged = topbar.matches(':hover, :focus-within') || topbar.querySelector('details[open]')
+      const engaged = topbar.matches(':hover, :focus-within, .nav-open') || topbar.querySelector('details[open]')
         || document.querySelector('dialog[open]') || (opts.pinTopbar && opts.pinTopbar());
       const show = inHero || engaged || performance.now() < peekUntil;
       topbar.classList.toggle('topbar-hidden', !show);
@@ -145,10 +146,11 @@
     topbar?.addEventListener('focusin', updateTopbar);
     topbar?.addEventListener('toggle', () => setTimeout(updateTopbar, 600), true);      // 更多 menu closed
     document.addEventListener('close', () => setTimeout(updateTopbar, 600), true);     // a dialog closed
-    // The pointer reaching the top edge brings a hidden bar back (it cannot be hovered while hidden).
+    // The pointer nearing the top edge, or a click/tap on the ink line, brings a hidden bar back.
     addEventListener('pointermove', (event) => {
-      if (event.pointerType === 'mouse' && event.clientY < 18 && topbar?.classList.contains('topbar-hidden')) peekTopbar();
+      if (event.pointerType === 'mouse' && event.clientY < 48 && topbar?.classList.contains('topbar-hidden')) peekTopbar();
     }, { passive: true });
+    document.querySelector('[data-topbar-peek]')?.addEventListener('click', peekTopbar);
 
     return { glide, go, stop, peekTopbar, updateTopbar, gliding: () => gliding };
   };

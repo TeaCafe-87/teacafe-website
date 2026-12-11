@@ -240,7 +240,7 @@ body .page-title .community-create-error p{color:#362a1f}
 .admin-content-row .mc-button{flex:0 0 auto;padding:8px 11px}
 @media(max-width:1180px){.admin-content-grid{grid-template-columns:1fr}}
 
-@media(max-width:1100px){.topbar{flex-wrap:wrap;row-gap:0;padding-top:6px}.topbar .brand{margin-right:auto}.topbar .topnav{display:flex;order:3;flex:0 0 100%;justify-content:flex-start;overflow-x:auto;gap:2px;padding-bottom:4px;scrollbar-width:none}.topbar .nav-more>summary{display:none}.topbar .nav-more>div{display:contents!important}.content-layout,.community-layout{grid-template-columns:1fr}body :is(.sidebar,.community-topics){position:static}body :is(.sidebar .sidebar-links,.community-topics nav){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1100px){.content-layout,.community-layout{grid-template-columns:1fr}body :is(.sidebar,.community-topics){position:static}body :is(.sidebar .sidebar-links,.community-topics nav){grid-template-columns:repeat(2,minmax(0,1fr))}}
 html[data-text-size="150"] :is(.content-layout,.community-layout),html[data-text-size="200"] :is(.content-layout,.community-layout){grid-template-columns:1fr}
 html[data-text-size="150"] :is(.sidebar,.community-topics),html[data-text-size="200"] :is(.sidebar,.community-topics){position:static}
 html[data-text-size="150"] :is(.sidebar .sidebar-links,.community-topics nav),html[data-text-size="200"] :is(.sidebar .sidebar-links,.community-topics nav){grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -629,7 +629,6 @@ body { background: var(--tc-paper); color: var(--tc-ink); font-family: var(--tc-
 .page-title h1 { font-family: var(--tc-brush); font-weight: 400; letter-spacing: .06em; }
 #settings.prm .prm-head h2 { font-family: var(--tc-brush) !important; font-weight: 400 !important; }
 @media (max-width: 1100px) {
-  :root { --tc-topbar: 104px; }
   body .topbar .topnav .nav-more > div a { padding: 12px 10px; border-radius: 0; color: var(--tc-muted); white-space: nowrap; font: 600 15px/1 var(--tc-sans) !important; }
   body .topbar .topnav .nav-more > div a:hover { background: transparent; color: var(--tc-ink); }
   body .topbar .topnav .mc-nav { white-space: nowrap; }
@@ -915,4 +914,105 @@ dialog#settings.prm::backdrop { background: rgb(17 17 17 / 42%); backdrop-filter
   .vol-pill, .vol-reel, .vol-stem, .vol-digit { transition: none !important; }
 }
 
+/* ---------- Topbar: four categories (app.js SITE_NAV) ----------
+   Desktop: each category is a <details> dropdown. <=960px: the same nav is a left drawer with the
+   categories as an accordion; the topbar keeps the menu button, brand and tools in one row. */
+.topbar .site-nav { display: flex; flex: 1 1 auto; justify-content: center; align-items: center; gap: clamp(4px, 1.2vw, 18px); min-width: 0; }
+.nav-group { position: relative; }
+.nav-cat {
+  display: inline-flex; align-items: center; gap: 6px; padding: 12px 10px; list-style: none; cursor: pointer;
+  color: var(--tc-muted); font: 600 15px/1 var(--tc-sans); letter-spacing: .04em; white-space: nowrap;
+  -webkit-user-select: none; user-select: none; transition: color .2s ease;
+}
+.nav-cat::-webkit-details-marker { display: none; }
+.nav-cat::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .25s var(--tc-ease); }
+.nav-group[open] > .nav-cat::after { transform: translateY(3px) rotate(-135deg); }
+.nav-cat:hover, .nav-group[open] > .nav-cat, .nav-group[data-current] > .nav-cat { color: var(--tc-ink); }
+.nav-group[data-current] > .nav-cat { text-decoration: underline 2px; text-underline-offset: 8px; }
+.nav-cat:focus-visible, .nav-link:focus-visible, .nav-toggle:focus-visible, .avatar-button:focus-visible, .topbar-peek:focus-visible { outline: 2px solid var(--tc-accent); outline-offset: 2px; }
+.nav-menu {
+  position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-50%); z-index: 90;
+  display: grid; min-width: 210px; padding: 8px; border: 1px solid var(--tc-line); border-radius: 12px;
+  background: var(--tc-paper); box-shadow: 0 18px 50px rgb(0 0 0 / 12%);
+}
+.nav-link { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 11px 12px; border-radius: 8px; color: var(--tc-ink); font: 600 15px/1.25 var(--tc-sans); white-space: nowrap; text-decoration: none; }
+a.nav-link:hover { background: var(--tc-surface); }
+.nav-link[aria-current="page"] { background: var(--tc-surface); box-shadow: inset 3px 0 var(--tc-accent); }
+.nav-link[hidden] { display: none; }
+.nav-link.is-soon { color: var(--tc-muted); cursor: default; }
+.nav-link small { font: 500 12px/1 var(--tc-sans); color: var(--tc-muted); letter-spacing: .06em; }
+.nav-toggle, .nav-scrim, .nav-discord { display: none; }
 
+/* Avatar: the account menu (login when signed out). */
+.avatar-button {
+  display: inline-grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; padding: 0; overflow: hidden;
+  border: 1px solid var(--tc-line); border-radius: 50%; background: transparent; color: var(--tc-ink); cursor: pointer;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+.avatar-button:hover { background: var(--tc-ink); border-color: var(--tc-ink); color: var(--tc-paper); }
+.avatar-button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.avatar-button img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-button img:not([hidden]) + svg { display: none; }
+
+/* Tucked topbar (scroll-scene pages, journey-nav.js): a thin ink line stays at the top edge;
+   pointing near it or clicking/tapping it brings the bar back. */
+.topbar-peek {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 79; height: 18px; padding: 0; border: 0;
+  background: transparent; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s ease;
+}
+.topbar-peek::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--tc-ink); opacity: .45; }
+.topbar-peek::after { content: ""; position: absolute; top: 4px; left: 50%; width: 44px; height: 4px; margin-left: -22px; border-radius: 2px; background: var(--tc-ink); opacity: .7; }
+@media (pointer: coarse) { .topbar-peek { height: 28px; } }
+body.site-nav-reveal:has(.topbar.topbar-hidden) .topbar-peek { opacity: 1; pointer-events: auto; }
+#job-detail { scroll-margin-top: calc(var(--tc-topbar) + 24px); }
+
+/* Site map footer: one column per category. */
+.site-footer .footer-nav { display: flex; flex-wrap: wrap; gap: 24px clamp(28px, 4vw, 64px); }
+.site-footer .footer-nav > div { display: grid; gap: 10px; align-content: start; }
+.site-footer .footer-nav b { color: var(--tc-ink); font: 700 14px/1.4 var(--tc-sans); letter-spacing: .08em; }
+.site-footer .footer-nav .nav-link { padding: 0; color: var(--tc-muted); font: 600 14px/1.4 var(--tc-sans); }
+.site-footer .footer-nav .nav-link:hover { background: none; color: var(--tc-ink); }
+.site-footer .footer-nav .nav-link[aria-current="page"] { background: none; box-shadow: none; color: var(--tc-ink); }
+
+@media (max-width: 960px) {
+  body .topbar { gap: 10px; }
+  .topbar .brand { margin-right: auto; }
+  .nav-toggle {
+    display: inline-grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; padding: 0;
+    border: 1px solid var(--tc-line); border-radius: 50%; background: transparent; color: var(--tc-ink); cursor: pointer;
+  }
+  .nav-toggle span, .nav-toggle span::before, .nav-toggle span::after { display: block; width: 18px; height: 1.5px; background: currentColor; transition: transform .3s var(--tc-ease), opacity .2s ease; }
+  .nav-toggle span { position: relative; }
+  .nav-toggle span::before, .nav-toggle span::after { content: ""; position: absolute; left: 0; }
+  .nav-toggle span::before { top: -6px; }
+  .nav-toggle span::after { top: 6px; }
+  .nav-open .nav-toggle span { background: transparent; }
+  .nav-open .nav-toggle span::before { transform: translateY(6px) rotate(45deg); }
+  .nav-open .nav-toggle span::after { transform: translateY(-6px) rotate(-45deg); }
+  /* A transformed topbar would trap the fixed drawer inside it. */
+  body .topbar.nav-open { transform: none !important; will-change: auto !important; animation: none !important; clip-path: none !important; }
+  .topbar .site-nav {
+    position: fixed; top: var(--tc-topbar); bottom: 0; left: 0; z-index: 1; display: block;
+    width: min(86vw, 360px); overflow-y: auto; overscroll-behavior: contain;
+    padding: 8px 20px calc(24px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+    background: var(--tc-paper); border-right: 1px solid var(--tc-line); box-shadow: 18px 0 50px rgb(0 0 0 / 14%);
+    transform: translateX(-105%); visibility: hidden; transition: transform .36s var(--tc-ease), visibility 0s linear .36s;
+  }
+  .topbar.nav-open .site-nav { transform: none; visibility: visible; transition: transform .36s var(--tc-ease); }
+  .nav-group { border-bottom: 1px solid var(--tc-line); }
+  .nav-cat { display: flex; justify-content: space-between; width: 100%; padding: 18px 4px; font-size: 17px; }
+  .nav-group[data-current] > .nav-cat { text-decoration: none; }
+  .nav-menu { position: static; transform: none; min-width: 0; padding: 0 0 12px 8px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .nav-link { padding: 12px 10px; font-size: 16px; }
+  .nav-discord { display: flex; justify-content: center; margin-top: 24px; padding: 14px; border: 1px solid var(--tc-ink); border-radius: 6px; color: var(--tc-ink); font: 700 15px/1 var(--tc-sans); text-decoration: none; }
+  .nav-scrim { display: block; position: fixed; top: var(--tc-topbar); left: 0; right: 0; bottom: 0; z-index: 79; background: rgb(8 12 18 / 38%); }
+  .nav-scrim[hidden] { display: none; }
+  html.nav-drawer-open, html.nav-drawer-open body { overflow: hidden; }
+}
+@media (max-width: 480px) {
+  .top-tools .discord-invite { display: none; }
+  .topbar .brand small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar .site-nav, .nav-cat::after, .nav-toggle span, .nav-toggle span::before, .nav-toggle span::after { transition: none !important; }
+}
