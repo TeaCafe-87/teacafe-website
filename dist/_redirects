@@ -1,2 +1,6 @@
+# Clean URLs: Cloudflare Pages already 308-redirects /page.html to /page and serves /page from
+# page.html, so only removed pages need rules here.
 /pass.html / 301
-/board.html /forum.html 301
+/pass / 301
+/board.html /forum 301
+/board /forum 301

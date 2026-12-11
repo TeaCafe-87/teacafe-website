@@ -54,7 +54,7 @@
     const tileFor = (item, index) => {
       const link = document.createElement('a');
       link.className = 'feat-item';
-      link.href = `/gallery.html?post=${encodeURIComponent(item.post_id)}`;
+      link.href = `/gallery?post=${encodeURIComponent(item.post_id)}`;
       link.style.setProperty('--feat-ratio', ['4 / 3', '1 / 1', '4 / 5'][index % 3]);
       link.tabIndex = -1;
       const image = document.createElement('img');

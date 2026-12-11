@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { onRequestGet as authMe } from '../functions/api/auth/me.js';
 import { onRequestPost as share } from '../functions/api/community/shares.js';
@@ -112,6 +112,14 @@ try {
 
 const redirects = readFileSync(new URL('../dist/_redirects', import.meta.url), 'utf8');
 for (const route of ['admin', 'supporters', 'careers', 'market']) assert.ok(!redirects.includes(`/${route} /${route}.html 200`));
+// Clean URLs: Pages serves /page from page.html and redirects /page.html itself, so no page, script
+// or sitemap links to a .html address (journey-preview is a noindex tool page).
+for (const file of ['sitemap.xml', ...readdirSync(new URL('../dist/', import.meta.url)).filter((f) => f.endsWith('.html')), ...readdirSync(new URL('../dist/assets/js/', import.meta.url)).map((f) => `assets/js/${f}`)]) {
+  const text = readFileSync(new URL(`../dist/${file}`, import.meta.url), 'utf8');
+  const links = text.match(/(?:href=["'`]|teacafe\.xyz|fetch\(`)\/[a-z-]+\.html/g)?.filter((link) => !link.includes('journey-preview')) || [];
+  assert.deepEqual(links, [], `${file} links to .html addresses`);
+}
+assert.match(redirects, /^\/board \/forum 301$/m);
 const musicScript = readFileSync(new URL('../dist/assets/js/app.js', import.meta.url), 'utf8');
 // Background music is 山居吟 (Art-Of-Ink's track); one on/off state, no separate mute.
 assert.ok(musicScript.includes('new Audio("/audio/" + encodeURIComponent("山居吟.mp3"))'));

@@ -251,6 +251,7 @@
   let returnY = null;                                     // where exploring resumes on close
   function target(hash) {
     const id = decodeURIComponent((hash || '').replace(/^#/, ''));
+    if (id === 'search') return { view: 'search' };   // the menu's 百科：搜尋 shortcut
     const n = id && document.getElementById(id);
     const c = n && chapterOf(n);
     if (!c) return null;

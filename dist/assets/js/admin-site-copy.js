@@ -58,7 +58,7 @@
       return;
     }
     $('[data-copy-location]').textContent = `${block.section} · ${block.kind}`;
-    $('[data-copy-view]').href = `/${currentPage === 'wiki' ? 'wiki' : 'rules'}.html`;
+    $('[data-copy-view]').href = `/${currentPage === 'wiki' ? 'wiki' : 'rules'}`;
     input.value = currentDraft(block);
     original.textContent = block.base;
     renderPreview();
@@ -102,7 +102,7 @@
   }
   async function loadPage(page) {
     const [sourceResponse, copyResponse] = await Promise.all([
-      fetch(`/${page}.html`, { cache: 'no-store' }),
+      fetch(`/${page}`, { cache: 'no-store' }),
       fetch(`/api/site-copy?page=${page}`, { cache: 'no-store' })
     ]);
     if (!sourceResponse.ok || !copyResponse.ok) throw new Error('load_failed');

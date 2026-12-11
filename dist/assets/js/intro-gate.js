@@ -6,9 +6,10 @@
  *   intro-wait  home: a loader that holds until the film is ready; the seal ring fills as a
  *               progress stroke (teaIntro.progress), then teaIntro.go() plays the opening
  *
- * It also picks the home theme (day/night) before the first paint, so night visitors never see a
- * flash of the day film, and it plays the opening after any in-site page change, so the leaving
- * curtain always lands in a matching arrival. */
+ * The opening plays once per tab (sessionStorage), never for a shared link that lands on an
+ * anchor or entry (#...), and can be turned off in settings; a new opening version still plays
+ * once. It also picks the site theme (day/night, every page) before the first paint, so night
+ * visitors never see a flash of the day palette. */
 (function () {
   'use strict';
   var body = document.body, root = document.documentElement;
@@ -17,20 +18,20 @@
   var put = function (store, key, value) { try { window[store].setItem(key, value); } catch (e) { /* private mode */ } };
   var home = body.classList.contains('ink-home');
 
-  if (home) {
-    var pref = get('localStorage', 'teacafe-theme') || 'auto';
-    var hour = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
-    body.classList.toggle('theme-night', pref === 'night' || (pref === 'auto' && (hour >= 18 || hour < 6)));
-  }
+  // Same rule as app.js, home-journey.js and scroll-scene.js: a saved choice wins, else Taipei 18:00-06:00.
+  var pref = get('localStorage', 'teacafe-theme') || 'auto';
+  var hour = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
+  body.classList.toggle('theme-night', pref === 'night' || (pref === 'auto' && (hour >= 18 || hour < 6)));
 
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion === 'reduced';
-  var arriving = get('sessionStorage', 'teacafe-arrive') === '1';
-  if (arriving) { try { sessionStorage.removeItem('teacafe-arrive'); } catch (e) { /* ignore */ } }
   var seen = get('localStorage', 'teacafe-intro-seen-version') === VERSION;
   var enabled = get('localStorage', 'teacafe-intro-enabled') !== 'false';
   var playedThisSession = get('sessionStorage', 'teacafe-intro-session-version') === VERSION;
   var admin = body.classList.contains('moderation-page');
-  var play = !admin && (home || (!reduced && (arriving || !seen || (enabled && !playedThisSession))));
+  var deepLink = location.hash.length > 1;
+  // A tab that lands on a shared link has started mid-site: no opening later in that tab either.
+  if (deepLink) put('sessionStorage', 'teacafe-intro-session-version', VERSION);
+  var play = !admin && !deepLink && !playedThisSession && (enabled || !seen) && (home || !reduced);
   var mode = play ? (home ? 'intro-wait' : 'intro-play') : 'intro-skip';
   body.classList.add(mode);
   if (play) body.classList.add('site-intro-pending');
