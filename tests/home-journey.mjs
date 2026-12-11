@@ -19,8 +19,8 @@ assert.ok(html.indexOf('intro-gate.js') < html.indexOf('class="site-intro"'), 't
 assert.match(gate, /intro-wait/);
 assert.match(gate, /theme-night/);
 assert.match(js, /teaIntro\.go\(\)/);
-assert.match(read('assets/css/teacafe-cinematic.css'), /body:not\(\.intro-play\) \.site-intro, body:not\(\.intro-play\) \.site-intro \* \{ animation: none !important; \}/);
-assert.match(read('assets/css/teacafe-cinematic.css'), /tea-intro-ring-erase 1\.5s linear \.30s/, 'the ring erases over the side lines\' exact window');
+assert.match(read('assets/css/site.css'), /body:not\(\.intro-play\) \.site-intro, body:not\(\.intro-play\) \.site-intro \* \{ animation: none !important; \}/);
+assert.match(read('assets/css/site.css'), /tea-intro-ring-erase 1\.5s linear \.30s/, 'the ring erases over the side lines\' exact window');
 for (const page of ['rules', 'news', 'wiki', 'forum', 'gallery', 'supporters', 'careers', 'market', 'index']) {
   assert.ok(read(`${page}.html`).includes('/assets/js/intro-gate.js'), `${page}: intro gate`);
 }

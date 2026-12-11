@@ -4,7 +4,7 @@ import { readFileSync, statSync } from 'node:fs';
 const read = (p) => readFileSync(new URL(`../dist/${p}`, import.meta.url), 'utf8');
 const html = read('index.html'), css = read('assets/css/home-sections.css');
 const js = read('assets/js/home-sections.js'), app = read('assets/js/app.js');
-const journey = read('assets/js/home-journey.js'), hero = read('assets/css/home-ink.css'), ui = read('assets/css/site-ui.css');
+const journey = read('assets/js/home-journey.js'), hero = read('assets/css/home-ink.css'), ui = read('assets/css/site.css');
 
 // The home page is the journey: hero plus six scenes. News, gallery and FAQ live on their own pages.
 for (const id of ['home', 'server-info', 'about', 'features', 'play', 'join', 'join-cta']) {
@@ -55,7 +55,7 @@ assert.match(ui, /word-break: keep-all/);
 
 // The topbar has no hamburger button: phones get a swipeable link row instead.
 assert.ok(!app.includes('data-mobile') && !app.includes('mobile-menu'));
-assert.match(read('assets/css/site-refresh.css'), /\.topbar \.topnav\{display:flex;order:3/);
+assert.match(read('assets/css/site.css'), /\.topbar \.topnav\{display:flex;order:3/);
 
 // Reveal animation is opt-out under reduced motion.
 assert.match(js, /prefers-reduced-motion: reduce/);

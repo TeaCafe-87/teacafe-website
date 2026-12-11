@@ -39,23 +39,7 @@ if (footer) {
   });
 }
 
-document.head.insertAdjacentHTML("beforeend", '<link rel="stylesheet" href="/assets/css/effects.css?v=20261017">');
-document.head.insertAdjacentHTML("beforeend", '<link rel="stylesheet" href="/assets/css/polish.css?v=20261120icon">');
-document.head.insertAdjacentHTML("beforeend", '<link rel="stylesheet" href="/assets/css/site-refresh.css?v=20261120">');
-const motionStyle = document.querySelector('link[href^="/assets/css/motion.css"]');
-if (motionStyle) document.head.append(motionStyle);
-else document.head.insertAdjacentHTML("beforeend", '<link rel="stylesheet" href="/assets/css/motion.css?v=20261018-3">');
-const cinematicStyle = document.querySelector('link[href^="/assets/css/teacafe-cinematic.css"]');
-if (cinematicStyle) document.head.append(cinematicStyle);
-if (document.body.classList.contains('moderation-page')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="/assets/css/admin-copy.css?v=20261019-2">');
-const adminCopyStyle = document.querySelector('link[href^="/assets/css/admin-copy.css"]');
-if (adminCopyStyle) document.head.append(adminCopyStyle);
-const homeInkStyle = document.querySelector('link[href^="/assets/css/home-ink.css"]');
-if (homeInkStyle) document.head.append(homeInkStyle);
-// site-ui.css is linked in each page head so the shared theme paints on first frame; keep it last.
-const siteUiStyle = document.querySelector('link[href^="/assets/css/site-ui.css"]');
-if (siteUiStyle) document.head.append(siteUiStyle);
-else document.head.insertAdjacentHTML("beforeend", '<link rel="stylesheet" href="/assets/css/site-ui.css?v=20261120">');
+// Stylesheets are linked in each page head in cascade order: base.css, page CSS, site.css.
 document.body.insertAdjacentHTML("beforeend", `
 <div class="toast" id="toast" role="status"></div>
 <dialog id="settings" class="prm" aria-label="網站設定"><form method="dialog" class="prm-sheet">

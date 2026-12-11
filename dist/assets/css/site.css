@@ -609,27 +609,8 @@ html[data-motion="reduced"] body .topbar::after { animation: none !important; tr
    Linked in every page head (no flash) and moved last by app.js, so it wins over the legacy
    Minecraft-bevel layers in styles.css / polish.css / site-refresh.css / community.css. */
 
-/* ---------- Tokens: ink-landscape palette taken from the journey films ---------- */
+/* Design tokens live at the top of base.css; these legacy aliases stay here to keep their cascade. */
 :root {
-  --tc-ink: #2b3138;
-  --tc-body: #3f4750;
-  --tc-muted: #5c646d;
-  --tc-line: rgba(43, 49, 56, .17);
-  --tc-paper: #f2ecdd;
-  --tc-surface: #e9e1cd;
-  --tc-accent: #9e3b2e;
-  --tc-green: #3c6e49;
-  --tc-brand: linear-gradient(100deg, #3c566d, #5d7183 40%, #8a6a42);
-  /* Text in Song/serif, titles in a brush-like Kai, matching the painting. */
-  --tc-sans: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
-  --tc-display: "LXGW WenKai TC", "Noto Serif TC", "Kaiti TC", "DFKai-SB", serif;
-  /* Brush calligraphy for the big fixed titles (subset; see tools/build-title-font.py). */
-  --tc-brush: "TeaCafe Shufa", "LXGW WenKai TC", "Kaiti TC", "DFKai-SB", serif;
-  --tc-mono: ui-monospace, Menlo, Consolas, monospace;
-  --tc-ease: cubic-bezier(.22, 1, .36, 1);
-  --tc-gutter: clamp(20px, 5vw, 112px);
-  --tc-max: 1680px;
-  --tc-topbar: 72px;
   /* Legacy layout tokens resolve to the shared ones. */
   --screen-pad: var(--tc-gutter);
   --index-width: clamp(220px, 18vw, 280px);
