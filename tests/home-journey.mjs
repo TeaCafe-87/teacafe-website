@@ -4,6 +4,7 @@
 // the wiring against regressions.
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
+import vm from 'node:vm';
 const read = (p) => readFileSync(new URL(`../dist/${p}`, import.meta.url), 'utf8');
 const html = read('index.html'), js = read('assets/js/home-journey.js'), css = read('assets/css/home-journey.css');
 
@@ -24,6 +25,27 @@ assert.match(read('assets/css/site.css'), /tea-intro-ring-erase 1\.5s linear \.3
 for (const page of ['rules', 'news', 'wiki', 'forum', 'gallery', 'supporters', 'careers', 'market', 'index']) {
   assert.ok(read(`${page}.html`).includes('/assets/js/intro-gate.js'), `${page}: intro gate`);
 }
+// Gate behaviour, run against a stub page: once per tab, never after a shared deep link, night on every page.
+const VERSION = gate.match(/VERSION = '([^']+)'/)[1];
+function runGate({ hash = '', session = {}, local = {}, page = 'news-page' }) {
+  const classes = new Set([page]);
+  const store = (o) => ({ getItem: (k) => (k in o ? o[k] : null), setItem: (k, v) => { o[k] = String(v); } });
+  const ctx = {
+    document: { body: { classList: { contains: (c) => classes.has(c), add: (...c) => c.forEach((x) => classes.add(x)), remove: (...c) => c.forEach((x) => classes.delete(x)), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) } },
+      documentElement: { dataset: {}, style: { setProperty() {} } }, addEventListener() {}, querySelector: () => null },
+    location: { hash }, matchMedia: () => ({ matches: false }), setTimeout() {}, Intl, Number, String, Math,
+    localStorage: store(local), sessionStorage: store(session),
+  };
+  ctx.window = ctx;
+  vm.runInNewContext(gate, ctx);
+  return { classes, session };
+}
+assert.ok(runGate({}).classes.has('intro-play'), 'first page of a tab plays the opening');
+assert.ok(runGate({ session: { 'teacafe-intro-session-version': VERSION } }).classes.has('intro-skip'), 'once per tab');
+const shared = runGate({ hash: '#join', page: 'ink-home' });
+assert.ok(shared.classes.has('intro-skip'), 'a shared #link skips the opening');
+assert.equal(shared.session['teacafe-intro-session-version'], VERSION, 'and the rest of that tab stays skipped');
+assert.ok(runGate({ local: { 'teacafe-theme': 'night' } }).classes.has('theme-night'), 'night applies beyond the home page');
 // Player scroll, live status fallbacks, footer seal back to top.
 assert.match(html, /data-player-scroll data-state="loading"/);
 assert.match(read('assets/js/app.js'), /data-to-top/);
@@ -38,13 +60,12 @@ for (const act of ['data-p="0.31,0.41"', 'data-p="0.58,0.67"', 'data-p="0.9,1"']
 assert.match(js, /journey-night-/);
 assert.match(js, /Asia\/Taipei/);
 assert.match(js, /teacafe-theme/);
-// Content pages ride the v1 film as a fixed, scroll-scrubbed background, until a page gets its own
-// scene (scroll-scene.js): the Wiki has its Blender flight, the rules page its ink scroll (rules-01,
-// tests/rules-scene.mjs), the others still share the film.
+// Content pages sit on a plain placeholder backdrop (day/night colour) until each gets its own ink
+// background; the Wiki has its Blender flight, the rules page its ink scroll (rules-01).
 for (const page of ['news', 'forum', 'gallery', 'supporters', 'careers', 'market']) {
   const doc = read(`${page}.html`);
-  assert.match(doc, /<main class="page[^"]*" data-journey><div class="page-backdrop" aria-hidden="true">/, `${page}: backdrop`);
-  assert.ok(doc.includes('src="/assets/video/journey.mp4"') && doc.includes('/assets/js/home-journey.js'), `${page}: film + driver`);
+  assert.match(doc, /<main class="page[^"]*" data-journey>\n?<div class="page-backdrop" aria-hidden="true"><\/div>/, `${page}: placeholder backdrop`);
+  assert.ok(!doc.includes('journey.mp4') && !doc.includes('/assets/js/home-journey.js'), `${page}: no shared film`);
 }
 {
   const wiki = read('wiki.html');

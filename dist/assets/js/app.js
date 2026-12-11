@@ -64,8 +64,8 @@ document.body.insertAdjacentHTML("beforeend", `
     <h3 id="prm-ui-h">介面</h3>
     <div class="prm-row"><div class="prm-text"><b>文字大小</b><small>標題與內文按比例調整</small></div><div class="prm-seg" id="text-size-seg" role="group" aria-label="文字大小"></div></div>
     <div class="prm-row"><div class="prm-text"><b>文字樣式</b></div><div class="prm-seg" id="font-style-seg" role="group" aria-label="文字樣式"></div></div>
-    <div class="prm-row"><div class="prm-text"><b>首頁山水</b><small>自動：台灣時間 18:00–06:00 為夜晚</small></div><div class="prm-seg" id="theme-seg" role="group" aria-label="首頁山水日夜"></div></div>
-    <div class="prm-row"><div class="prm-text"><b>頁面開場動畫</b><small>新版本首次造訪仍會播放一次</small></div><button type="button" class="prm-switch" id="intro-switch" role="switch" aria-checked="true" aria-label="頁面開場動畫"><span class="prm-knob"></span></button></div>
+    <div class="prm-row"><div class="prm-text"><b>日夜</b><small>自動：台灣時間 18:00–06:00 為夜晚</small></div><div class="prm-seg" id="theme-seg" role="group" aria-label="日夜"></div></div>
+    <div class="prm-row"><div class="prm-text"><b>開場動畫</b><small>每次開網站播放一次；新版本首次造訪仍會播放</small></div><button type="button" class="prm-switch" id="intro-switch" role="switch" aria-checked="true" aria-label="頁面開場動畫"><span class="prm-knob"></span></button></div>
   </section>
   <section class="prm-group" aria-labelledby="prm-acct-h">
     <h3 id="prm-acct-h">帳號</h3>
@@ -375,7 +375,8 @@ buildSegment($("#font-style-seg"), [["normal", "一般"], ["pixel", "像素"]], 
   pixelText = value === "pixel";
   localStorage.setItem("teacafe-font-style", value);
 });
-// Home film day/night: home-journey.js reads the same key and listens for the event.
+// Site day/night (intro-gate.js applies it before first paint): the home film (home-journey.js) and
+// page scenes (scroll-scene.js) read the same key and listen for the event.
 const themeOptions = ["auto", "day", "night"];
 const savedTheme = localStorage.getItem("teacafe-theme");
 let homeTheme = themeOptions.includes(savedTheme) ? savedTheme : "auto";
@@ -383,6 +384,8 @@ const paintTheme = () => $$('#theme-seg [data-value]').forEach((b) => b.setAttri
 buildSegment($("#theme-seg"), [["auto", "自動"], ["day", "白天"], ["night", "夜晚"]], (value) => {
   homeTheme = value;
   localStorage.setItem("teacafe-theme", value);
+  const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Taipei", hour: "numeric", hourCycle: "h23" }).format(new Date()));
+  document.body.classList.toggle("theme-night", value === "night" || (value === "auto" && (hour >= 18 || hour < 6)));
   dispatchEvent(new Event("teacafe-theme"));
 });
 $("#theme-seg")?.addEventListener("click", paintTheme);

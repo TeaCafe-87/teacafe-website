@@ -21,27 +21,8 @@
   if (!window.teaIntro || window.teaIntro.done || !playIntro) queueMicrotask(() => afterIntro(Boolean(window.teaIntro?.done && playIntro)));
   else addEventListener('teacafe-intro-finished', (event) => afterIntro(event.detail.played), { once: true });
 
-  const transition = document.createElement('div');
-  transition.className = 'page-transition';
-  transition.setAttribute('aria-hidden', 'true');
-  transition.innerHTML = '<span class="page-transition-line page-transition-line-left"></span><span class="page-transition-line page-transition-line-middle"></span><span class="page-transition-line page-transition-line-right"></span><span class="page-transition-seal"><svg class="page-transition-seal-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19.4"/></svg><span class="page-transition-seal-text">茶</span></span>';
-  document.body.append(transition);
-
-  // Let native links handle new tabs, downloads, external sites, hashes and OAuth.
-  document.addEventListener('click', (event) => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || reduceMotion()) return;
-    const link = event.target.closest('a[href]');
-    if (!link || link.hasAttribute('download') || link.target && link.target !== '_self') return;
-    const url = new URL(link.href, location.href);
-    if (url.origin !== location.origin || !/^https?:$/.test(url.protocol) || url.pathname.startsWith('/api/')) return;
-    if (url.pathname === location.pathname && url.search === location.search) return;
-    if (document.body.classList.contains('is-page-leaving')) { event.preventDefault(); return; }
-    event.preventDefault();
-    document.body.classList.add('is-page-leaving');
-    try { sessionStorage.setItem('teacafe-arrive', '1'); } catch {} // the next page opens with the matching arrival
-    setTimeout(() => location.assign(url.href), 540);
-  });
-  addEventListener('pageshow', () => document.body.classList.remove('is-page-leaving'));
+  // In-site links navigate natively: the opening curtain plays once per tab (intro-gate.js), so
+  // page changes no longer close and reopen it.
 
   // Only section titles use masked motion. Upward scrolling keeps them visible;
   // they reset only after leaving below the viewport, ready for the next descent.

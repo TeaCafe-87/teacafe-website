@@ -37,7 +37,21 @@ body.theme-night {
   --tc-surface: #16213a;
   --tc-accent: #d6b47c;
   --tc-green: #8fbf98;
+  /* Derived at :root from the day tokens, so they are restated here. */
+  --tea-nav-paper: var(--tc-line);
+  --tea-nav-backdrop: var(--tc-paper);
+  --intro-paper: #0c1423;
+  --intro-ink: #d9d3c4;
   color-scheme: dark;
+}
+/* Legacy panels with hardcoded cream fills (careers, structures, market) keep the day palette at
+   night until their pages are rebuilt on the tokens. */
+body.theme-night :is(.career-guide :is(.notice, .reminder, .detail, .stage, .step, .growth article),
+    .build-controls, .model-area, .activate, .market-error,
+    .market-dashboard :is(.card, .chart-card, .table-card, .range-btn:not(.active))) {
+  --tc-ink: #2b3138; --tc-body: #3f4750; --tc-muted: #5c646d; --tc-line: rgba(43, 49, 56, .17);
+  --tc-paper: #f2ecdd; --tc-surface: #e9e1cd; --tc-accent: #9e3b2e; --tc-green: #3c6e49;
+  color: var(--tc-ink); color-scheme: light;
 }
 
 /* ===== styles.css ===== */

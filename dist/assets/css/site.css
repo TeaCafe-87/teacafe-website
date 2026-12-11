@@ -263,7 +263,6 @@ html[data-text-size="150"] :is(.sidebar .sidebar-links,.community-topics nav),ht
 .site-intro-right::before { right: 14.4%; }
 .site-intro-seal { position: absolute; z-index: 1; top: 50%; left: 50%; display: grid; place-items: center; width: clamp(76px, 7vw, 100px); aspect-ratio: 1; border: 1px solid var(--intro-ink); border-radius: 50%; background: var(--intro-paper); color: var(--intro-ink); font: 400 clamp(31px, 3.4vw, 46px)/1 "Noto Serif TC", "Songti TC", "PMingLiU", serif !important; transform: translate(-50%, -50%); }
 html[data-font-style="pixel"] .site-intro-seal,
-html[data-font-style="pixel"] .page-transition-seal { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif !important; }
 @keyframes tea-intro-door { to { transform: translate3d(var(--door-direction), 0, 0); } }
 @keyframes tea-intro-seal { to { opacity: 0; transform: translate(-50%, -50%) scale(.86); } }
 @keyframes tea-intro-finish { to { visibility: hidden; pointer-events: none; } }
@@ -275,10 +274,6 @@ body.site-intro-pending { overflow: hidden; }
 .topbar { transition: transform .72s var(--tea-ease), opacity .78s ease !important; }
 
 /* A light outgoing curtain meets the identical incoming opening screen. */
-.page-transition { position: fixed; inset: 0; z-index: 190; display: grid; place-items: center; overflow: hidden; background: var(--intro-paper); color: var(--intro-ink); clip-path: inset(100% 0 0); pointer-events: none; transition: clip-path .55s var(--tea-ease); }
-.page-transition::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent calc(7.2% - .5px), var(--intro-ink) 7.2%, transparent calc(7.2% + .5px)), linear-gradient(90deg, transparent calc(50% - .5px), var(--intro-ink) 50%, transparent calc(50% + .5px)), linear-gradient(90deg, transparent calc(92.8% - .5px), var(--intro-ink) 92.8%, transparent calc(92.8% + .5px)); }
-.page-transition-seal { position: relative; display: grid; place-items: center; width: 84px; aspect-ratio: 1; border: 1px solid var(--intro-ink); border-radius: 50%; background: var(--intro-paper); font: 400 38px/1 "Noto Serif TC", "Songti TC", "PMingLiU", serif !important; }
-body.is-page-leaving .page-transition { clip-path: inset(0); pointer-events: auto; }
 
 /* Only section titles move. Reset occurs after a title has left below the viewport. */
 .kinetic-mask { display: block; overflow: hidden; }
@@ -303,11 +298,9 @@ html[data-text-size] .home-video-hero .home-hero-content > h1 { font-size: min(c
   .kinetic-mask.kinetic-ready:not(.kinetic-visible) .kinetic-inner { transform: translate3d(36px, 0, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .page-transition { display: none !important; }
   .kinetic-inner { transform: none !important; clip-path: none !important; opacity: 1 !important; transition: none !important; }
   .home-hero-content > h1, .home-hero-tagline { animation: none !important; opacity: 1 !important; clip-path: none !important; transform: none !important; }
 }
-html[data-motion="reduced"] .page-transition { display: none !important; }
 html[data-motion="reduced"] .kinetic-inner { transform: none !important; clip-path: none !important; opacity: 1 !important; transition: none !important; }
 
 
@@ -517,41 +510,8 @@ html[data-font-style="pixel"] .site-intro-seal-text {
 body:not(.intro-play) .site-intro, body:not(.intro-play) .site-intro * { animation: none !important; }
 .intro-skip .site-intro { display: none !important; }
 /* Home loader paints in the visitor's theme, so the night film never follows a flash of day. */
-body.ink-home.theme-night { --intro-paper: #0c1423; --intro-ink: #d9d3c4; }
+/* (night loader colours: body.theme-night in the base.css tokens) */
 
-/* Avoid layout/size animation on the outgoing page curtain as well. */
-.page-transition {
-  clip-path: none !important;
-  transform: translate3d(0, 101%, 0);
-  transition: transform .54s var(--tea-cinematic-ease) !important;
-  backface-visibility: hidden;
-  will-change: transform;
-}
-body.is-page-leaving .page-transition { transform: translate3d(0,0,0); }
-.page-transition::before { display: none; }
-.page-transition-line {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: var(--tea-intro-outer-line);
-  background: var(--intro-ink);
-}
-.page-transition-line-left { left: 7.2%; }
-.page-transition-line-middle { left: 50%; width: var(--tea-intro-center-line); }
-.page-transition-line-right { right: 7.2%; }
-.page-transition-seal {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--tea-intro-seal-size);
-  border: 0;
-  transform: translate(-50%, -50%);
-  font-size: 0 !important;
-}
-.page-transition-seal-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
-.page-transition-seal-ring circle { fill: none; stroke: var(--intro-ink); stroke-width: .3; }
-.page-transition-seal-text { font: 400 clamp(31px, 3.4vw, 46px)/1 "Noto Serif TC", "Songti TC", "PMingLiU", serif; }
-html[data-font-style="pixel"] .page-transition-seal-text { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif !important; }
 
 .home-page .home-hero-shade {
   background: linear-gradient(180deg, rgba(0,0,0,.11), rgba(0,0,0,.04) 50%, rgba(0,0,0,.51)) !important;
@@ -561,14 +521,12 @@ html[data-font-style="pixel"] .page-transition-seal-text { font-family: "Noto Se
   .home-page .home-hero-fallback { background-position: 56% center !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .page-transition { display: none !important; }
   /* the home loader still covers loading, then simply lifts */
   .intro-play .site-intro { animation: tea-intro-finish .01s linear .2s forwards !important; }
   .intro-play .site-intro * { animation: none !important; }
   body .topbar { animation: none !important; opacity: 1 !important; pointer-events: auto !important; }
   body .topbar::after { animation: none !important; transform: scaleX(1) !important; }
 }
-html[data-motion="reduced"] .page-transition { display: none !important; }
 html[data-motion="reduced"] .intro-play .site-intro { animation: tea-intro-finish .01s linear .2s forwards !important; }
 html[data-motion="reduced"] .intro-play .site-intro * { animation: none !important; }
 html[data-motion="reduced"] body .topbar { animation: none !important; opacity: 1 !important; pointer-events: auto !important; }
@@ -732,10 +690,9 @@ body .topbar .topnav.mobile-open .mc-nav::after { display: none; }
 .rule-list b, .rule-lead, .resident-welcome { color: var(--tc-ink) !important; }
 .new-resident-card { background: var(--tc-surface); }
 
-/* Content pages ride over the landscape film (journey.mp4, scroll-scrubbed by home-journey.js).
-   The title floats on the painting; the content sits on a translucent paper sheet so it stays
-   readable while the mountains drift past. shortcut: one shared film for every content page,
-   swap the src per page when each page gets its own background. */
+/* Content pages (L2/L3) sit on a plain one-colour placeholder backdrop that follows day/night
+   (--tc-paper) until each page gets its own ink background from the art team; the backdrop div
+   is where that art goes. The content sits on a paper sheet over it. */
 .page-backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--tc-paper); }
 .page-backdrop :is(.journey-poster, .journey-video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 56%; }
 .page-backdrop .journey-video { opacity: 0; transition: opacity .6s ease; }
@@ -1016,3 +973,10 @@ body.site-nav-reveal:has(.topbar.topbar-hidden) .topbar-peek { opacity: 1; point
 @media (prefers-reduced-motion: reduce) {
   .topbar .site-nav, .nav-cat::after, .nav-toggle span, .nav-toggle span::before, .nav-toggle span::after { transition: none !important; }
 }
+
+/* Night on legacy pages: text with hardcoded day greys/greens that sits straight on the page
+   backdrop (light panels keep the day palette; see the tokens in base.css). */
+body.theme-night :is(.section-head > p, .login-wall p, .notice-row p, .server-info-card small, .community-intro,
+    .community-toolbar, .community-status, .grid-direction, .build-footnote, .market-dashboard .foot) { color: var(--tc-muted); }
+body.theme-night :is(.career-guide a.secondary, .front-label) { color: var(--tc-green); }
+body.theme-night .career-guide .job:not([aria-pressed="true"]) { color: var(--tc-ink); }

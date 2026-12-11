@@ -1,8 +1,9 @@
-/* TeaCafe scroll scenes + shared reveal language, on the site-wide tokens of site-ui.css
+/* TeaCafe scroll scenes + shared reveal language, on the site-wide tokens (top of base.css)
  * (--tc-ink / --tc-paper / --tc-brush / --tc-display / --tc-sans / --tc-ease).
  * Title motion speaks motion.css's kinetic language (a brush wipe from the left with a short
  * slide), but driven by scroll progress, so it reverses exactly when scrolling up.
- * Page scenes are daytime unless their manifest ships night films (rules-01: data-scene-theme, rules-scene.css). */
+ * Page scenes are daytime unless their manifest ships night films (rules-01: data-scene-theme, rules-scene.css);
+ * at night a day-only scene is dimmed (below). */
 
 /* ---------- Scene shell ---------- */
 .scroll-scene { position: relative; height: var(--scene-length, 400svh); background: var(--tc-paper); color: var(--tc-ink); }
@@ -36,6 +37,9 @@
    and copy turns light on the ink-dark grotto. */
 .scroll-scene[data-scene-tone="cave"] { --dark: clamp(0, (var(--scene-progress, 0) - .47) * 12, 1); }
 .scroll-scene[data-scene-tone="cave"] .scroll-scene-stage::before { opacity: calc(1 - var(--dark)); }
+
+/* Night over a day-only scene (no data-scene-theme): dim the film so the night palette's light copy reads. */
+body.theme-night .scroll-scene:not([data-scene-theme]) :is(.scroll-scene-poster, .scroll-scene-media) { filter: brightness(.5) saturate(.85); }
 
 /* ---------- Copy + beats ---------- */
 /* .page-title-inner is kept so the admin copy editor (site-copy-core.js) still finds h1/p. */
