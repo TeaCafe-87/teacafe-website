@@ -5,11 +5,11 @@ const page = pathPage.includes('.') ? pathPage : `${pathPage}.html`;
 
 // Site map: four categories of [label, href, flag]. "soon" = page not built yet (shown, not linked);
 // "admin" = officials only (unhidden by loadAuth; the server still checks every admin request).
-// Links with a #hash are shortcuts straight to content, skipping a page's scene.
+// One entry per page: in-page sections (a job, the Wiki search) are reached on the page itself.
 const DISCORD_INVITE = "https://discord.gg/FHCSjfD9Fq";
 const SITE_NAV = [
   ["探索暖居", [["首頁", "/"], ["規則", "/rules"], ["如何加入", "/#join"], ["關於我們", "/about", "soon"]]],
-  ["遊戲百科", [["百科全書", "/wiki"], ["百科：搜尋", "/wiki#search"], ["職業指南", "/careers"], ["職業：食藝家", "/careers#culinary"], ["職業：藝術家", "/careers#artist"], ["職業：銘文師", "/careers#scribe"], ["職業：造物師", "/careers#inventor"], ["職業：秘藥師", "/careers#apothecary"], ["指令指南", "/wiki/commands", "soon"]]],
+  ["遊戲百科", [["百科全書", "/wiki"], ["職業指南", "/careers"], ["指令指南", "/wiki/commands", "soon"]]],
   ["玩家社群", [["公告", "/news"], ["玩家論壇", "/forum"], ["玩家相冊", "/gallery"], ["月映茶行", "/market"], ["感謝支持", "/supporters"]]],
   ["居民中心", [["個人資料", "/resident/profile", "soon"], ["遊戲資訊", "/resident/game", "soon"], ["儲值與訂單", "/resident/orders", "soon"], ["客服中心", "/resident/support", "soon"], ["通知中心", "/resident/notifications", "soon"], ["我的內容", "/resident/content", "soon"], ["管理後台", "/admin", "admin"]]],
 ];
@@ -17,6 +17,9 @@ const herePath = location.pathname.replace(/(\/index)?\.html$/, "").replace(/(.)
 const navLink = ([label, href, flag]) => flag === "soon"
   ? `<span class="nav-link is-soon" aria-disabled="true">${label}<small>即將開放</small></span>`
   : `<a class="nav-link" href="${href}"${flag === "admin" ? " data-official-link hidden" : ""}${href === herePath ? ' aria-current="page"' : ""}>${label}</a>`;
+
+// Line icons from /assets/icons.svg (see the .icon style in site.css).
+const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#i-${name}"/></svg>`;
 
 const header = $("[data-header]");
 if (header) {
@@ -26,9 +29,18 @@ if (header) {
     <nav class="site-nav" id="site-nav" aria-label="主要導覽">${SITE_NAV.map(([name, items]) => `<details class="nav-group"${items.some(([, href]) => href === herePath) ? " data-current" : ""}><summary class="nav-cat">${name}</summary><div class="nav-menu">${items.map(navLink).join("")}</div></details>`).join("")}<a class="nav-discord" href="${DISCORD_INVITE}" target="_blank" rel="noopener noreferrer">加入 Discord</a></nav>
     <div class="top-tools">
       <a class="discord-invite" href="${DISCORD_INVITE}" target="_blank" rel="noopener noreferrer" aria-label="加入茶咖暖居 Discord 伺服器" title="加入 Discord 伺服器"><img src="/image/discord.svg" alt=""></a>
-      <button class="topbar-music-toggle" data-music-toggle type="button" aria-label="關閉背景音樂" aria-pressed="true" title="背景音樂"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="speaker-body" d="M3 9v6h4l5 4V5L7 9H3Z"/><path class="speaker-on" d="M16 8a6 6 0 0 1 0 8m2-11a10 10 0 0 1 0 14"/><path class="speaker-off" d="m16 9 5 6m0-6-5 6"/></svg></button>
-      <button class="mc-nav settings-button" data-settings aria-label="設定">⚙</button>
-      <button class="avatar-button" type="button" data-avatar aria-label="Discord 登入" title="Discord 登入"><img alt="" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5a7.2 7.2 0 0 1 14.4 0"/></svg></button>
+      <details class="top-pop">
+        <summary class="topbar-music-toggle" data-music-toggle aria-label="背景音樂與音量" title="背景音樂"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="speaker-body" d="M3 9v6h4l5 4V5L7 9H3Z"/><path class="speaker-on" d="M16 8a6 6 0 0 1 0 8m2-11a10 10 0 0 1 0 14"/><path class="speaker-off" d="m16 9 5 6m0-6-5 6"/></svg></summary>
+        <div class="pop-panel pop-volume">
+          <div class="pop-row"><div class="prm-text"><b>背景音樂</b><small>山居吟 · 龔一</small></div><button type="button" class="prm-switch" data-music-switch role="switch" aria-checked="true" aria-label="背景音樂"><span class="prm-knob"></span></button></div>
+          <div class="pop-row pop-col"><div class="prm-text"><b>音量</b><small class="num"><span data-music-value>18</span>%</small></div><div class="prm-volume" data-volume-bars></div></div>
+        </div>
+      </details>
+      <button class="mc-nav settings-button" data-settings aria-label="設定" title="設定">${icon("sliders")}</button>
+      <details class="top-pop">
+        <summary class="avatar-button" data-avatar aria-label="帳號選單" title="帳號"><img alt="" hidden>${icon("user")}</summary>
+        <div class="pop-panel pop-account" data-account-menu></div>
+      </details>
     </div>
   </header>
   <div class="nav-scrim" data-nav-scrim hidden></div>
@@ -57,8 +69,8 @@ document.body.insertAdjacentHTML("beforeend", `
   <div class="prm-body">
   <section class="prm-group" aria-labelledby="prm-audio-h">
     <h3 id="prm-audio-h">音訊</h3>
-    <div class="prm-row"><div class="prm-text"><b>背景音樂</b><small>山居吟 · 龔一</small></div><button type="button" class="prm-switch" id="music-switch" role="switch" aria-checked="true" aria-label="背景音樂"><span class="prm-knob"></span></button></div>
-    <div class="prm-row prm-col"><div class="prm-text"><b>音量</b><small><span id="music-value">18</span>%</small></div><div class="prm-volume" data-volume-bars></div></div>
+    <div class="prm-row"><div class="prm-text"><b>背景音樂</b><small>山居吟 · 龔一</small></div><button type="button" class="prm-switch" id="music-switch" data-music-switch role="switch" aria-checked="true" aria-label="背景音樂"><span class="prm-knob"></span></button></div>
+    <div class="prm-row prm-col"><div class="prm-text"><b>音量</b><small class="num"><span id="music-value" data-music-value>18</span>%</small></div><div class="prm-volume" data-volume-bars></div></div>
   </section>
   <section class="prm-group" aria-labelledby="prm-ui-h">
     <h3 id="prm-ui-h">介面</h3>
@@ -73,8 +85,7 @@ document.body.insertAdjacentHTML("beforeend", `
   </section>
   <nav class="prm-foot"><a class="prm-link" href="/">回到首頁</a><button value="close" class="prm-btn prm-btn-dark" type="submit">完成</button></nav>
   </div>
-</form></dialog>
-<dialog id="auth" class="auth-dialog"><form method="dialog"><button class="dialog-close">×</button><div id="auth-content"></div></form></dialog>`);
+</form></dialog>`);
 
 const toast = (message) => {
   const el = $("#toast");
@@ -139,21 +150,19 @@ function applyInterfaceSettings() {
 applyInterfaceSettings();
 
 const settings = $("#settings");
-const auth = $("#auth");
 $("[data-settings]")?.addEventListener("click", () => settings.showModal());
 settings?.addEventListener('click', (event) => { if (event.target === settings) settings.close(); });
 
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
-  // The menu closes first: the drawer, then an open category.
+  // The menu closes first: the drawer, then an open category or topbar panel.
   if (closeNav()) { event.preventDefault(); return; }
   const openDialog = [...document.querySelectorAll('dialog[open]')].at(-1);
-  if (openDialog && openDialog !== settings && openDialog !== auth) return;
+  if (openDialog && openDialog !== settings) return;
   // A page's own open modal panel (e.g. the Wiki reader) or a camera flight handles its own Esc.
   if (document.querySelector('[aria-modal="true"]:not(dialog):not([inert])') || document.documentElement.hasAttribute('data-journey-flying')) return;
   event.preventDefault();
   if (settings.open) { settings.close(); return; }
-  if (auth?.open) { auth.close(); return; }
   settings.showModal();
 }, { capture: true });
 
@@ -315,17 +324,13 @@ window.TeaVolumeBars = function (host, { min = 0, max = 100, value = 0, step = 5
   return { set: (v) => setValue(v, { notify: false }), get: () => Math.round(current) };
 };
 
-const musicSwitch = $("#music-switch");
+const musicSwitches = $$("[data-music-switch]");
 const topbarMusic = $("[data-music-toggle]");
 const setSwitch = (el, on) => el && el.setAttribute("aria-checked", String(Boolean(on)));
-// One on/off state for the settings switch and the topbar speaker (there is no separate mute).
+// One on/off state and one volume for the settings dialog and the topbar speaker panel.
 function renderMusic() {
-  setSwitch(musicSwitch, musicOn);
-  if (topbarMusic) {
-    topbarMusic.classList.toggle("is-muted", !musicOn);
-    topbarMusic.setAttribute("aria-label", musicOn ? "關閉背景音樂" : "開啟背景音樂");
-    topbarMusic.setAttribute("aria-pressed", String(musicOn));
-  }
+  musicSwitches.forEach((el) => setSwitch(el, musicOn));
+  topbarMusic?.classList.toggle("is-muted", !musicOn || musicVol === 0);
 }
 function toggleMusic() {
   musicOn = !musicOn;
@@ -334,20 +339,20 @@ function toggleMusic() {
   if (musicOn) { audioUnlocked = true; startMusic(); } else stopMusic();
 }
 renderMusic();
-topbarMusic?.addEventListener("click", toggleMusic);
-musicSwitch?.addEventListener("click", toggleMusic);
-const musicValueOut = $("#music-value");
-if (musicValueOut) musicValueOut.textContent = String(musicVol);
-const volumeHost = $("[data-volume-bars]");
-if (volumeHost && window.TeaVolumeBars) window.TeaVolumeBars(volumeHost, {
+musicSwitches.forEach((el) => el.addEventListener("click", toggleMusic));
+const musicValueOuts = $$("[data-music-value]");
+musicValueOuts.forEach((el) => { el.textContent = String(musicVol); });
+const volumeBars = window.TeaVolumeBars ? $$("[data-volume-bars]").map((host) => window.TeaVolumeBars(host, {
   value: musicVol,
   onInput: (value) => {
     musicVol = value;
-    if (musicValueOut) musicValueOut.textContent = String(value);
+    musicValueOuts.forEach((el) => { el.textContent = String(value); });
+    volumeBars.forEach((bars) => { if (bars.get() !== value) bars.set(value); });
     localStorage.setItem("teacafe-music-vol", String(value));
     musicAudio.volume = value / 100;
+    renderMusic();
   }
-});
+})) : [];
 const introSwitch = $("#intro-switch");
 let introEnabled = localStorage.getItem("teacafe-intro-enabled") !== "false";
 setSwitch(introSwitch, introEnabled);
@@ -512,95 +517,71 @@ async function loadAuth() {
   $$('[data-official-link]').forEach(link => { link.hidden = !authState.is_official; });
   const avatar = $('[data-avatar]');
   if (avatar) {
-    const label = authState.authenticated ? `帳號：${authName(authState.user)}` : 'Discord 登入';
-    avatar.setAttribute('aria-label', label);
-    avatar.title = label;
     const image = avatar.querySelector('img');
     if (authState.user?.avatar_url) { image.src = authState.user.avatar_url; image.hidden = false; }
     avatar.classList.toggle('is-signed-in', Boolean(authState.authenticated));
   }
-  const menuAuth = $('[data-settings-discord]');
-  if (menuAuth) menuAuth.textContent = authState.authenticated ? 'Discord 帳號' : 'Discord 登入';
+  renderAccountMenu();
   return authState;
+}
+const loginHref = () => "/api/auth/login?return=" + encodeURIComponent(location.pathname + location.search);
+async function logout() {
+  await fetch("/api/auth/logout", { method: "POST" });
+  location.reload();
+}
+// The avatar opens a small account panel under it: who is signed in, the community level and the
+// resident shortcuts (pages not built yet are listed as 即將開放), settings and logout.
+function renderAccountMenu() {
+  const menu = $("[data-account-menu]");
+  if (!menu) return;
+  const soon = (name, label) => `<span class="pop-item is-soon" aria-disabled="true">${icon(name)}${label}<small>即將開放</small></span>`;
+  if (!authState.authenticated) {
+    menu.innerHTML = `<div class="pop-head"><div><b>尚未登入</b><small>登入後可發文、留言與按讚</small></div></div>
+      <a class="pop-primary" href="${loginHref()}"><img src="/image/discord.svg" alt="">以 Discord 登入</a>
+      <div class="pop-list"><button type="button" class="pop-item" data-open-settings>${icon("sliders")}網站設定</button></div>`;
+  } else {
+    const user = authState.user || {};
+    menu.innerHTML = `<div class="pop-head"><img class="pop-avatar" alt="" hidden><div><b data-account-name></b><small data-account-handle></small></div></div>
+      <div class="pop-level"><span>社群等級</span><b class="num">Lv.0</b></div>
+      <div class="pop-meter" role="img" aria-label="經驗 0 / 100"><span style="width:0%"></span></div>
+      <small class="pop-note"><span class="num">0 / 100 EXP</span>・經驗累積即將開放</small>
+      <div class="pop-list">
+        ${soon("user", "個人資料")}${soon("bell", "通知中心")}${soon("file", "我的內容")}
+        ${authState.is_official ? `<a class="pop-item" href="/admin">${icon("shield")}管理後台</a>` : ""}
+        <button type="button" class="pop-item" data-open-settings>${icon("sliders")}網站設定</button>
+        <button type="button" class="pop-item" data-logout>${icon("logout")}登出</button>
+      </div>`;
+    $("[data-account-name]", menu).textContent = authName(user);
+    $("[data-account-handle]", menu).textContent = user.username ? "@" + user.username : "";
+    const photo = $(".pop-avatar", menu);
+    if (user.avatar_url) { photo.src = user.avatar_url; photo.hidden = false; }
+  }
+  $("[data-open-settings]", menu)?.addEventListener("click", () => { menu.closest("details")?.removeAttribute("open"); settings.showModal(); });
+  $("[data-logout]", menu)?.addEventListener("click", logout);
 }
 const authReady = loadAuth();
 
+// Signed out: Discord login. Signed in: the account panel under the avatar.
 async function openAuth(event) {
   event?.preventDefault();
   await authReady;
-  if (!authState.authenticated) {
-    location.href = "/api/auth/login?return=" + encodeURIComponent(location.pathname + location.search);
-    return;
-  }
-  const user = authState.user;
-  const content = $("#auth-content");
-  content.replaceChildren();
-  if (user.avatar_url) {
-    const avatar = document.createElement("img");
-    avatar.className = "discord-avatar";
-    avatar.src = user.avatar_url;
-    avatar.alt = "";
-    content.append(avatar);
-  }
-  const title = document.createElement("h2");
-  title.textContent = authName(user);
-  content.append(title);
-  const handle = document.createElement("p");
-  handle.textContent = "@" + user.username;
-  content.append(handle);
-  const levelRow = document.createElement("div");
-  levelRow.className = "profile-level-row";
-  const levelTitle = document.createElement("span");
-  levelTitle.textContent = "TeaCafe 社群等級";
-  const levelBadge = document.createElement("b");
-  levelBadge.textContent = "Lv.0";
-  levelRow.append(levelTitle, levelBadge);
-  content.append(levelRow);
-  const progress = document.createElement("div");
-  progress.className = "profile-exp-track";
-  progress.append(document.createElement("span"));
-  content.append(progress);
-  const explanation = document.createElement("p");
-  explanation.className = "profile-level-explanation";
-  explanation.textContent = "0 / 100 EXP · 論壇發文與相冊分享在後端啟用後可累積經驗。";
-  content.append(explanation);
-  if (authState.is_official) {
-    const review = document.createElement("a");
-    review.href = "/admin";
-    review.className = "mc-button official-profile-link";
-    review.textContent = "管理後台";
-    content.append(review);
-  }
-  const logout = document.createElement("button");
-  logout.type = "button";
-  logout.className = "mc-button";
-  logout.textContent = "登出";
-  content.append(logout);
-  auth.showModal();
-  logout.addEventListener("click", async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    location.reload();
-  });
+  if (!authState.authenticated) { location.href = loginHref(); return; }
+  window.teaShowTopbar?.();
+  $("[data-avatar]")?.closest("details")?.setAttribute("open", "");
 }
 // Shared read-only auth state for front-end components.
 window.TeaCafeAuth = { ready: authReady, open: openAuth, getState: () => authState };
 authReady.then(() => {
   const stateOut = $("[data-settings-auth]");
   const authButton = $("[data-settings-discord]");
-  if (!stateOut) return;
-  if (authState.authenticated) {
-    stateOut.textContent = `已登入：${authName(authState.user)}`;
-    if (authButton) authButton.textContent = "帳號資訊";
-  } else {
-    stateOut.textContent = "未登入";
-    if (authButton) authButton.textContent = "登入";
-  }
+  if (stateOut) stateOut.textContent = authState.authenticated ? `已登入：${authName(authState.user)}` : "未登入";
+  if (authButton) authButton.textContent = authState.authenticated ? "登出" : "登入";
 });
 window.addEventListener('teacafe-toast', (event) => toast(String(event.detail || '')));
-$('[data-settings-discord]')?.addEventListener('click', (event) => { settings.close(); openAuth(event); });
-// The avatar is the account menu: signed out it starts Discord login, signed in it opens the
-// profile card (which carries the admin link for officials and logout).
-$('[data-avatar]')?.addEventListener('click', openAuth);
+$('[data-settings-discord]')?.addEventListener('click', async () => {
+  await authReady;
+  if (authState.authenticated) logout(); else location.href = loginHref();
+});
 $$('.auth-required').forEach((button) => button.addEventListener("click", async (event) => {
   event.preventDefault();
   await authReady;
@@ -608,8 +589,11 @@ $$('.auth-required').forEach((button) => button.addEventListener("click", async 
   toast("目前尚未開放購買");
 }));
 
-// The navigation stays fixed after the opening reveal.
+// The topbar appears after the opening reveal. Pages without a scene (journey-nav.js handles those)
+// tuck it away on the way down and bring it back on the way up, near the top edge, on keyboard
+// focus, or from the thin line it leaves behind; it stays while a menu or panel is open.
 const topbar = $(".topbar");
+const topDetails = $$(".topbar details");
 if (topbar) {
   const showTopbar = () => {
     if (document.querySelector('.site-intro') && !document.body.classList.contains('site-nav-reveal')) return;
@@ -624,17 +608,39 @@ if (topbar) {
     if (event.animationName === 'tea-nav-reveal') topbar.classList.remove('nav-revealing');
   });
   window.teaRevealTopbar = showTopbar;
+  const revealed = () => document.body.classList.contains('site-nav-reveal');
+  window.teaShowTopbar = () => { if (revealed()) topbar.classList.remove('topbar-hidden'); };
+  addEventListener('DOMContentLoaded', () => {
+    if (window.TeaJourneyNav) return;
+    let lastY = scrollY;
+    const engaged = () => topbar.matches(':hover, :focus-within, .nav-open') || topDetails.some((d) => d.open) || document.querySelector('dialog[open]');
+    addEventListener('scroll', () => {
+      if (!revealed()) return;
+      const y = scrollY;
+      if (Math.abs(y - lastY) < 6) return;
+      const tuck = y > lastY && y > 120 && !engaged();
+      topbar.classList.toggle('topbar-hidden', tuck);
+      lastY = y;
+    }, { passive: true });
+    addEventListener('pointermove', (event) => { if (event.pointerType === 'mouse' && event.clientY < 48) window.teaShowTopbar(); }, { passive: true });
+    topbar.addEventListener('focusin', window.teaShowTopbar);
+    $('[data-topbar-peek]')?.addEventListener('click', window.teaShowTopbar);
+  });
 }
 
-// Categories: one open at a time (desktop dropdown, phone accordion). Phones (<=960px) get the
-// whole menu as a left drawer: Esc and the scrim close it, focus stays inside, the page behind
-// does not scroll, and picking a link closes it.
+// Categories and the topbar panels (volume, account): one open at a time. With a mouse on a wide
+// screen a category opens on hover and closes when the pointer leaves; clicking it keeps it open
+// until a click elsewhere, Esc, clicking it again, or pointing at another category. Touch and the
+// phone drawer (<=960px) toggle on tap. The drawer: Esc and the scrim close it, focus stays inside,
+// the page behind does not scroll, and picking a link closes it.
 const siteNav = $("#site-nav");
 const navToggle = $("[data-nav-toggle]");
 const navScrim = $("[data-nav-scrim]");
 const navGroups = $$(".nav-group");
-let navReturnFocus = null;
+const hoverMenus = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 961px)");
+let navReturnFocus = null, pinnedGroup = null, hoverCloseTimer = 0;
 const drawerOpen = () => Boolean(topbar?.classList.contains("nav-open"));
+const closeTopDetails = (except) => topDetails.forEach((d) => { if (d !== except) d.removeAttribute("open"); });
 function setDrawer(open) {
   if (!topbar || !navToggle || open === drawerOpen()) return;
   topbar.classList.toggle("nav-open", open);
@@ -645,34 +651,59 @@ function setDrawer(open) {
   if (open) {
     navReturnFocus = document.activeElement;
     const start = navGroups.find((group) => group.hasAttribute("data-current")) || navGroups[0];
+    closeTopDetails(start);
     start?.setAttribute("open", "");
     start?.querySelector("summary")?.focus();
   } else {
-    navGroups.forEach((group) => group.removeAttribute("open"));
+    closeTopDetails();
     if (siteNav?.contains(document.activeElement) || document.activeElement === document.body) navReturnFocus?.focus?.();
   }
 }
 // Returns true when something was closed (used by the Esc handler).
 function closeNav() {
   if (drawerOpen()) { setDrawer(false); navToggle?.focus(); return true; }
-  const open = navGroups.find((group) => group.open);
+  const open = topDetails.find((d) => d.open);
   if (!open) return false;
+  pinnedGroup = null;
   open.removeAttribute("open");
   open.querySelector("summary")?.focus();
   return true;
 }
 navToggle?.addEventListener("click", () => setDrawer(!drawerOpen()));
 navScrim?.addEventListener("click", () => setDrawer(false));
-navGroups.forEach((group) => group.addEventListener("toggle", () => {
-  if (group.open) navGroups.forEach((other) => { if (other !== group) other.removeAttribute("open"); });
+topDetails.forEach((d) => d.addEventListener("toggle", () => {
+  if (d.open) closeTopDetails(d);
+  if (!d.open && pinnedGroup === d) pinnedGroup = null;
 }));
+navGroups.forEach((group) => {
+  const mouse = (event) => event.pointerType === "mouse" && hoverMenus.matches && !drawerOpen();
+  group.addEventListener("pointerenter", (event) => {
+    if (!mouse(event)) return;
+    clearTimeout(hoverCloseTimer);
+    if (pinnedGroup && pinnedGroup !== group) pinnedGroup = null;
+    if (!group.open) group.setAttribute("open", "");
+  });
+  group.addEventListener("pointerleave", (event) => {
+    if (!mouse(event) || pinnedGroup === group) return;
+    clearTimeout(hoverCloseTimer);
+    hoverCloseTimer = setTimeout(() => { if (pinnedGroup !== group) group.removeAttribute("open"); }, 200);
+  });
+  group.querySelector("summary")?.addEventListener("click", (event) => {
+    if (!hoverMenus.matches || drawerOpen()) return;
+    event.preventDefault();
+    clearTimeout(hoverCloseTimer);
+    if (pinnedGroup === group) { pinnedGroup = null; group.removeAttribute("open"); return; }
+    pinnedGroup = group;
+    group.setAttribute("open", "");
+  });
+});
 siteNav?.addEventListener("click", (event) => {
   if (!event.target.closest("a[href]")) return;
   setDrawer(false);
-  navGroups.forEach((group) => group.removeAttribute("open"));
+  closeTopDetails();
 });
 document.addEventListener("click", (event) => {
-  if (!drawerOpen() && !event.target.closest(".nav-group")) navGroups.forEach((group) => group.removeAttribute("open"));
+  if (!drawerOpen() && !event.target.closest(".topbar details")) closeTopDetails();
 });
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Tab" || !drawerOpen()) return;

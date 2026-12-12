@@ -163,7 +163,7 @@ body.theme-night .scroll-scene:not([data-scene-theme]) :is(.scroll-scene-poster,
 html[data-journey-flying] .scroll-scene .scroll-scene-copy { opacity: 0; transition: opacity .5s var(--tc-ease); }
 /* Ink veil: hides a jump or the hand-over to the reader. A wash that bleeds in from the edges,
    never a flat blank: the scene stays faintly visible in the centre until fully covered. */
-.scene-veil { position: fixed; inset: 0; z-index: 84; pointer-events: none; opacity: 0; visibility: hidden;
+.scene-veil { position: fixed; inset: 0; z-index: calc(var(--z-overlay) - 1); pointer-events: none; opacity: 0; visibility: hidden;
   --veil: var(--tc-paper);
   background: radial-gradient(ellipse 75% 70% at 50% 52%, color-mix(in srgb, var(--veil) 82%, transparent) 0, var(--veil) 72%);
   transition: opacity .42s var(--tc-ease), visibility 0s linear .42s; }

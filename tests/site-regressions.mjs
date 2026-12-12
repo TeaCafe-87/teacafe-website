@@ -128,4 +128,17 @@ assert.ok(!/music-mute|musicMuted/.test(musicScript), 'settings must not offer a
 assert.match(musicScript, /id="theme-seg"/);
 assert.match(musicScript, /textContent = "26\.3"/);
 assert.ok(!musicScript.includes('musicTracks'));
+// Layers: only the intro and toasts sit above the topbar, so no page can cover its menus.
+// Anything else must stay below 100 or use the --z-* tokens from base.css.
+for (const file of readdirSync(new URL('../dist/assets/css/', import.meta.url)).filter((f) => f.endsWith('.css'))) {
+  const css = readFileSync(new URL(`../dist/assets/css/${file}`, import.meta.url), 'utf8');
+  const high = [...css.matchAll(/z-index:\s*(\d+)/g)].filter((m) => Number(m[1]) >= 100).map((m) => m[0]);
+  assert.deepEqual(high, [], `${file} puts something above the topbar; use var(--z-overlay) or lower`);
+}
+// Topbar menus list pages only; in-page sections (a job, the Wiki search) are reached on the page.
+assert.ok(!/\["[^"]+", "\/(?:careers|wiki)#/.test(musicScript), 'the topbar must not link to in-page sections');
+// The Wiki catalogue and the forum topics share one side-menu component.
+const siteCss = readFileSync(new URL('../dist/assets/css/site.css', import.meta.url), 'utf8');
+assert.match(siteCss, /Section side menus/);
+assert.ok(!/\.sidebar a[^{]*\{[^}]*#(?:76936b|6b7168|4d783e)/.test(readFileSync(new URL('../dist/assets/css/base.css', import.meta.url), 'utf8')), 'legacy green side-menu states are back');
 console.log('Page routing, sharing, uploads, search, content management, and session checks passed.');

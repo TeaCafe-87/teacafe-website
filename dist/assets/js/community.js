@@ -2,6 +2,11 @@
   'use strict';
   const kind = document.body.classList.contains('gallery-page') ? 'gallery' : 'forum';
   const $ = (selector, root = document) => root.querySelector(selector);
+  // Post actions show line icons (/assets/icons.svg) with a number; the label stays in aria-label.
+  const ICON = (name) => `<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#i-${name}"/></svg>`;
+  const action = (button, name, text) => { button.innerHTML = `${ICON(name)}<span class="num">${text}</span>`; };
+  // Reactions are stored by emoji on the server; the page draws each as an icon.
+  const REACTIONS = { '🍵': ['cup', '敬茶'], '❤️': ['heart', '喜歡'], '👏': ['thumb', '讚'], '🔥': ['flame', '熱門'], '😂': ['smile', '好笑'] };
   const feed = $('[data-community-feed]');
   if (!feed) return;
   const status = $('[data-community-status]');
@@ -222,7 +227,7 @@
                 const response=await fetch('/api/community/comments',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:comment.id})});
                 if(!response.ok)throw new Error();
                 await commentsFor(post,host);
-                host.closest('.community-post')?.querySelector('[aria-label="留言"]')?.replaceChildren(document.createTextNode(`▤ ${post.comment_count}`));
+                const counter = host.closest('.community-post')?.querySelector('[aria-label="留言"]'); if (counter) action(counter, 'message', post.comment_count);
                 say('留言已刪除');
               } catch { yes.disabled=false; say('刪除失敗，請稍後再試'); }
             });
@@ -252,20 +257,20 @@
     if(kind==='gallery') content.append(el('h2','',post.title));
     content.append(el('p','',post.body||'')); article.append(content);
     const actions=el('div','post-actions');
-    const like=el('button','post-action',`♥ ${Number(post.like_count)||0}`); like.type='button';
+    const like=el('button','post-action'); action(like,'heart',Number(post.like_count)||0); like.type='button';
     like.setAttribute('aria-label','按讚'); like.setAttribute('aria-pressed',post.liked?'true':'false');
-    const comment=el('button','post-action',`▤ ${Number(post.comment_count)||0}`); comment.type='button'; comment.setAttribute('aria-label','留言');
-    const share=el('button','post-action',`↗ 分享`); share.type='button';
+    const comment=el('button','post-action'); action(comment,'message',Number(post.comment_count)||0); comment.type='button'; comment.setAttribute('aria-label','留言');
+    const share=el('button','post-action'); action(share,'share','分享'); share.type='button';
     actions.append(like,comment,share); article.append(actions);
     if (configured && !post.demo) {
       const reactionBar=el('div','post-reactions'); reactionBar.setAttribute('aria-label','貼文表情反應');
       const emojis=['🍵','❤️','👏','🔥','😂'];
       const buttons=new Map();
       const paint=(counts={},mine=[])=>{
-        for(const emoji of emojis){const button=buttons.get(emoji);button.textContent=`${emoji} ${Number(counts[emoji]||0)}`;button.setAttribute('aria-pressed',mine.includes(emoji)?'true':'false');}
+        for(const emoji of emojis){const button=buttons.get(emoji);action(button,REACTIONS[emoji][0],Number(counts[emoji]||0));button.setAttribute('aria-pressed',mine.includes(emoji)?'true':'false');}
       };
       for(const emoji of emojis){
-        const button=el('button','post-reaction',emoji);button.type='button';button.setAttribute('aria-label',`以 ${emoji} 回應`);button.setAttribute('aria-pressed','false');
+        const button=el('button','post-reaction');action(button,REACTIONS[emoji][0],0);button.type='button';button.setAttribute('aria-label',`回應：${REACTIONS[emoji][1]}`);button.setAttribute('aria-pressed','false');
         buttons.set(emoji,button);reactionBar.append(button);
         button.addEventListener('click',async()=>{
           if(!await auth())return;
@@ -297,14 +302,14 @@
       if (!configured || post.demo) {say('後端連接後開放按讚');return;}
       if (!await auth()) return;
       const target=post.liked!==true;
-      try {const response=await fetch('/api/community/likes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({postId:post.id,liked:target})});if(!response.ok)throw new Error();const data=await response.json();post.liked=data.liked;post.like_count=data.like_count;like.textContent=`♥ ${data.like_count}`;like.setAttribute('aria-pressed',data.liked?'true':'false')}catch{say('按讚失敗，請稍後再試')}
+      try {const response=await fetch('/api/community/likes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({postId:post.id,liked:target})});if(!response.ok)throw new Error();const data=await response.json();post.liked=data.liked;post.like_count=data.like_count;action(like,'heart',data.like_count);like.setAttribute('aria-pressed',data.liked?'true':'false')}catch{say('按讚失敗，請稍後再試')}
     });
     commentForm.addEventListener('submit',async event=>{
       event.preventDefault(); if (!configured || post.demo) {say('後端連接後開放留言');return;}
       if (!await auth()) return;
       const body=input.value.trim(); if(!body)return;
       send.disabled=true;
-      try {const response=await fetch('/api/community/comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({postId:post.id,body})});if(!response.ok)throw new Error();input.value='';await commentsFor(post,commentList);comment.textContent=`▤ ${post.comment_count}`;say('留言已發布')}catch{say('留言失敗，請稍後再試')}finally{send.disabled=false}
+      try {const response=await fetch('/api/community/comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({postId:post.id,body})});if(!response.ok)throw new Error();input.value='';await commentsFor(post,commentList);action(comment,'message',post.comment_count);say('留言已發布')}catch{say('留言失敗，請稍後再試')}finally{send.disabled=false}
     });
     share.addEventListener('click',async()=>{
       const url=new URL(location.pathname,location.origin);url.searchParams.set('post',post.id);
