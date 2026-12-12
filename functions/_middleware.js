@@ -48,13 +48,7 @@ const GATE_PAGE = `<!doctype html>
   .hub { fill: none; stroke: rgba(255,255,255,.08); }
   .vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,.7) 100%); }
 
-  main { position: relative; display: grid; justify-items: center; gap: 22px; padding: 40px 40px 28px; border-radius: 18px;
-    background: linear-gradient(180deg, rgba(24,24,24,.85), rgba(10,10,10,.85));
-    border: 1px solid rgba(255,255,255,.08);
-    box-shadow: 0 30px 80px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.05);
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-    animation: enter .9s cubic-bezier(.2,.7,.2,1); }
-  label { color: #8f8f8f; font-size: 13px; letter-spacing: .24em; }
+  main { position: relative; display: grid; justify-items: center; gap: 16px; animation: enter .9s cubic-bezier(.2,.7,.2,1); }
   .slots { position: relative; display: flex; gap: 10px; }
   .slot { width: 46px; height: 58px; border-radius: 10px; display: grid; place-items: center;
     background: linear-gradient(180deg, #1b1b1b, #0d0d0d); border: 1px solid #333;
@@ -82,7 +76,6 @@ const GATE_PAGE = `<!doctype html>
   @keyframes blink { 50% { opacity: 0; } }
   @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
   @media (max-width: 420px) {
-    main { padding: 32px 20px 22px; }
     .slots { gap: 8px; }
     .slot { width: 40px; height: 52px; }
   }
@@ -98,11 +91,10 @@ const GATE_PAGE = `<!doctype html>
 <div class="gears" aria-hidden="true"></div>
 <div class="vignette" aria-hidden="true"></div>
 <main>
-  <label for="code">輸入六位數密碼</label>
   <div class="slots">
     <span class="slot"></span><span class="slot"></span><span class="slot"></span>
     <span class="slot"></span><span class="slot"></span><span class="slot"></span>
-    <input id="code" inputmode="numeric" autocomplete="off" maxlength="6" autofocus>
+    <input id="code" aria-label="輸入六位數密碼" inputmode="numeric" autocomplete="off" maxlength="6" autofocus>
   </div>
   <p class="msg" role="alert"></p>
 </main>
