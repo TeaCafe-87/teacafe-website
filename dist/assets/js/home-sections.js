@@ -1,5 +1,5 @@
 /* Home page sections: scroll reveal, featured wall, seal pass.
- * Announcements are rendered by app.js loadNews() into [data-news-list]; nothing here duplicates that. */
+ * Announcements live on /news (news.js); the home page has none. */
 (() => {
   'use strict';
   const root = document.documentElement;

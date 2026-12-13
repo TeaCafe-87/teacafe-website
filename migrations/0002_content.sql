@@ -1,12 +1,4 @@
-CREATE TABLE IF NOT EXISTS news_items (
-  id TEXT PRIMARY KEY,
-  title TEXT NOT NULL,
-  body TEXT NOT NULL,
-  discord_url TEXT,
-  published_at TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published','hidden'))
-);
-CREATE INDEX IF NOT EXISTS idx_news_published ON news_items(status,published_at DESC);
+-- news_items moved to 0010_news.sql.
 
 CREATE TABLE IF NOT EXISTS wiki_entries (
   slug TEXT PRIMARY KEY,

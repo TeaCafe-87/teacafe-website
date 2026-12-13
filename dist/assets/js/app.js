@@ -715,66 +715,6 @@ document.addEventListener("keydown", (event) => {
 });
 matchMedia("(min-width: 961px)").addEventListener("change", (event) => { if (event.matches) setDrawer(false); });
 
-// D1 is the primary content source. Static JSON stays as a setup preview.
-async function loadNews() {
-  const list = $("[data-news-list]");
-  if (!list) return;
-  try {
-    const api = await fetch('/api/news', { headers: { Accept: 'application/json' } });
-    let data = api.ok ? await api.json() : null;
-    if (!data?.configured) {
-      const fallback = await fetch('/data/news.json', { cache: 'no-cache' });
-      if (!fallback.ok) throw new Error('news');
-      data = await fallback.json();
-    }
-    const all = Array.isArray(data.items) ? data.items : [];
-    // Optional data-news-limit lets the home page show only the newest few; the news page sets none.
-    const limit = Number(list.dataset.newsLimit) > 0 ? Number(list.dataset.newsLimit) : all.length;
-    const items = all.slice(0, limit);
-    if (!items.length) {
-      const empty = document.createElement("article");
-      empty.className = "notice-row";
-      empty.innerHTML = "<time>公告</time><div><h3>目前還沒有公告</h3><p>有新消息時會更新在這裡，也會同步到 Discord。</p></div>";
-      list.replaceChildren(empty);
-      list.setAttribute("aria-busy", "false");
-      return;
-    }
-    list.replaceChildren(...items.map((item) => {
-      const article = document.createElement("article");
-      article.className = "notice-row";
-      const time = document.createElement("time");
-      const date = new Date(item.published_at);
-      time.dateTime = item.published_at || "";
-      time.textContent = Number.isNaN(date.getTime()) ? "公告" : date.toLocaleDateString("zh-TW", { year: "numeric", month: "2-digit", day: "2-digit" });
-      const copy = document.createElement("div");
-      const title = document.createElement("h3");
-      title.textContent = item.title || "公告";
-      const body = document.createElement("p");
-      body.textContent = item.body || "";
-      copy.append(title, body);
-      article.append(time, copy);
-      if (item.discord_url) {
-        const link = document.createElement("a");
-        link.className = "mc-button compact-button";
-        link.href = item.discord_url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Discord 原文";
-        article.append(link);
-      }
-      return article;
-    }));
-    list.setAttribute("aria-busy", "false");
-  } catch {
-    const article = document.createElement("article");
-    article.className = "notice-row";
-    article.innerHTML = "<time>公告</time><div><h3>暫時無法讀取公告</h3><p>請稍後重新整理。</p></div>";
-    list.replaceChildren(article);
-    list.setAttribute("aria-busy", "false");
-  }
-}
-loadNews();
-
 async function loadWikiUpdates() {
   const host = $('[data-wiki-updates]');
   if (!host) return;

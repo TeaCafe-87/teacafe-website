@@ -19,9 +19,8 @@ for (const hook of ['data-server-status', 'data-server-players', 'data-server-ve
 }
 assert.ok(!/\d+\s*\/\s*60|線上人數[^<]*\d/.test(html.replace(/-- \/ --/g, '')), 'no invented player counts in the markup');
 
-// app.js keeps one news path for the news page, uncapped.
-assert.match(app, /dataset\.newsLimit/);
-assert.ok(!read('news.html').includes('data-news-limit'), 'the news page must not be capped');
+// Announcements belong to /news alone (news.js), not app.js or the home page.
+assert.ok(!app.includes('loadNews') && read('news.html').includes('/assets/js/news.js'));
 
 // Hero: title only, trimmed tagline, no scroll cue, no kicker; the copy action is the seal pass.
 assert.match(html, /<h1 class="ink-title">茶咖暖居<\/h1>/);

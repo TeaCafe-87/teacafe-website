@@ -1,4 +1,5 @@
 import { isOfficialUser, json, sameOrigin, userOrError } from '../../_lib/community.js';
+import { NEWS_CATEGORIES } from '../news.js';
 
 const kinds = new Set(['news', 'wiki', 'pass']);
 const sections = new Set(['start', 'travel', 'progress', 'economy', 'activities', 'extras']);
@@ -18,13 +19,13 @@ export async function onRequestGet({ request, env }) {
   const type = new URL(request.url).searchParams.get('type');
   if (!kinds.has(type)) return json({ error: 'invalid_type' }, 400);
   const sql = {
-    news: 'SELECT id,title,body,discord_url,published_at,status FROM news_items ORDER BY published_at DESC LIMIT 200',
+    news: 'SELECT id,category,title,body,published_at,status,discord_synced_at FROM news_items ORDER BY published_at DESC LIMIT 200',
     wiki: 'SELECT slug,section,title,summary,body,source_note,updated_at,status FROM wiki_entries ORDER BY section,title LIMIT 200',
     pass: 'SELECT id,title,starts_at,ends_at,xp_per_level,max_level,active,updated_at FROM pass_seasons ORDER BY updated_at DESC LIMIT 100'
   }[type];
   try {
     const result = await env.DB.prepare(sql).all();
-    return json({ items: result.results || [] });
+    return json({ items: result.results || [], ...(type === 'news' ? { discord_ready: Boolean(env.DISCORD_NEWS_WEBHOOK) } : {}) });
   } catch {
     return json({ error: 'storage_failed' }, 503);
   }
@@ -45,23 +46,23 @@ export async function onRequestPost({ request, env }) {
   try {
     if (type === 'news') {
       const id = clean(item.id || crypto.randomUUID());
+      const category = clean(item.category);
       const title = clean(item.title);
       const body = clean(item.body);
-      const discordUrl = clean(item.discord_url) || null;
       const publishedAt = clean(item.published_at) || now;
       const status = clean(item.status);
-      if (!id || id.length > 100 || !title || title.length > 120 || !body || body.length > 10000 ||
-        (discordUrl && discordUrl.length > 500) || publishedAt.length > 40 || !statuses.has(status) ||
-        !Number.isFinite(Date.parse(publishedAt))) return json({ error: 'invalid_content' }, 400);
-      if (discordUrl) {
-        let url;
-        try { url = new URL(discordUrl); } catch { return json({ error: 'invalid_url' }, 400); }
-        if (url.protocol !== 'https:') return json({ error: 'invalid_url' }, 400);
-      }
-      await env.DB.prepare(`INSERT INTO news_items (id,title,body,discord_url,published_at,status) VALUES (?,?,?,?,?,?)
-        ON CONFLICT(id) DO UPDATE SET title=excluded.title,body=excluded.body,discord_url=excluded.discord_url,published_at=excluded.published_at,status=excluded.status`)
-        .bind(id, title, body, discordUrl, publishedAt, status).run();
-      return json({ ok: true, id });
+      if (!id || id.length > 100 || !NEWS_CATEGORIES[category] || !title || title.length > 120 || !body || body.length > 10000 ||
+        publishedAt.length > 40 || !statuses.has(status) || !Number.isFinite(Date.parse(publishedAt))) return json({ error: 'invalid_content' }, 400);
+      await env.DB.prepare(`INSERT INTO news_items (id,category,title,body,published_at,status,updated_at) VALUES (?,?,?,?,?,?,?)
+        ON CONFLICT(id) DO UPDATE SET category=excluded.category,title=excluded.title,body=excluded.body,published_at=excluded.published_at,status=excluded.status,updated_at=excluded.updated_at`)
+        .bind(id, category, title, body, publishedAt, status, now).run();
+      if (item.sync_discord !== true || status !== 'published') return json({ ok: true, id });
+      if (!env.DISCORD_NEWS_WEBHOOK) return json({ ok: true, id, discord: 'not_configured' });
+      // No scheduler here: a scheduled post is synced by saving it again after it goes live.
+      if (Date.parse(publishedAt) > Date.now()) return json({ ok: true, id, discord: 'scheduled' });
+      const sent = await postToDiscord(env.DISCORD_NEWS_WEBHOOK, new URL(request.url).origin, { id, category, title, body, publishedAt });
+      if (sent) await env.DB.prepare('UPDATE news_items SET discord_synced_at=? WHERE id=?').bind(now, id).run();
+      return json({ ok: true, id, discord: sent ? 'sent' : 'failed' });
     }
     if (type === 'wiki') {
       const slug = clean(item.slug);
@@ -97,5 +98,23 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: true, id });
   } catch {
     return json({ error: 'storage_failed' }, 503);
+  }
+}
+
+// The website is the source; Discord gets the title, a short summary and the link. Mentions in the text never ping.
+async function postToDiscord(webhook, origin, { id, category, title, body, publishedAt }) {
+  const summary = body.length > 200 ? body.slice(0, 200) + '…' : body;
+  try {
+    const response = await fetch(webhook, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        allowed_mentions: { parse: [] },
+        embeds: [{ title: `【${NEWS_CATEGORIES[category]}】${title}`.slice(0, 256), description: summary, url: `${origin}/news/${encodeURIComponent(id)}`, timestamp: new Date(publishedAt).toISOString() }]
+      })
+    });
+    return response.ok;
+  } catch {
+    return false;
   }
 }
