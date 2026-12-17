@@ -28,6 +28,7 @@
 - **影格編號**：每個場景的檔案從 `0001` 開始。索引 `i = round(p × (frames − 1))` 對應檔案 `i + 1`；MP4 跳到 `i / fps` 秒。
 - **退回靜態**：`prefers-reduced-motion`、`html[data-motion="reduced"]`、Save-Data／2G、`navigator.deviceMemory ≤ 1`、素材錯誤 → `.is-static`：海報 + 依序排列的文字，區塊回到自然高度、不重疊。尚未啟動的後段場景在開機時就標成靜態，頁面不會跳動。無 JS 由 `<noscript>` 樣式處理。
 - **停留段（dwell，選用）**：manifest `dwell: [{ at, element, media? }]`。影片停在進度 `at`，`element`（舞台之後的一般文件流區塊）以 1:1 原生捲動經過；`media` 限定在符合的媒體查詢。引擎替它設 `margin-top`、把區塊加長 D＝元素高＋一個舞台高（以 100lvh 量，手機網址列伸縮不會移動），停留段內寫 `--scene-dwell`（0–1，元素蓋住畫面的程度）與 `data-scene-dwell=<元素 id>`。`toProgress`／`toScroll` 是純函數、互為反函數；沒有 `dwell` 的場景行為不變。`scene-journey.js` 在停留段內改用原生捲動。
+- **空白場景（`data-scene-blank`）**：影片還沒到位的頁面在 `<section>` 加這個屬性、manifest 的 `sources` 留空（`{}`）。捲動、文字進出、停靠點照常，背景為純白、不建立播放器。影片到位後補上 `sources`／`fps`／`frames`，拿掉屬性即可。目前：職業指南（careers-01）。
 - **日夜**：預設只有白天素材，不套假夜色濾鏡，也不改寫使用者的日夜偏好。manifest 若有 `sources.night.{desktop,mobile}`（目前只有 rules-01），場景就跟首頁同一套規則（`teacafe-theme` 設定，`auto` 時台灣時間 18:00–06:00），收到 `teacafe-theme` 事件或跨過整點時在同一捲動位置換片與海報，區塊加上 `data-scene-theme`。
 
 ### 多場景串接（wiki-01 → 02 → 03）
