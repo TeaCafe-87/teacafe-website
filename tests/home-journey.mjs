@@ -3,7 +3,7 @@
 // fallbacks.  Frame-level behaviour is verified in a real browser; this guards
 // the wiring against regressions.
 import assert from 'node:assert/strict';
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import vm from 'node:vm';
 const read = (p) => readFileSync(new URL(`../dist/${p}`, import.meta.url), 'utf8');
 const html = read('index.html'), js = read('assets/js/home-journey.js'), css = read('assets/css/home-journey.css');
@@ -72,8 +72,13 @@ for (const page of ['news', 'forum', 'gallery', 'supporters', 'market']) {
   const careers = read('careers.html');
   assert.match(careers, /data-scroll-scene="\/data\/scenes\/careers-01\.json" data-scene-stops="0\.14,0\.3,0\.46,0\.62,0\.78,0\.94"/, 'careers: own scene');
   assert.ok(!careers.includes('/assets/js/home-journey.js'), 'careers: no shared film under its scene');
-  assert.match(careers, /data-scene-blank/, 'careers: white placeholder until the stall film arrives');
+  assert.ok(!careers.includes('data-scene-blank'), 'careers: the stall film replaced the white placeholder');
   const manifest = JSON.parse(read('data/scenes/careers-01.json'));
+  for (const v of ['desktop', 'mobile']) {
+    const src = manifest.sources[v];
+    for (const f of [src.video, src.poster]) assert.ok(existsSync(new URL(`../dist${f}`, import.meta.url)), `careers: ${v} ${f} exists`);
+    assert.ok(careers.includes(src.poster), `careers: ${v} poster in the markup`);
+  }
   const acts = ['title', 'picker', 'culinary', 'artist', 'scribe', 'inventor', 'apothecary'];
   assert.deepEqual(manifest.beats.map((b) => b.id), acts, 'careers: seven acts in order');
   for (const id of acts) assert.ok(careers.includes(`data-beat="${id}"`), `careers: act ${id}`);
