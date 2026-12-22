@@ -16,8 +16,8 @@
 .scroll-scene-media > canvas { display: block; }
 /* Live world (scene-live.js): koi, falling water, shimmer, mist. Never takes a click. */
 .scroll-scene-live { z-index: 2; pointer-events: none; }
-/* Ink-fluid cursor (ink-fluid.js), the home page's layer: invisible until the pointer stirs it. */
-.scroll-scene-fluid { z-index: 3; pointer-events: none; opacity: 0; transition: opacity .35s ease; }
+/* Cursor smoke (ink-fluid.js), the home page's layer: invisible until the mouse stirs it. */
+.scroll-scene-fluid { z-index: 3; pointer-events: none; opacity: 0; }
 .scroll-scene-fluid.is-stirred { opacity: 1; }
 /* Paper wash over the lower ~40% (the water band) keeps copy legible on any frame. */
 .scroll-scene-stage::before { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
@@ -44,6 +44,9 @@
 
 /* Night over a day-only scene (no data-scene-theme): dim the film so the night palette's light copy reads. */
 body.theme-night .scroll-scene:not([data-scene-theme]) :is(.scroll-scene-poster, .scroll-scene-media, .scroll-scene-fluid) { filter: brightness(.5) saturate(.85); }
+/* All three together, or the smoke would stand out while day turns to night. */
+html[data-theme-fade] :is(.scroll-scene-poster, .scroll-scene-fluid) { transition: filter .8s ease; }
+html[data-theme-fade] .scroll-scene-media { transition: opacity .5s ease, filter .8s ease; }
 
 /* ---------- Copy + beats ---------- */
 /* .page-title-inner is kept so the admin copy editor (site-copy-core.js) still finds h1/p. */

@@ -25,7 +25,7 @@ body.rules-page.theme-night { --rs-leaf: #39435a; --rs-wood: #4a5266; --rs-fold:
 .rules-page .rule-list b { display: block; font: 400 calc(23px * var(--text-scale, 1)) / 1.4 var(--tc-display); }
 .rules-page .rule-list b::before { content: counter(rule, trad-chinese-informal); margin-right: .7em; font-size: .72em; color: var(--tc-accent); }
 .rules-page .rule-list span { display: block; margin-top: 4px; font: 400 calc(17px * var(--text-scale, 1)) / 1.9 var(--tc-sans); color: var(--tc-body); }
-.rules-stage:not(.is-screen) > :is(.rules-lake, .rules-room, .rules-petals), .rules-stage:not(.is-screen) .rule-front { display: none; }
+.rules-stage:not(.is-screen) > :is(.rules-lake, .rules-smoke, .rules-room, .rules-petals), .rules-stage:not(.is-screen) .rule-front { display: none; }
 
 /* ---------- The scene ---------- */
 .rules-stage.is-screen { height: 100svh; min-height: 600px; overflow: hidden; overflow: clip; } /* clip: a link to #rule-n must not scroll the scene inside its own box */
@@ -45,9 +45,9 @@ body.rules-page.theme-night { --rs-leaf: #39435a; --rs-wood: #4a5266; --rs-fold:
   opacity: 0; transform: translateY(22px); transition: opacity var(--rs-fade) ease, transform .9s ease;
 }
 .theme-night .rules-moon { opacity: 1; transform: none; }
-.rules-petals { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+:is(.rules-smoke, .rules-petals) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .rules-page .is-screen .rules-heading { position: absolute; z-index: 2; width: auto; padding: 0; pointer-events: none; transition: left 1.9s var(--rs-move); }
-.rules-page .is-screen .rules-heading h1 { font-size: min(64px, 8.4svh); writing-mode: vertical-rl; white-space: nowrap; text-shadow: 0 0 22px var(--tc-paper), 0 0 8px var(--tc-paper); }
+.rules-page .is-screen .rules-heading h1 { font-size: min(64px, 8.4svh); writing-mode: vertical-rl; white-space: nowrap; text-shadow: 0 0 22px var(--tc-paper), 0 0 8px var(--tc-paper); pointer-events: auto; } /* felt, so the cursor smoke stays off it */
 
 .rules-page .is-screen .rule-list { position: absolute; inset: 0; display: block; max-width: none; padding: 0; perspective: 1500px; perspective-origin: 50% 42%; }
 .rules-page .is-screen .rule-list li { position: absolute; left: 0; top: 0; padding: 0; border: 0; transform-style: preserve-3d; transition: transform 1.9s var(--rs-move), width 1.05s var(--rs-open); }

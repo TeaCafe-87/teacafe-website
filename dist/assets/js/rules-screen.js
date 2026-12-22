@@ -167,6 +167,30 @@
   document.addEventListener('visibilitychange', drift);
   new IntersectionObserver(([entry]) => { onscreen = entry.isIntersecting; if (onscreen) drift(); }).observe(stage);
 
+  /* ---- cursor smoke on the lake (ink-fluid.js), once the rules can be read ----
+   * It needs the lake as one picture: both nights' share and the moon, repainted only when they change. */
+  const picture = document.createElement('canvas'), [dayLake, nightLake] = lake.querySelectorAll('img');
+  let painted = '';
+  function paint() {
+    if (!G) return;
+    const { W, H, lake: L } = G, d = Math.min(1.5, devicePixelRatio || 1), box = stage.getBoundingClientRect(), m = moon.getBoundingClientRect();
+    const dark = Number(getComputedStyle(nightLake).opacity), glow = Number(getComputedStyle(moon).opacity), r = m.width / 2, x = m.left - box.left + r, y = m.top - box.top + r;
+    const key = [W, H, L.left, L.w, d, dark, glow, x, y, dayLake.naturalWidth, nightLake.naturalWidth].join();
+    if (key === painted) return;
+    painted = key; picture.width = Math.round(W * d); picture.height = Math.round(H * d);
+    const g = picture.getContext('2d'), disc = (cx, radius) => { g.beginPath(); g.arc(cx, y, radius, 0, 7); g.fill(); };
+    g.scale(d, d);
+    for (const [img, alpha] of [[dayLake, 1], [nightLake, dark]]) if (img.naturalWidth) { g.globalAlpha = alpha; g.drawImage(img, L.left, L.top, L.w, L.h); }
+    if (!glow) return;
+    g.globalAlpha = glow; g.fillStyle = '#000'; g.shadowOffsetX = 9999 * d; // .rules-moon: its two shadows, then the disc
+    for (const [color, blur, spread] of [['rgb(170 190 230 / 20%)', 90, 26], ['rgb(214 224 246 / 35%)', 26, 6]]) { g.shadowColor = color; g.shadowBlur = blur * d; disc(x - 9999, r + spread); }
+    g.shadowColor = 'transparent';
+    const fill = g.createRadialGradient(x - r * .24, y - r * .2, 0, x - r * .24, y - r * .2, r * 1.726);
+    fill.addColorStop(.3, '#fbf4df'); fill.addColorStop(.75, '#ece2c6'); g.fillStyle = fill; disc(x, r);
+  }
+  const smoke = window.TeaInkFluid?.attach(stage.querySelector('[data-rules-smoke]'), { video: picture, paint, active: () => G && phase === 'read' && !lake.getAnimations().length });
+  addEventListener('scroll', () => smoke?.reset(), { passive: true });
+
   /* ---- start ---- */
   // A reload would restore a scroll position from the other layout, and that would count as a scroll.
   history.scrollRestoration = 'manual';

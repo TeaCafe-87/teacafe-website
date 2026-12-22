@@ -55,17 +55,20 @@ body.ink-home.theme-night {
 /* ---------- Film stage ---------- */
 .journey { position: relative; z-index: 1; }
 .journey-backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--j-paper); }
-.journey-poster, .journey-video, .journey-overlay, .ink-fluid {
+.journey-held, .journey-poster, .journey-video, .journey-overlay, .ink-fluid {
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; object-position: 50% 50%;
 }
 .journey-video { opacity: 0; transition: opacity .6s ease; }
 .journey-live .journey-video { opacity: 1; }
 .journey-still .journey-video, .journey-still .journey-overlay, .journey-still .ink-fluid { display: none; }
+/* The last film's picture: over the next film until that is ready, then it fades (home-journey.js). */
+.journey-held.is-leaving { opacity: 0; transition: opacity .8s ease; }
 .ink-fluid { opacity: 0; }
 .ink-fluid.is-stirred { opacity: 1; }
 .journey-grain { position: absolute; inset: 0; background: url(/assets/video/journey-grain.png); mix-blend-mode: overlay; opacity: .55; }
 .theme-night .journey-grain { opacity: .3; }
+html[data-theme-fade] .journey-grain { transition: opacity .8s ease; }
 .journey-done .journey-backdrop { visibility: hidden; }
 
 /* ---------- Acts: copy in the blank half ---------- */
