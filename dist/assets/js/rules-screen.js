@@ -108,7 +108,7 @@
   const open = (i) => { if (phase === 'read' && G && i !== opened) { opened = i; layout(); } };
 
   // The page holds still until the rules can be read, so the first scroll is spent on the change.
-  const hold = (event) => { if (phase === 'read') return; if (event.cancelable) event.preventDefault(); play(); };
+  const hold = (event) => { if (phase === 'read' || document.querySelector('[data-frame-open]')) return; if (event.cancelable) event.preventDefault(); play(); };
   stage.addEventListener('wheel', hold, { passive: false }); stage.addEventListener('touchmove', hold, { passive: false });
   addEventListener('scroll', () => { if (scrollY > 2) play(); }, { passive: true });
   let mouse = false;
@@ -119,7 +119,7 @@
     const i = items.indexOf(event.target.closest('.rule-list > li')); if (i >= 0) open(!mouse && i === opened ? -1 : i);
   });
   addEventListener('keydown', (event) => {
-    if (document.querySelector('dialog[open]') || !(event.target === body || stage.contains(event.target))) return;
+    if (document.querySelector('dialog[open], [data-frame-open]') || !(event.target === body || stage.contains(event.target))) return;
     if (phase !== 'read') { if (['ArrowDown', 'PageDown', 'End', ' ', 'Enter'].includes(event.key)) { event.preventDefault(); play(); } return; }
     const i = items.indexOf(document.activeElement), next = items[i + ({ ArrowLeft: 1, ArrowRight: -1 }[event.key] || 0)];
     if (i >= 0 && next && next !== items[i]) { event.preventDefault(); next.focus(); }

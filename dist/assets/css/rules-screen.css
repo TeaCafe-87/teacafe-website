@@ -3,24 +3,14 @@
    leaves turn like a blind -> point at a leaf to read it. rules-screen.js adds .is-screen when the
    scene fits; without it (no JavaScript, large text, very low windows) this is a plain readable list. */
 
-/* The colour tokens are registered here so they can fade: day and night change together in .8s,
-   topbar and footer included. Browsers without @property switch at once. */
-@property --tc-ink { syntax: "<color>"; inherits: true; initial-value: #2b3138; }
-@property --tc-body { syntax: "<color>"; inherits: true; initial-value: #3f4750; }
-@property --tc-muted { syntax: "<color>"; inherits: true; initial-value: #5c646d; }
-@property --tc-line { syntax: "<color>"; inherits: true; initial-value: rgb(43 49 56 / 17%); }
-@property --tc-paper { syntax: "<color>"; inherits: true; initial-value: #f2ecdd; }
-@property --tc-surface { syntax: "<color>"; inherits: true; initial-value: #e9e1cd; }
-@property --tc-accent { syntax: "<color>"; inherits: true; initial-value: #9e3b2e; }
 @property --rs-leaf { syntax: "<color>"; inherits: true; initial-value: #f6f0e1; }
 @property --rs-wood { syntax: "<color>"; inherits: true; initial-value: #6d5a45; }
 @property --rs-fold { syntax: "<color>"; inherits: true; initial-value: #4a3b2a; }
 body.rules-page {
   --rs-leaf: #f6f0e1; --rs-wood: #6d5a45; --rs-fold: #4a3b2a;
   --rs-fade: .8s; --rs-move: cubic-bezier(.45, .05, .2, 1); --rs-open: cubic-bezier(.3, .1, .15, 1);
-  transition: --tc-ink var(--rs-fade), --tc-body var(--rs-fade), --tc-muted var(--rs-fade), --tc-line var(--rs-fade), --tc-paper var(--rs-fade),
-    --tc-surface var(--rs-fade), --tc-accent var(--rs-fade), --rs-leaf var(--rs-fade), --rs-wood var(--rs-fade), --rs-fold var(--rs-fade);
 }
+html[data-theme-fade] body.rules-page { transition: var(--tc-fade), --rs-leaf var(--rs-fade), --rs-wood var(--rs-fade), --rs-fold var(--rs-fade); }
 body.rules-page.theme-night { --rs-leaf: #39435a; --rs-wood: #4a5266; --rs-fold: #060a14; }
 
 /* ---------- The plain list ---------- */

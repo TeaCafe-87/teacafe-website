@@ -140,7 +140,7 @@ assert.equal(db.prepare('SELECT status FROM community_posts WHERE id=?').get(pos
 const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
 assert.match(html, /data-featured-section[\s\S]*data-featured-wall/);
 const app = readFileSync(new URL('../dist/assets/js/app.js', import.meta.url), 'utf8');
-for (const token of ['TeaVolumeBars', 'data-volume-bars', 'prm-switch', 'vol-reel', 'beginUptime']) assert.ok(app.includes(token), `app.js missing ${token}`);
+for (const token of ['TeaVolumeBars', 'data-volume-bars', 'music-seg', 'beginUptime']) assert.ok(app.includes(token), `app.js missing ${token}`);
 assert.ok(!app.includes('mc-menu-screen'), 'legacy Minecraft settings menu must be gone');
 const gatePages = ['forum', 'gallery', 'wiki', 'market'];
 for (const page of gatePages) {

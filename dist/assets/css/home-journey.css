@@ -3,8 +3,18 @@
  * is the background, with the live overlay (waterfall, boat, birds: journey-live.js) and the
  * ink-fluid cursor layer on top. Acts two to four leave half of the frame blank (right / left /
  * right on wide screens, the bottom half in portrait); each act's copy sits in that half.
- * After the journey the featured wall and footer sit on solid paper. */
+ * After the journey the featured wall sits on solid paper. */
 
+/* Registered like the shared colours in base.css, so the copy on the film fades with them. */
+@property --j-paper { syntax: "<color>"; inherits: true; initial-value: #ede7d7; }
+@property --j-paper-deep { syntax: "<color>"; inherits: true; initial-value: #e4dac6; }
+@property --j-ink { syntax: "<color>"; inherits: true; initial-value: #2b3138; }
+@property --j-ink-soft { syntax: "<color>"; inherits: true; initial-value: #4f5862; }
+@property --j-slate { syntax: "<color>"; inherits: true; initial-value: #3c566d; }
+@property --j-tea { syntax: "<color>"; inherits: true; initial-value: #8a6a42; }
+@property --j-seal { syntax: "<color>"; inherits: true; initial-value: #9e3b2e; }
+@property --j-hair { syntax: "<color>"; inherits: true; initial-value: rgba(43, 49, 56, .2); }
+@property --j-glow { syntax: "<color>"; inherits: true; initial-value: rgba(237, 231, 215, .9); }
 body.ink-home {
   --j-paper: #ede7d7;          /* the films' blank wash */
   --j-paper-deep: #e4dac6;
@@ -20,6 +30,7 @@ body.ink-home {
   overflow-x: hidden;
   overflow-x: clip;
 }
+html[data-theme-fade] body.ink-home { transition: var(--tc-fade), --j-paper .8s ease, --j-paper-deep .8s ease, --j-ink .8s ease, --j-ink-soft .8s ease, --j-slate .8s ease, --j-tea .8s ease, --j-seal .8s ease, --j-hair .8s ease, --j-glow .8s ease; }
 /* Night films: moonlit navy wash, light ink. */
 body.ink-home.theme-night {
   --j-paper: #0c1423;
@@ -38,11 +49,8 @@ body.ink-home.theme-night {
   --tc-paper: #0c1423;
   --tc-surface: #16213a;
   --tc-accent: #d6b47c;
-  --tea-nav-backdrop: rgba(12, 20, 35, .9);
   color-scheme: dark;
 }
-body.ink-home .topbar { border-bottom: 1px solid var(--j-hair) !important; }
-body.ink-home.theme-night .topbar .discord-invite { background: #2b3a55; }
 
 /* ---------- Film stage ---------- */
 .journey { position: relative; z-index: 1; }
@@ -197,12 +205,9 @@ body.ink-home .home-page-main #join-cta .scene-title { font-size: calc(clamp(26p
 .theme-night .ink-btn.ghost { background: color-mix(in srgb, var(--j-paper) 60%, transparent); color: var(--j-ink); }
 .theme-night .ink-btn.ghost:hover { background: var(--j-ink); color: var(--j-paper); }
 
-/* ---------- After the journey: featured wall and footer on solid paper ---------- */
+/* ---------- After the journey: featured wall on solid paper ---------- */
 body.ink-home .home-featured { position: relative; z-index: 2; background: var(--j-paper); padding-top: clamp(56px, 9vw, 110px); }
 body.ink-home [hidden] { display: none !important; }
-body.ink-home .site-footer { position: relative; z-index: 2; background: var(--j-paper-deep); color: var(--j-ink); border-top: 1px solid var(--j-hair); }
-body.ink-home .site-footer nav a { color: var(--j-ink-soft); }
-body.ink-home .site-footer nav a:hover { color: var(--j-ink); }
 
 /* ---------- Motion & fallbacks ---------- */
 html[data-motion='reduced'] body.ink-home :is(.journey-video, .ink-fluid),
