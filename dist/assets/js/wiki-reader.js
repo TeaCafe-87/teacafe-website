@@ -453,10 +453,10 @@
     (e.key === 'ArrowDown' ? links[i + 1] || links[i] : links[i - 1] || input).focus();
   });
   document.addEventListener('keydown', (e) => {
-    if (box.open) return;                                  // the image viewer handles its own keys (Esc closes it)
+    if (box.open || e.defaultPrevented) return;                                  // the image viewer handles its own keys (Esc closes it)
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
     if ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
-      if (document.querySelector('dialog[open]')) return;
+      if (document.querySelector('dialog[open], [data-frame-open]')) return;
       e.preventDefault();
       enter({ view: 'search' });
     } else if (e.key === 'Escape' && open) {

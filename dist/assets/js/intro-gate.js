@@ -8,7 +8,7 @@
  *
  * The opening plays once per tab (sessionStorage), never for a shared link that lands on an
  * anchor or entry (#...), and can be turned off in settings; a new opening version still plays
- * once. It also picks the site theme (day/night, every page) before the first paint, so night
+ * once. It also applies the site theme (day/night) and the motion setting on every page before the first paint, so night
  * visitors never see a flash of the day palette. */
 (function () {
   'use strict';
@@ -23,6 +23,8 @@
   var hour = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
   body.classList.toggle('theme-night', pref === 'night' || (pref === 'auto' && (hour >= 18 || hour < 6)));
 
+  // 動態效果 off in settings: every page and script reads this attribute.
+  if (get('localStorage', 'teacafe-motion') === 'reduced') root.dataset.motion = 'reduced';
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion === 'reduced';
   var seen = get('localStorage', 'teacafe-intro-seen-version') === VERSION;
   var enabled = get('localStorage', 'teacafe-intro-enabled') !== 'false';

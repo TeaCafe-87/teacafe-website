@@ -416,7 +416,7 @@
         // Over frames the live world is already inside the picture canvas; over video it is its own layer.
         const overlay = this.renderer.video ? liveCanvas : null;
         // Interactive things (steles, lanterns, links) keep their own hover; the ink stays off them.
-        this.fluid = window.TeaInkFluid.attach(fresh, { video: picture, overlay, active: () => this.fluidActive(), exclude: 'button, a, [role="button"], dialog[open]' });
+        this.fluid = window.TeaInkFluid.attach(fresh, { video: picture, overlay, active: () => this.fluidActive(), exclude: 'button, a, [role="button"], dialog[open], .site-nav, .pop-panel' });
       }
     }
     fluidActive() {

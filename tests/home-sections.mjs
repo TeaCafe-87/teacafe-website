@@ -53,15 +53,26 @@ assert.match(read('assets/fonts/LICENSE-teacafe-shufa.txt'), /Reserved Font Name
 assert.match(ui, /user-select: none/);
 assert.match(ui, /word-break: keep-all/);
 
-// Four-category topbar: desktop dropdowns; phones open the same nav as a left drawer.
-for (const name of ['探索暖居', '遊戲百科', '玩家社群', '居民中心']) assert.ok(app.includes(`["${name}", [`), name);
-assert.ok(app.includes('data-nav-toggle') && app.includes('aria-controls="site-nav"'));
-assert.match(app, /function setDrawer\(open\)/);
-assert.match(app, /if \(closeNav\(\)\) \{ event\.preventDefault\(\); return; \}/, 'Esc closes the menu before anything else');
-const siteCss = read('assets/css/site.css');
-assert.match(siteCss, /@media \(max-width: 960px\)[\s\S]*body \.topbar\.nav-open \{ transform: none !important; will-change: auto !important;/, 'the drawer escapes the transformed topbar');
-assert.match(siteCss, /html\.nav-drawer-open, html\.nav-drawer-open body \{ overflow: hidden; \}/);
-assert.match(siteCss, /env\(safe-area-inset-bottom\)/);
+// The frame: one menu sheet and three small panels, one open at a time (behaviour lives in app.js, look in site.css).
+const siteCss = read('assets/css/site.css'), baseCss = read('assets/css/base.css');
+const siteNav = new Function(`${app.match(/const SITE_NAV = \[[\s\S]*?\n\];/)[0]} return SITE_NAV;`)();
+assert.deepEqual(siteNav.map(([name]) => name), ['探索暖居', '遊戲百科', '玩家社群'], 'a category without finished pages is not listed');
+for (const [, links] of siteNav) for (const [label, href, ...rest] of links) {
+  assert.equal(rest.length, 0, `${label}: pages only, no flags`);
+  assert.ok(statSync(new URL(`../dist${href === '/' ? '/index' : href}.html`, import.meta.url)).isFile(), `${label} has no page`);
+}
+assert.ok(!app.includes('即將開放'), 'unfinished pages are not announced');
+for (const id of ['site-nav', 'volume-panel', 'settings-panel', 'account-panel']) assert.ok(app.includes(`"${id}"`), id);
+const settingsPanel = app.slice(app.indexOf('id="settings-panel"'), app.indexOf('tool("我的"'));
+for (const id of ['theme-seg', 'motion-seg', 'intro-seg', 'text-size-seg', 'font-style-seg']) assert.ok(settingsPanel.includes(`id="${id}"`), id);
+assert.ok(!/音量|背景音樂/.test(settingsPanel), 'sound is only in the volume panel');
+assert.match(app, /if \(openBox\) \{[\s\S]*?setFrame\(null\);[\s\S]*?openByScript\(\$\("#settings-panel"\)\)/, 'Esc closes what is open before it opens the settings');
+for (const file of ['journey-nav', 'rules-screen', 'wiki-reader']) assert.ok(read(`assets/js/${file}.js`).includes('[data-frame-open]'), `${file}.js stays still behind an open menu`);
+assert.match(read('assets/js/intro-gate.js'), /teacafe-motion[\s\S]*dataset\.motion = 'reduced'[\s\S]*var reduced/, 'motion is applied before the first paint');
+assert.equal(app.match(/support@teacafe\.xyz/g).length, 1, 'the public address is defined once');
+assert.ok(!/#settings(?!-)|nav-drawer-open|\.nav-scrim|\.topnav|\.mc-nav/.test(siteCss + baseCss), 'the old menu styles are gone');
+assert.equal((siteCss + baseCss).match(/@keyframes tea-nav-reveal/g).length, 1);
+for (const token of ['ink', 'body', 'paper', 'line', 'accent']) assert.ok(baseCss.includes(`@property --tc-${token} `), `${token} fades between day and night`);
 
 // Reveal animation is opt-out under reduced motion.
 assert.match(js, /prefers-reduced-motion: reduce/);
