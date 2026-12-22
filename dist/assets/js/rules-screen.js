@@ -1,0 +1,190 @@
+/* Rules page scene (rules-screen.css): room -> flat -> twelve leaves turn -> read.
+ * The change starts on the first scroll or click, or after three idle seconds, whichever is first.
+ * The rules stay ordinary list items: site-copy-public.js can edit them and screen readers read them. */
+(() => {
+  'use strict';
+  const stage = document.querySelector('[data-rules-stage]');
+  if (!stage) return;
+  const root = document.documentElement, body = document.body;
+  const lake = stage.querySelector('[data-rules-lake]'), moon = stage.querySelector('[data-rules-moon]'), petals = stage.querySelector('[data-rules-petals]'), heading = stage.querySelector('.rules-heading');
+  const items = [...stage.querySelectorAll('.rule-list > li')];
+  const FOLD = [34, -46, 52, -30, 44, -58, 38, -34, 55, -42, 30, -50]; // hinge angles in the room, uneven on purpose
+  const IDLE = 3000, FLATTEN = 1950, STAGGER = 125, TURN = 860, SEEN = 'teacafe-rules-seen';
+  const night = () => body.classList.contains('theme-night');
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion === 'reduced';
+  const seen = (set) => { try { return set ? sessionStorage.setItem(SEEN, '1') : sessionStorage.getItem(SEEN); } catch { return null; } };
+
+  for (const li of items) {
+    const card = document.createElement('div'), front = document.createElement('div'), back = document.createElement('div');
+    card.className = 'rule-card'; front.className = 'rule-front'; back.className = 'rule-back';
+    back.append(...li.childNodes); card.append(front, back); li.append(card); li.tabIndex = 0;
+  }
+
+  let phase = 'room', opened = -1, timers = [], G = null;
+
+  /* ---- layout ---- */
+  const words = (li, tag) => li.querySelector(tag).textContent.trim();
+  // An English word stays in one column, so allow for the gap it can leave at the end of the one before.
+  const size = (li) => { const t = words(li, 'span'); return t.length + Math.max(0, ...(t.match(/[!-~]+/g) || []).map((w) => w.length - 1)); };
+  // One row of twelve needs a wide window. `air` is the least width of a closed leaf, in title letters,
+  // while another one is open; `low` is the least height of a row.
+  const WIDE = { per: 12, y: 26, foot: 34, side: 128, gap: 0, name: 25, text: 18, line: 2.1, head: 82, inset: 34, low: 0, air: 2.2 };
+  const ROWS = { per: 6, y: 26, foot: 34, side: 128, gap: 12, name: 21, text: 16, line: 1.95, head: 64, inset: 18, low: 230, air: 1.8 };
+  const PHONE = { per: 6, y: 78, foot: 24, side: 0, gap: 12, name: 18, text: 15, line: 1.75, head: 46, inset: 16, low: 336, high: 352, air: 1.55 };
+  function measure() {
+    const W = stage.clientWidth, scale = parseFloat(getComputedStyle(root).getPropertyValue('--text-scale')) || 1;
+    const portrait = W / innerHeight <= .75 || W <= 760, fits = innerHeight >= 520 && scale <= 1.25;
+    stage.classList.toggle('is-screen', fits); stage.classList.toggle('is-portrait', portrait);
+    const found = fits && (portrait ? [PHONE, { ...PHONE, per: 4 }] : [WIDE, ROWS, { ...ROWS, per: 4 }]).some((plan) => arrange(plan, W, scale, portrait));
+    if (!found) { G = null; stage.classList.remove('is-screen'); }
+  }
+  function arrange(plan, W, scale, portrait) { // fills G; false when the closed titles would be too close together
+    const rows = 12 / plan.per, pad = portrait ? 16 : Math.max(28, W * .05), y = 72 + plan.y, spare = y + plan.foot + plan.gap * (rows - 1);
+    G = { ...plan, W, portrait, pad, y, x: pad, w: W - pad * 2 - plan.side, name: plan.name * scale, text: plan.text * scale, head: plan.head * scale };
+    const title = (Math.max(...items.map((li) => words(li, 'b').length)) * 1.14 + 2.1) * G.name + G.inset * 2; // its number included
+    G.min = Math.ceil(spare + rows * Math.max(plan.low, title)); stage.style.minHeight = `${G.min}px`;
+    G.H = stage.clientHeight; G.V = Math.min(G.H, innerHeight); G.h = Math.min(Math.max(plan.high || Infinity, title), (G.H - spare) / rows);
+    // Every rule opens to the same width, so the pointer always stays over the leaf it opened. The
+    // longest rule sets the number of columns; shorter ones use the same columns, just shorter.
+    const pitch = G.text * 1.05, room = Math.floor((G.h - G.inset * 2) / pitch);
+    G.cols = Math.max(3, Math.ceil(Math.max(...items.map(size)) / (room - 1)));
+    G.tall = items.map((li) => Math.min(room, Math.max(8, Math.ceil(size(li) / G.cols) + 1)) * pitch + 2);
+    G.open = G.head + G.cols * G.text * G.line + (portrait ? 8 : 24);
+    // The lake covers the whole stage; `focus` is the part of the picture kept in view on narrow screens.
+    const H = G.H, k = Math.max(W / 2, H), focus = portrait ? .8 : .5, left = Math.min(0, Math.max(W - 2 * k, W / 2 - focus * 2 * k));
+    G.lake = { left, top: H - k, w: 2 * k, h: k, focus };
+    return (G.w - G.open) / (G.per - 1) >= G.name * G.air;
+  }
+  function doorway() { // the opening in the room picture, in stage pixels (object-fit: cover)
+    const el = stage.querySelector(G.portrait ? '[data-room="room-portrait"]' : '[data-room="room"]'), nums = (v) => v.split(',').map(Number), [w, h] = nums(el.dataset.size), d = nums(el.dataset.door);
+    const s = Math.max(G.W / w, G.V / h), ox = (G.W - w * s) / 2, oy = (G.V - h * s) / 2;
+    return { el, x: ox + d[0] * w * s, y: oy + d[1] * h * s, w: (d[2] - d[0]) * w * s, h: (d[3] - d[1]) * h * s };
+  }
+  const px = (el, o) => { for (const k in o) el.style[k] = `${o[k]}px`; };
+  function layout() {
+    if (!G) { for (const el of [stage, lake, heading, ...items, ...stage.querySelectorAll('.rule-list span')]) el.removeAttribute('style'); return; }
+    const { W, H, V, portrait, per, lake: L } = G, far = phase === 'room', door = doorway();
+    stage.style.cssText = `min-height:${G.min}px;--rs-pad:${G.inset}px;--rs-head:${G.head}px;--rs-name:${G.name}px;--rs-text:${G.text}px;--rs-line:${G.line}`;
+    // Seen through the doorway the lake is small; walking in scales room and lake by the same amount,
+    // so the frame stays locked to the view until it leaves the screen.
+    const s = Math.max(door.w / L.w, door.h / L.h) * 1.02, dx = Math.min(door.x, Math.max(door.x + door.w - L.w * s, door.x + door.w / 2 - L.focus * L.w * s)), dy = door.y + (door.h - L.h * s) / 2;
+    lake.style.cssText = `width:${L.w}px;height:${L.h}px;transform:translate(${far ? dx : L.left}px,${far ? dy : L.top}px) scale(${far ? s : 1})`;
+    door.el.style.transform = far ? 'none' : `translate(${L.left - dx / s}px,${L.top - dy / s}px) scale(${1 / s})`;
+    const mx = portrait ? W - 52 : W - G.pad - 43, my = portrait ? 72 + 38 : 72 + 58, size = portrait ? 44 : 68;
+    px(moon, { left: mx - L.left - size / 2, top: my - L.top - size / 2, width: size });
+    // In the room the title hangs on the paper door beside the opening; then it moves to its reading place.
+    const wall = door.x + door.w;
+    px(heading, portrait ? { left: G.pad, top: 72 + 14 } : { left: far ? Math.max(wall + (W - wall) * .33 - 39, Math.min(wall + 16, W - 78)) : W - G.pad - 78, top: 72 + 118 });
+
+    const eq = G.w / per, pw = portrait ? W * .088 : Math.min(W * .062, 96), ph = V * (portrait ? .27 : .36), rad = Math.PI / 180;
+    let hx = W / 2 + FOLD.reduce((sum, a) => sum + pw * Math.cos(a * rad), 0) / 2, hz = 0;
+    items.forEach((li, i) => {
+      const row = Math.floor(i / per), k = i % per, o = opened >= 0 && Math.floor(opened / per) === row ? opened % per : -1;
+      const shut = o < 0 ? eq : (G.w - G.open) / (per - 1), w = k === o ? G.open : shut, x = G.x + G.w - (k * shut + (o >= 0 && k > o ? G.open - shut : 0)) - w;
+      px(li, { width: w, height: G.h }); li.style.setProperty('--rs-shut', `${shut}px`); li.style.setProperty('--rs-end', `${G.inset + G.tall[i]}px`);
+      li.querySelector('span').style.height = `${G.tall[i]}px`;
+      if (far) {
+        const a = FOLD[i] * rad, nx = hx - pw * Math.cos(a), nz = hz + pw * Math.sin(a);
+        li.style.transform = `translate3d(${(hx + nx) / 2 - w / 2}px,${V * .87 - ph / 2 - G.h / 2}px,${(hz + nz) / 2}px) rotateY(${FOLD[i]}deg) scale(${pw / w},${ph / G.h})`; hx = nx; hz = nz;
+      } else li.style.transform = `translate3d(${x}px,${G.y + row * (G.h + G.gap)}px,0px) rotateY(0deg) scale(1,1)`;
+      li.classList.toggle('is-open', i === opened);
+    });
+  }
+  function still(change) { stage.classList.add('is-still'); change(); void stage.offsetWidth; stage.classList.remove('is-still'); }
+  const relayout = () => still(() => { measure(); layout(); if (!G || reduced()) read(); });
+
+  /* ---- the change ---- */
+  const later = (f, ms) => timers.push(setTimeout(f, ms));
+  const clear = () => { timers.forEach(clearTimeout); timers = []; };
+  function read() {
+    clear(); phase = 'read'; seen(true); stage.classList.remove('is-held'); stage.classList.add('is-flat', 'is-reading'); items.forEach((li) => li.classList.add('is-turned')); layout();
+  }
+  function play() {
+    if (phase !== 'room') return;
+    clear(); phase = 'turning'; stage.classList.add('is-flat'); layout();
+    items.forEach((li, i) => later(() => li.classList.add('is-turned'), FLATTEN + i * STAGGER));
+    later(read, FLATTEN + (items.length - 1) * STAGGER + TURN);
+  }
+  const open = (i) => { if (phase === 'read' && G && i !== opened) { opened = i; layout(); } };
+
+  // The page holds still until the rules can be read, so the first scroll is spent on the change.
+  const hold = (event) => { if (phase === 'read') return; if (event.cancelable) event.preventDefault(); play(); };
+  stage.addEventListener('wheel', hold, { passive: false }); stage.addEventListener('touchmove', hold, { passive: false });
+  addEventListener('scroll', () => { if (scrollY > 2) play(); }, { passive: true });
+  let mouse = false;
+  stage.addEventListener('pointerdown', (event) => { mouse = event.pointerType === 'mouse'; });
+  stage.addEventListener('click', (event) => {
+    if (phase === 'room') return play();
+    if (phase === 'turning') return read();
+    const i = items.indexOf(event.target.closest('.rule-list > li')); if (i >= 0) open(!mouse && i === opened ? -1 : i);
+  });
+  addEventListener('keydown', (event) => {
+    if (document.querySelector('dialog[open]') || !(event.target === body || stage.contains(event.target))) return;
+    if (phase !== 'read') { if (['ArrowDown', 'PageDown', 'End', ' ', 'Enter'].includes(event.key)) { event.preventDefault(); play(); } return; }
+    const i = items.indexOf(document.activeElement), next = items[i + ({ ArrowLeft: 1, ArrowRight: -1 }[event.key] || 0)];
+    if (i >= 0 && next && next !== items[i]) { event.preventDefault(); next.focus(); }
+  });
+  let hover = 0;
+  items.forEach((li, i) => {
+    li.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { clearTimeout(hover); hover = setTimeout(open, 110, i); } });
+    li.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') { clearTimeout(hover); hover = setTimeout(open, 260, -1); } });
+    li.addEventListener('focus', () => { if (li.matches(':focus-visible')) { if (phase !== 'read') read(); open(i); } });
+    li.addEventListener('blur', () => { if (opened === i && !li.matches(':hover')) open(-1); });
+  });
+  const linked = () => { const n = /^#rule-(\d+)$/.exec(location.hash); if (!n) return false; if (phase !== 'read') still(read); open(n[1] - 1); if (G) requestAnimationFrame(() => { scrollTo(0, 0); if (G.H > innerHeight) items[n[1] - 1].scrollIntoView({ block: 'center' }); }); return true; };
+  addEventListener('hashchange', linked);
+
+  /* ---- pictures: this theme first, the other one once the page is quiet ---- */
+  const load = (theme) => Promise.all([...stage.querySelectorAll(`img[data-${theme}]`)].filter((img) => !img.src && getComputedStyle(img.parentElement).display !== 'none')
+    .map((img) => { img.src = img.dataset[theme]; return img.decode().catch(() => {}); }));
+  const loadTheme = () => load(night() ? 'night' : 'day');
+  addEventListener('teacafe-theme', () => { loadTheme(); drift(); });
+
+  /* ---- blossom over the lake, by day ---- */
+  const bits = Array.from({ length: 48 }, (_, i) => ({ x: Math.random(), y: Math.random(), z: .5 + Math.random() * .5, a: Math.random() * 7, s: i % 2 ? 1 : -1 }));
+  let shown = 0, before = 0, drifting = false, far = true, onscreen = true;
+  function fall(now) {
+    const g = petals.getContext('2d'), w = petals.clientWidth, h = petals.clientHeight, d = Math.min(2, devicePixelRatio || 1), dt = Math.min(.05, (now - before) / 1000); before = now;
+    if (petals.width !== Math.round(w * d) || petals.height !== Math.round(h * d)) { petals.width = Math.round(w * d); petals.height = Math.round(h * d); }
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+    if (far !== (phase === 'room')) { far = phase === 'room'; shown = 0; }
+    shown += ((night() ? 0 : 1) - shown) * Math.min(1, dt * 3);
+    drifting = G && !document.hidden && onscreen && !reduced() && !(night() && shown < .02);
+    if (!drifting) { g.clearRect(0, 0, w, h); return; }
+    const area = far ? doorway() : { x: 0, y: 0, w, h };
+    g.fillStyle = '#dd8a9b';
+    for (const p of bits) {
+      p.a += dt * p.s * (.7 + p.z); p.x -= dt * (.018 + .022 * p.z + .012 * Math.sin(now / 1700 + p.a)); p.y += dt * (.035 + .045 * p.z);
+      if (p.y > 1.03 || p.x < -.03) { p.x = .3 + Math.random() * .75; p.y = -.03; }
+      const r = (far ? 4.4 : 6) * p.z;
+      g.save(); g.translate(area.x + p.x * area.w, area.y + p.y * area.h); g.rotate(p.a); g.scale(1, .35 + .5 * Math.abs(Math.sin(p.a * 1.3)));
+      g.globalAlpha = shown * (.45 + .5 * p.z) * Math.min(1, (1.03 - p.y) * 5, (p.y + .03) * 12);
+      g.beginPath(); g.moveTo(r, 0); g.quadraticCurveTo(0, -r, -r, -r * .15); g.quadraticCurveTo(-r * .7, 0, -r, r * .15); g.quadraticCurveTo(0, r, r, 0); g.fill(); g.restore();
+    }
+    requestAnimationFrame(fall);
+  }
+  function drift() { if (!drifting && G && !reduced()) { drifting = true; before = performance.now(); requestAnimationFrame(fall); } }
+  document.addEventListener('visibilitychange', drift);
+  new IntersectionObserver(([entry]) => { onscreen = entry.isIntersecting; if (onscreen) drift(); }).observe(stage);
+
+  /* ---- start ---- */
+  // A reload would restore a scroll position from the other layout, and that would count as a scroll.
+  history.scrollRestoration = 'manual';
+  let width = 0, height = 0;
+  addEventListener('resize', () => { // a phone's address bar sliding away is not a new layout
+    if (innerWidth === width && Math.abs(innerHeight - height) < 120 && innerWidth <= 760) return;
+    width = innerWidth; height = innerHeight; relayout(); loadTheme(); drift();
+  });
+  width = innerWidth; height = innerHeight;
+  const changed = new MutationObserver(() => { relayout(); drift(); });
+  changed.observe(root, { attributes: true, attributeFilter: ['data-text-size', 'data-motion'] });
+  changed.observe(stage.querySelector('.rule-list'), { childList: true, characterData: true, subtree: true }); // text edited in the admin
+  still(() => { measure(); if (!G || reduced() || seen() || scrollY > 2) read(); else { stage.classList.add('is-held'); layout(); } });
+  linked();
+  const intro = new Promise((done) => { if (!window.teaIntro || window.teaIntro.done) done(); else addEventListener('teacafe-intro-finished', done, { once: true }); });
+  Promise.all([loadTheme(), intro]).then(() => {
+    drift(); (window.requestIdleCallback || setTimeout)(() => load(night() ? 'day' : 'night'));
+    const wait = () => { if (document.hidden) document.addEventListener('visibilitychange', wait, { once: true }); else if (phase === 'room') later(play, IDLE); };
+    wait();
+  });
+})();

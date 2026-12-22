@@ -61,7 +61,7 @@ assert.match(js, /journey-night-/);
 assert.match(js, /Asia\/Taipei/);
 assert.match(js, /teacafe-theme/);
 // Content pages sit on a plain placeholder backdrop (day/night colour) until each gets its own ink
-// background; the Wiki has its Blender flight, the rules page its ink scroll (rules-01).
+// background; the Wiki has its Blender flight, the rules page its folding screen (rules-02).
 for (const page of ['news', 'forum', 'gallery', 'supporters', 'market']) {
   const doc = read(`${page}.html`);
   assert.match(doc, /<main class="page[^"]*" data-journey>\n?<div class="page-backdrop" aria-hidden="true"><\/div>/, `${page}: placeholder backdrop`);

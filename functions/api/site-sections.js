@@ -1,8 +1,7 @@
 import { json } from '../_lib/community.js';
 
 const anchors = {
-  wiki: new Set(['start', 'travel', 'progress', 'economy', 'activities', 'extras']),
-  rules: new Set(['intro', 'features', 'basic', 'automation', 'new-residents'])
+  wiki: new Set(['start', 'travel', 'progress', 'economy', 'activities', 'extras'])
 };
 
 export async function onRequestGet({ request, env }) {

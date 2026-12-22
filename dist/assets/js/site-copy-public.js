@@ -12,6 +12,7 @@
       block.element.dataset.copyEdited = '';
     }
   }).catch(() => {});
+  if (page !== 'wiki') return; // the rules page is the twelve rules and nothing else
   async function loadSections() {
     try {
       const response = await fetch(`/api/site-sections?page=${page}`, { cache: 'no-store' });
@@ -20,7 +21,7 @@
       document.querySelectorAll('[data-site-section]').forEach(section => section.remove());
       for (const item of data.items) {
         const target = document.getElementById(item.anchor);
-        const parent = page === 'wiki' ? target?.closest('.chapter-screen') : target?.closest('.rule-section');
+        const parent = target?.closest('.chapter-screen');
         if (!parent || !item.id || !item.title || !item.body) continue;
         const section = document.createElement('article');
         section.className = 'site-custom-section';

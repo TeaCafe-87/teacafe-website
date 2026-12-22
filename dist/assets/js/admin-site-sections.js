@@ -10,8 +10,7 @@
   const reset = document.querySelector('[data-section-new]');
   const anchor = form.elements.anchor;
   const labels = {
-    wiki: { start: '入門與帳號', travel: '移動與家園', progress: '職業與成長', economy: '經濟與道具', activities: '活動與探索', extras: '更多玩法' },
-    rules: { automation: '石燈籠・避免事項', basic: '碑林・十二條規則', 'new-residents': '登頂・給新居民的話' }
+    wiki: { start: '入門與帳號', travel: '移動與家園', progress: '職業與成長', economy: '經濟與道具', activities: '活動與探索', extras: '更多玩法' }
   };
   const cache = new Map();
   const channel = 'BroadcastChannel' in window ? new BroadcastChannel('teacafe-site-copy') : null;
@@ -173,6 +172,9 @@
   form.addEventListener('input', preview);
   reset.addEventListener('click', resetForm);
   tabs.forEach(tab => tab.addEventListener('click', () => {
+    const editor = form.closest('.admin-sections-editor');
+    editor.hidden = !labels[tab.dataset.copyTab]; // the rules page takes no extra paragraphs
+    if (editor.hidden) return;
     page = tab.dataset.copyTab;
     resetForm();
     fillAnchors();
