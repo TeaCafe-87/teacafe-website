@@ -1,8 +1,7 @@
 import { isOfficialUser, json, sameOrigin, userOrError } from '../../_lib/community.js';
 
 const anchors = {
-  wiki: new Set(['start', 'travel', 'progress', 'economy', 'activities', 'extras']),
-  rules: new Set(['intro', 'features', 'basic', 'automation', 'new-residents'])
+  wiki: new Set(['start', 'travel', 'progress', 'economy', 'activities', 'extras'])
 };
 const validId = id => typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id);
 

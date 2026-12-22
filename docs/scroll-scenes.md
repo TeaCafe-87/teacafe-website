@@ -29,7 +29,7 @@
 - **退回靜態**：`prefers-reduced-motion`、`html[data-motion="reduced"]`、Save-Data／2G、`navigator.deviceMemory ≤ 1`、素材錯誤 → `.is-static`：海報 + 依序排列的文字，區塊回到自然高度、不重疊。尚未啟動的後段場景在開機時就標成靜態，頁面不會跳動。無 JS 由 `<noscript>` 樣式處理。
 - **停留段（dwell，選用）**：manifest `dwell: [{ at, element, media? }]`。影片停在進度 `at`，`element`（舞台之後的一般文件流區塊）以 1:1 原生捲動經過；`media` 限定在符合的媒體查詢。引擎替它設 `margin-top`、把區塊加長 D＝元素高＋一個舞台高（以 100lvh 量，手機網址列伸縮不會移動），停留段內寫 `--scene-dwell`（0–1，元素蓋住畫面的程度）與 `data-scene-dwell=<元素 id>`。`toProgress`／`toScroll` 是純函數、互為反函數；沒有 `dwell` 的場景行為不變。`scene-journey.js` 在停留段內改用原生捲動。
 - **空白場景（`data-scene-blank`）**：影片還沒到位的頁面在 `<section>` 加這個屬性、manifest 的 `sources` 留空（`{}`）。捲動、文字進出、停靠點照常，背景為純白、不建立播放器。影片到位後補上 `sources`／`fps`／`frames`，拿掉屬性即可。目前：職業指南（careers-01）。
-- **日夜**：預設只有白天素材，不套假夜色濾鏡，也不改寫使用者的日夜偏好。manifest 若有 `sources.night.{desktop,mobile}`（目前只有 rules-01），場景就跟首頁同一套規則（`teacafe-theme` 設定，`auto` 時台灣時間 18:00–06:00），收到 `teacafe-theme` 事件或跨過整點時在同一捲動位置換片與海報，區塊加上 `data-scene-theme`。
+- **日夜**：預設只有白天素材，不套假夜色濾鏡，也不改寫使用者的日夜偏好。manifest 若有 `sources.night.{desktop,mobile}`（目前沒有場景使用），場景就跟首頁同一套規則（`teacafe-theme` 設定，`auto` 時台灣時間 18:00–06:00），收到 `teacafe-theme` 事件或跨過整點時在同一捲動位置換片與海報，區塊加上 `data-scene-theme`。
 
 ### 多場景串接（wiki-01 → 02 → 03）
 
@@ -223,15 +223,6 @@ BENCH_FLAGS=--force-prefers-reduced-motion python tools/bench-server.py desktop 
 - 快速導覽的時長固定（約 4.6 s），網路很慢時以「等起點影格最多 3 秒、否則直接開介面」降級；途中尚未載入的影格會停在最近一格，不會倒退。
 - `/api/*`（登入、Discord、伺服器狀態）在純靜態伺服器不可用；需要 Cloudflare Pages 本機環境（wrangler）才能驗證。
 
-## 七、規則頁：水墨長卷（rules-01）
+## 七、規則頁
 
-交接：`docs/scenes/rules-01/HANDOFF.md`（卷二、卷三已由 `docs/scenes/rules-01/redesign-code-handoff.md` 取代）；影片與鏡頭：`tools/rules-video/render.py`。檔案：`rules.html`、`data/scenes/rules-01.json`、`assets/js/rules-scene.js`（鏡頭投影、印）、`assets/js/rules-live.js`（白天鳥群、燈籠亮起、夜晚燈火與星月）、`assets/css/rules-scene.css`、`assets/scenes/rules-01/tablet/`（石板素材，說明 `docs/scenes/rules-01/tablet-art-notes.txt`）、`tests/rules-scene.mjs`。
-
-- **四卷**：卷一大標（0–.13）→ 卷二機器守則（.22–.41）→ 牌坊轉場（無文字）→ 卷三石板上的十二條規則（停在 .77）→ 卷四給新居民的話＋蓋印（.93–1）。停靠點 `0.315,0.77,1`。規則正文維持原文。內容不藏在互動後面：沒有操作提示、沒有可點的燈籠或碑、沒有拓印。
-- **頁面順序**：舞台（大標）→ `.rules-machine-copy`（卷二）→ `#basic` 石板（卷三）→ `.rules-summit-copy`（卷四）。卷二、卷四各是一層 sticky 的文字層，隨 beat 出現；所以靜態模式、沒有 JS、螢幕閱讀器都依同一份 HTML 依序閱讀。
-- **霧上題字**（`.rules-mist`，卷二、卷四共用）：書法標題（桌機直書、在文字外側；手機橫書）、17px（手機 15px）內文，背後一團羽化的霧（`::before` radial-gradient，沒有邊框）。
-- **卷二**：寬度 ≥ 1200 px 的橫向畫面放在右上霧區（燈籠左上、右下，都不擋）。手機與 1200 px 以下放不下，改用停留段：影片停在燈籠那格，文字以原生捲動經過。兩盞燈籠由 `rules-live.js` 依 `lanterns` beat 亮起（白天暖光從 0 漸亮，夜晚光暈擴大）。
-- **卷三石板**：一般文件流，疊在固定的舞台上捲過去（`scroll-scene.js` 停留段，影片停在碑林那格，石板升起時背景模糊＋霧化）。可 Ctrl+F、可選取；`#rule-n` 是每條 `<li>` 的原生錨點。素材三段（top／mid repeat-y／base，2400 px 寬，手機用 1200 px），只有 mid 重複、不拉伸；base 上緣 140 art px 淡入蓋過 mid，看不到接縫。編號用 `@counter-style rules-formal`（壹…拾、拾壹、拾貳）。黑夜用 CSS filter 調成月光石色。刻字對比實測：白天 8.1:1、夜晚 6.9:1。
-- **分段導覽**：停留段內暫停分段滑行、改用原生捲動；停留段的頭尾都是停靠點，往上、往下都不會一次跳過石板。
-- **印**：卷四蓋印記在 `teacafe-rules-sealed`，印文一律「已讀」。只是儀式，不送後端。舊的 `teacafe-rules-rubbed` 不讀也不清。
-- **書法字**：`tools/build-title-font.py` 會收錄 `scene-heading` 標題、石板上的規則標題與 CSS 編號用字。改標題後重跑。
+規則頁不再是捲動場景，改用和室屏風（rules-02），說明見 `docs/scenes/rules-02/README.md`。舊版 rules-01 的交接文件和影片工具仍留在 `docs/scenes/rules-01/`、`tools/rules-video/`。
