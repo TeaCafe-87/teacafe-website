@@ -42,7 +42,8 @@ assert.ok(!/rules-01|<video|scroll-scene|rules-(live|scene)/.test(html + css + j
 // Three ways to start, reduced motion, and a fade that covers the site's colour tokens.
 assert.match(js, /IDLE = 3000/); assert.match(js, /'wheel', hold/); assert.match(js, /'touchmove', hold/);
 assert.match(js, /prefers-reduced-motion/); assert.match(css, /prefers-reduced-motion: reduce/);
-for (const token of ['ink', 'body', 'paper', 'line', 'accent']) assert.ok(css.includes(`@property --tc-${token} `), token);
+for (const token of ['leaf', 'wood', 'fold']) assert.ok(css.includes(`@property --rs-${token} `), token);
+assert.ok(!css.includes('@property --tc-') && css.includes('var(--tc-fade)'), 'the shared colours fade from base.css');
 // English inside the vertical text stands upright like the Chinese, and narrow windows get more rows.
 assert.match(css, /writing-mode: vertical-rl; text-orientation: upright;/);
 assert.match(js, /\[WIDE, ROWS, /);

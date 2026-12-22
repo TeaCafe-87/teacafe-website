@@ -76,7 +76,7 @@
       }
       glide(nextTarget(dir), { chained: gliding });
     }
-    const blocked = (target) => paused() || document.querySelector('dialog[open]') || root.classList.contains('nav-drawer-open')
+    const blocked = (target) => paused() || document.querySelector('dialog[open], [data-frame-open]')
       || (target instanceof Element && target.closest('input, textarea, select, [contenteditable], dialog'));
     const intent = (dir) => {
       const now = performance.now();
@@ -131,9 +131,9 @@
     function updateTopbar() {
       if (!topbar || document.body.classList.contains('site-intro-pending')) return;
       const inHero = scrollY < heroY();
-      // A menu, the settings/login dialogs or a page panel (pinTopbar) keep it in place.
-      const engaged = topbar.matches(':hover, :focus-within, .nav-open') || topbar.querySelector('details[open]')
-        || document.querySelector('dialog[open]') || (opts.pinTopbar && opts.pinTopbar());
+      // The menu, a topbar panel, a dialog or a page panel (pinTopbar) keep it in place.
+      const engaged = topbar.matches(':hover, :focus-within')
+        || document.querySelector('dialog[open], [data-frame-open]') || (opts.pinTopbar && opts.pinTopbar());
       const show = inHero || engaged || performance.now() < peekUntil;
       topbar.classList.toggle('topbar-hidden', !show);
       clearTimeout(topbarTimer);
@@ -144,7 +144,7 @@
     topbar?.addEventListener('mouseleave', () => setTimeout(updateTopbar, 600));
     topbar?.addEventListener('focusout', () => setTimeout(updateTopbar, 600));
     topbar?.addEventListener('focusin', updateTopbar);
-    topbar?.addEventListener('toggle', () => setTimeout(updateTopbar, 600), true);      // 更多 menu closed
+    addEventListener('teacafe-frame-closed', () => setTimeout(updateTopbar, 600));     // the menu or a panel closed
     document.addEventListener('close', () => setTimeout(updateTopbar, 600), true);     // a dialog closed
     // The pointer nearing the top edge, or a click/tap on the ink line, brings a hidden bar back.
     addEventListener('pointermove', (event) => {
