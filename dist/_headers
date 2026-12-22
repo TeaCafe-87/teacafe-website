@@ -3,3 +3,10 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: SAMEORIGIN
+
+# The zone's 4-hour Browser Cache TTL overrides Pages' own revalidation; `private` keeps ours, so a
+# page never runs an old script with new styles after a deploy.
+/assets/js/*
+  Cache-Control: private, no-cache
+/assets/css/*
+  Cache-Control: private, no-cache
