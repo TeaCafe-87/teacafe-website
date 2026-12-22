@@ -37,20 +37,60 @@
   };
   let base = '';
   const pickBase = () => (isNight() ? 'journey-night-' : 'journey-') + (innerWidth / innerHeight <= 0.75 ? 'portrait' : 'desktop');
-  let live = null;
+  let live = null, fluid = null;
+
+  /* A film change (day/night, or a turned screen) fades: the picture on screen is kept on a canvas over the
+   * film until the next film shows the same moment, then fades out. If that film fails, the picture stays. */
+  let held = null, change = 0, cameraReady = null;
+  const holding = () => held && !held.hidden;
+  function hold() {
+    if (!playing || reduced()) return;
+    if (!held) {
+      held = document.createElement('canvas');
+      held.className = 'journey-held';
+      held.hidden = true;
+      (liveCanvas || video).after(held);
+      held.addEventListener('transitionend', drop);
+    }
+    // Changed again halfway: what is left of the older picture stays mixed in.
+    const left = held.hidden ? 0 : Number(getComputedStyle(held).opacity);
+    if (video.readyState >= 2) {
+      const w = video.clientWidth, h = video.clientHeight, dpr = Math.min(devicePixelRatio || 1, 1.5);
+      if (!left) { held.width = Math.round(w * dpr); held.height = Math.round(h * dpr); }
+      const ctx = held.getContext('2d'), s = Math.max(held.width / video.videoWidth, held.height / video.videoHeight);
+      const fw = video.videoWidth * s, fh = video.videoHeight * s;   // centred cover, like the film's CSS
+      ctx.globalAlpha = 1 - left;
+      ctx.drawImage(video, (held.width - fw) / 2, (held.height - fh) / 2, fw, fh);
+      if (liveCanvas && !liveCanvas.hidden && liveCanvas.width) ctx.drawImage(liveCanvas, 0, 0, held.width, held.height);
+    } else if (!left) return;
+    held.hidden = false;
+    held.classList.remove('is-leaving');
+  }
+  function drop() {
+    if (!held) return;
+    held.hidden = true;
+    held.classList.remove('is-leaving');
+    held.width = held.height = 0;
+  }
+  // The new film is at the right moment and its live layer has its camera: let the old picture go.
+  function release() {
+    const mine = change, ready = new Promise((done) => video.addEventListener('seeked', done, { once: true }));
+    Promise.all([ready, cameraReady]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (mine === change && holding()) held.classList.add('is-leaving');
+    })));
+  }
 
   function chooseFilm() {
     if (!filmSet) return;
     const next = pickBase();
     document.body.classList.toggle('theme-night', next.includes('night'));
     if (next === base) return;
-    const resume = video.currentTime || 0;
+    if (base || holding()) { hold(); change++; }
     base = next;
     if (poster) poster.src = V + base + '-start.jpg';
     video.src = V + base + '.mp4';
-    video.addEventListener('loadedmetadata', () => { video.currentTime = Math.min(resume, video.duration || 0); }, { once: true });
     const camera = V + base + '.camera.json';
-    if (live) live.setCamera(camera);
+    if (live) cameraReady = live.setCamera(camera).catch(() => {});
     else if (liveCanvas && window.TeaJourneyLive) {
       live = window.TeaJourneyLive.attach(video, liveCanvas, {
         camera, live: V + 'journey-live.json', sprites: V + 'journey-sprites.png', spritesNight: V + 'journey-sprites-night.png',
@@ -78,7 +118,11 @@
     window.teaIntro.progress(0.08);
   }
   if (fluidCanvas && window.TeaInkFluid) {
-    window.TeaInkFluid.attach(fluidCanvas, { video, overlay: liveCanvas, active: () => !journey.classList.contains('journey-done') });
+    fluid = window.TeaInkFluid.attach(fluidCanvas, {
+      video, overlay: liveCanvas, held: () => (holding() ? held : null),
+      active: () => !raf && !journey.classList.contains('journey-done'),
+    });
+    addEventListener('scroll', () => fluid?.reset(), { passive: true });
   }
 
   /* ---- Scroll -> film progress ---- */
@@ -165,12 +209,14 @@
     journey.classList.remove('journey-still');
     journey.classList.add('journey-live');
     target = progress() * duration;
-    current = clamp(video.currentTime, 0, duration);
+    current = change ? target : clamp(video.currentTime, 0, duration);   // a changed film opens where the last one was
+    if (holding()) release();
+    if (change) video.currentTime = current;
     wake();
   }
 
   video.addEventListener('loadedmetadata', start);
-  video.addEventListener('error', still);
+  video.addEventListener('error', () => { base = ''; still(); });   // the next chooseFilm() tries again
   if (video.readyState >= 1) start();
 
   const relayout = () => { chooseFilm(); measure(); onScroll(); };
@@ -181,7 +227,7 @@
   if (typeof ResizeObserver === 'function') new ResizeObserver(() => { measure(); onScroll(); }).observe(journey);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { chooseFilm(); onScroll(); } });
 
-  const syncMotion = () => { if (reduced()) still(); else if (!playing && video.readyState >= 1) start(); };
+  const syncMotion = () => { if (reduced()) { drop(); still(); } else if (!playing && video.readyState >= 1) start(); };
   motionQuery.addEventListener ? motionQuery.addEventListener('change', syncMotion) : motionQuery.addListener(syncMotion);
   new MutationObserver(syncMotion).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
   measure();

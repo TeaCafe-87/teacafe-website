@@ -39,7 +39,6 @@
   const root = document.documentElement;
   const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
   const portraitQuery = matchMedia('(max-aspect-ratio: 3/4)');
-  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
   const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
   const smooth = v => { const t = clamp(v); return t * t * (3 - 2 * t); };
   const reduced = () => reducedQuery.matches || root.dataset.motion === 'reduced';
@@ -407,21 +406,19 @@
         liveCanvas.hidden = false;
         this.live = window.TeaSceneLive.attach(this, liveCanvas, { camera: this.camera, live: this.manifest.live });
       }
-      // The ink-fluid cursor needs a mouse; touch scrolling would stir it constantly on phones.
-      if (fluidCanvas && window.TeaInkFluid && finePointer.matches) {
+      if (fluidCanvas && window.TeaInkFluid) {
         const picture = this.renderer.video || this.renderer.canvas;
         // A fresh <canvas> per attach: a WebGL context cannot be re-created on a lost canvas.
         const fresh = fluidCanvas.cloneNode(false);
         fluidCanvas.replaceWith(fresh);
         // Over frames the live world is already inside the picture canvas; over video it is its own layer.
         const overlay = this.renderer.video ? liveCanvas : null;
-        // Interactive things (steles, lanterns, links) keep their own hover; the ink stays off them.
-        this.fluid = window.TeaInkFluid.attach(fresh, { video: picture, overlay, active: () => this.fluidActive(), exclude: 'button, a, [role="button"], dialog[open], .site-nav, .pop-panel' });
+        this.fluid = window.TeaInkFluid.attach(fresh, { video: picture, overlay, active: () => this.fluidActive() });
       }
     }
     fluidActive() {
       const r = this.stage.getBoundingClientRect();
-      return this.visible && !this.moving && r.top > -8 && r.bottom > innerHeight * 0.9 && !root.hasAttribute('data-wiki-reader');
+      return this.visible && !this.moving && this.mediaHost.classList.contains('is-ready') && r.top > -8 && r.bottom > innerHeight * 0.9 && !root.hasAttribute('data-wiki-reader');
     }
     // (Re)choose renderer + source for the current device state.
     mount() {
@@ -569,7 +566,7 @@
       if (this.shown === null || still) this.shown = target;
       else this.shown += (target - this.shown) * (1 - Math.exp(-dt / 80));
       if (Math.abs(target - this.shown) < 1 / (this.frameCount * 4)) this.shown = target;
-      // While the camera moves the ink-fluid layer rests and forgets what it stirred (fluidActive).
+      // Once the camera moves the cursor smoke fades out, and none is made until it rests (fluidActive).
       const moving = this.shown !== target || this.shown !== this.lastShown;
       if (moving && !this.moving) this.fluid?.reset?.();
       this.moving = moving;
