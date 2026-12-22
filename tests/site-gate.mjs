@@ -30,4 +30,8 @@ assert.equal((await call('/rules', { headers: { Cookie: 'tc_gate=0221' } })).sta
 const routes = JSON.parse(readFileSync(new URL('../dist/_routes.json', import.meta.url), 'utf8'));
 assert.ok(routes.include.includes('/*'), 'the middleware must run on every page');
 
+// Without this the zone lets browsers keep scripts for 4 hours, and a deploy mixes old scripts with new styles.
+const headers = readFileSync(new URL('../dist/_headers', import.meta.url), 'utf8');
+for (const dir of ['js', 'css']) assert.match(headers, new RegExp(`^/assets/${dir}/\\*\\r?\\n  Cache-Control: private, no-cache`, 'm'), `${dir} is revalidated on every load`);
+
 console.log('site-gate: PASS');
