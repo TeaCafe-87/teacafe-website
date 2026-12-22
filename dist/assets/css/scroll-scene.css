@@ -43,7 +43,7 @@
 .scroll-scene[data-scene-tone="cave"] .scroll-scene-stage::before { opacity: calc(1 - var(--dark)); }
 
 /* Night over a day-only scene (no data-scene-theme): dim the film so the night palette's light copy reads. */
-body.theme-night .scroll-scene:not([data-scene-theme]) :is(.scroll-scene-poster, .scroll-scene-media) { filter: brightness(.5) saturate(.85); }
+body.theme-night .scroll-scene:not([data-scene-theme]) :is(.scroll-scene-poster, .scroll-scene-media, .scroll-scene-fluid) { filter: brightness(.5) saturate(.85); }
 
 /* ---------- Copy + beats ---------- */
 /* .page-title-inner is kept so the admin copy editor (site-copy-core.js) still finds h1/p. */
