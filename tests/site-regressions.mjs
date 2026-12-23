@@ -85,6 +85,14 @@ const second = await (await posts({ request: request(`/api/community/posts?kind=
 assert.equal(second.posts.length, 5);
 assert.equal(new Set([...first.posts, ...second.posts].map(post => post.id)).size, 25);
 
+// A shared link finds its post by ID, however old; posts that are not public stay hidden.
+const byId = async (id, kind = 'forum') => (await (await posts({ request: request(`/api/community/posts?kind=${kind}&id=${id}`), env })).json()).posts.map(post => post.id);
+insert.run('waiting', 'forum', 'general', '待審', '', 'author', 'author', 'pending', '2026-10-16T00:00:00Z', '2026-10-16T00:00:00Z');
+assert.ok(!first.posts.some(post => post.id === 'search-00'));
+assert.deepEqual(await byId('search-00'), ['search-00']);
+assert.deepEqual(await byId('waiting'), []);
+assert.deepEqual(await byId('search-00', 'gallery'), []);
+
 // Only official accounts can edit D1 content; published records appear publicly.
 const save = (type, item, session = admin) => contentSave({ request: request('/api/admin/content', session, 'POST', JSON.stringify({ type, item })), env });
 assert.equal((await save('news', { title: '禁止', body: '不應發布', status: 'published' }, player)).status, 403);

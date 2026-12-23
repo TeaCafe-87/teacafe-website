@@ -72,13 +72,13 @@ if (footer) {
 // Stylesheets are linked in each page head in cascade order: base.css, page CSS, site.css.
 document.body.insertAdjacentHTML("beforeend", '<div class="toast" id="toast" role="status"></div>');
 
-const toast = (message) => {
+const toast = (message, hold = 1900) => {
   const el = $("#toast");
   if (!el) return;
   el.textContent = message;
   el.classList.add("show");
   clearTimeout(window.toastTimer);
-  window.toastTimer = setTimeout(() => el.classList.remove("show"), 1900);
+  window.toastTimer = setTimeout(() => el.classList.remove("show"), hold);
 };
 const authResult = new URL(location.href);
 const authNotice = { cancelled: "已取消 Discord 授權。", expired: "登入已過期，請重新嘗試。", failed: "Discord 登入暫時失敗，請稍後重試。" }[authResult.searchParams.get("auth")];
@@ -383,14 +383,31 @@ buildSegment($("#theme-seg"), [["auto", "自動"], ["day", "白天"], ["night", 
   dispatchEvent(new Event("teacafe-theme"));
 });
 
-$$('[data-copy]').forEach((button) => button.addEventListener("click", async () => {
-  const value = button.dataset.copy === "SERVER_IP" ? "teacafe.xyz" : button.dataset.copy;
-  try { await navigator.clipboard.writeText(value); toast("已拓下 " + value + "・可直接貼上"); }
-  catch { toast(value); }
+// One server address for every place that shows or copies it; the status API may replace it.
+let serverAddress = "teacafe.xyz";
+function setServerAddress(address) {
+  serverAddress = address;
+  $$("[data-server-address]").forEach((place) => { place.textContent = address; });
+  $$('[data-copy="SERVER_IP"][aria-label]').forEach((button) => button.setAttribute("aria-label", "複製伺服器位址 " + address));
+}
+// Only buttons copy: on the Wiki, [data-copy] marks text the copy editor may change.
+$$('button[data-copy]').forEach((button) => button.addEventListener("click", async () => {
+  const value = button.dataset.copy === "SERVER_IP" ? serverAddress : button.dataset.copy;
+  try {
+    await navigator.clipboard.writeText(value);
+    toast("已拓下 " + value + "・可直接貼上");
+    button.dispatchEvent(new Event("teacafe-copied"));
+  } catch {
+    toast("複製失敗，請手動複製", 10000);
+    const text = document.createElement("b");
+    text.textContent = value;
+    $("#toast").append(text);
+    getSelection().selectAllChildren(text); // already selected: Ctrl+C or a long press copies it
+  }
 }));
 
 // Live status, refreshed every minute. The player scroll (卷一) unrolls with a head per player.
-function renderPlayerScroll(state, players = []) {
+function renderPlayerScroll(state, players = [], online = 0) {
   const scroll = $("[data-player-scroll]");
   const heads = $("[data-online-player-heads]");
   if (!heads) return;
@@ -416,7 +433,7 @@ function renderPlayerScroll(state, players = []) {
   if (!scroll) return;
   scroll.dataset.state = state;
   const empty = scroll.querySelector("[data-player-empty]");
-  if (empty) empty.textContent = { online: "山中暫無旅人，等你來", offline: "山門暫閉，稍後再來", unknown: "暫時看不見山中的動靜" }[state] || "";
+  if (empty) empty.textContent = { online: online ? "玩家名單暫無法取得" : "山中暫無旅人，等你來", offline: "山門暫閉，稍後再來", unknown: "暫時看不見山中的動靜" }[state] || "";
   window.dispatchEvent(new CustomEvent("teacafe-players", { detail: { state, count: players.length } }));
 }
 async function loadServerStatus() {
@@ -426,15 +443,14 @@ async function loadServerStatus() {
   try {
     const response = await fetch("/api/server/status", { headers: { Accept: "application/json" }, cache: "no-store" });
     const data = await response.json().catch(() => ({}));
+    if (data.address) setServerAddress(data.address);
     if (!response.ok && data.online !== false) throw new Error("status");
-    const address = $("[data-server-address]");
-    if (address) address.textContent = data.address || "teacafe.xyz";
     if (data.online) {
       status.textContent = "● 線上";
       status.classList.add("status-online");
       $("[data-server-players]").textContent = `${data.players.online} / ${data.players.max}`;
       $("[data-server-version]").textContent = data.version || "26.3";
-      renderPlayerScroll("online", Array.isArray(data.players?.list) ? data.players.list : []);
+      renderPlayerScroll("online", Array.isArray(data.players?.list) ? data.players.list : [], data.players.online);
     } else {
       status.textContent = "● 離線";
       status.classList.add("status-offline");
@@ -445,6 +461,7 @@ async function loadServerStatus() {
   } catch {
     status.textContent = "狀態無法取得";
     status.classList.add("status-offline");
+    $("[data-server-players]").textContent = "-- / --";
     renderPlayerScroll("unknown");
   }
 }
@@ -581,18 +598,15 @@ if (topbar) {
   });
 }
 
-// D1 is the primary content source. Static JSON stays as a setup preview.
+// A failed request offers a retry; an empty answer (also before D1 is connected) means no news yet.
 async function loadNews() {
   const list = $("[data-news-list]");
   if (!list) return;
+  list.setAttribute("aria-busy", "true");
   try {
     const api = await fetch('/api/news', { headers: { Accept: 'application/json' } });
-    let data = api.ok ? await api.json() : null;
-    if (!data?.configured) {
-      const fallback = await fetch('/data/news.json', { cache: 'no-cache' });
-      if (!fallback.ok) throw new Error('news');
-      data = await fallback.json();
-    }
+    if (!api.ok) throw new Error('news');
+    const data = await api.json();
     const all = Array.isArray(data.items) ? data.items : [];
     // Optional data-news-limit lets the home page show only the newest few; the news page sets none.
     const limit = Number(list.dataset.newsLimit) > 0 ? Number(list.dataset.newsLimit) : all.length;
@@ -634,7 +648,8 @@ async function loadNews() {
   } catch {
     const article = document.createElement("article");
     article.className = "notice-row";
-    article.innerHTML = "<time>公告</time><div><h3>暫時無法讀取公告</h3><p>請稍後重新整理。</p></div>";
+    article.innerHTML = "<time>公告</time><div><h3>暫時無法讀取公告</h3></div><button class='mc-button compact-button' type='button'>重試</button>";
+    $("button", article).addEventListener("click", (event) => { event.currentTarget.disabled = true; loadNews(); });
     list.replaceChildren(article);
     list.setAttribute("aria-busy", "false");
   }

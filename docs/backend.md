@@ -43,14 +43,14 @@
 | 伺服器線上狀態、玩家數、版本 | `GET /api/server/status` | 外部狀態服務，短暫快取 | 首頁即時資訊 |
 | Discord 身分 | `GET /api/auth/me` 與 OAuth 路由 | HMAC 簽章 cookie | 發文、留言、按讚 |
 | 網站成員 | `GET /api/admin/members`、`GET /api/admin/posts` | `site_members`、`player_links`、`community_posts` | 管理員查看 Discord 身分、登入時間、Minecraft 名稱與文章 |
-| 相冊／論壇貼文 | `GET/POST /api/community/posts` | `community_posts`、`community_media` | `kind=gallery` 或 `kind=forum`；每頁 20 篇，`next_cursor` 分頁 |
+| 相冊／論壇貼文 | `GET/POST /api/community/posts` | `community_posts`、`community_media` | `kind=gallery` 或 `kind=forum`；每頁 20 篇，`next_cursor` 分頁；`id` 取單篇已公開貼文（分享連結用） |
 | 審核 | `GET/POST /api/community/moderation` | `community_posts.status` | 管理員查看待審投稿、核准或退回 |
 | 媒體 | `GET /api/community/media/:id` | D1 索引、R2 物件 | 圖片、影片串流與 Range 請求 |
 | 留言 | `GET/POST/DELETE /api/community/comments` | `community_comments` | 每篇貼文留言；刪除限作者與官方 |
 | 讚 | `POST /api/community/likes` | `community_likes` | 使用者每篇最多一個讚 |
 | 表情 | `GET/POST /api/community/reactions` | `community_reactions` | 每篇貼文的表情計數與本人反應 |
 | 分享 | `POST /api/community/shares` | `community_shares` | 記錄成功分享或複製連結 |
-| 公告 | `GET /api/news` | `news_items` | 網站公告；未連接 D1 時讀 `dist/data/news.json` |
+| 公告 | `GET /api/news` | `news_items` | 網站公告；未連接 D1 時回空清單，讀取失敗時頁面顯示重試 |
 | Wiki 補充條目 | `GET /api/wiki/entries` | `wiki_entries` | Wiki 顯示已發布的補充條目 |
 | 通行證摘要 | `GET /api/pass/summary` | `pass_seasons` | 顯示當季名稱、等級、經驗需求 |
 | Minecraft 帳號關聯 | 尚無公開 API | `player_links` | 預留 Discord 與 Minecraft UUID 關聯；不能只憑網頁登入建立驗證關係 |

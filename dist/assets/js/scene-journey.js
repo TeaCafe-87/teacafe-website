@@ -1,6 +1,7 @@
 /* Scroll-scene journeys: stops and flights for any page built from scroll scenes.
  *
  *   <section data-scroll-scene="…json" data-scene-stops="0.4,0.73">   stop at these scene progresses
+ *            data-scene-stops-portrait="0.4,0.8"                      its own list for the portrait film
  *
  * Wires journey-nav.js (the home page's wheel / touch / keyboard glides and auto-hiding topbar) to
  * the scenes: each listed progress of each scene is a stop, plus the page top and the page end.
@@ -28,6 +29,8 @@
   const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
   const reduced = () => motionQuery.matches || root.dataset.motion === 'reduced';
   const isStatic = () => sections.some((s) => s.classList.contains('is-static'));
+  const portraitQuery = matchMedia('(max-aspect-ratio: 3/4)');   // scroll-scene.js picks the portrait film by the same query
+  const stopsOf = (s) => (portraitQuery.matches && s.dataset.sceneStopsPortrait) || s.dataset.sceneStops || '';
   const maxY = () => root.scrollHeight - innerHeight;
   const sceneOf = (section) => window.TeaScrollScene?.scenes.find((s) => s.section === section);
   // Before a scene's manifest loads, its geometry alone gives the same answer as Scene.scrollAt.
@@ -36,7 +39,7 @@
 
   function stops() {
     const list = [0];
-    for (const s of sections) for (const p of (s.dataset.sceneStops || '').split(',')) if (p.trim()) list.push(scrollAt(s, +p));
+    for (const s of sections) for (const p of stopsOf(s).split(',')) if (p.trim()) list.push(scrollAt(s, +p));
     for (const s of sections) for (const d of sceneOf(s)?.dwellRanges?.() || []) list.push(...d);
     list.push(maxY());
     return list.sort((a, b) => a - b);

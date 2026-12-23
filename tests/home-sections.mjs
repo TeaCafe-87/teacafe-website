@@ -22,6 +22,7 @@ assert.ok(!/\d+\s*\/\s*60|線上人數[^<]*\d/.test(html.replace(/-- \/ --/g, ''
 // app.js keeps one news path for the news page, uncapped.
 assert.match(app, /dataset\.newsLimit/);
 assert.ok(!read('news.html').includes('data-news-limit'), 'the news page must not be capped');
+assert.ok(!app.includes('/data/news.json'), 'a failed request never shows sample news');
 
 // Hero: title only, trimmed tagline, no scroll cue, no kicker; the copy action is the seal pass.
 assert.match(html, /<h1 class="ink-title">茶咖暖居<\/h1>/);
@@ -30,6 +31,13 @@ assert.ok(!html.includes('ink-scroll-cue') && !html.includes('ink-kicker') && !h
 assert.equal((html.match(/class="ink-pass" type="button" data-copy="SERVER_IP" data-stamp/g) || []).length, 2);
 assert.match(js, /\[data-stamp\]/);
 assert.match(hero, /\.ink-title \{[^}]*white-space: nowrap/);
+assert.match(hero, /\.ink-seal \{[^}]*left: [^}]*white-space: nowrap/, 'the seal stays one column and grows away from the title');
+// The seal is stamped only after the address was really copied, and every address follows the status API.
+assert.match(app, /await navigator\.clipboard\.writeText\(value\);[\s\S]{0,120}dispatchEvent\(new Event\("teacafe-copied"\)\)/);
+assert.match(js, /pass\.addEventListener\('teacafe-copied'/);
+assert.ok(!/pass\.addEventListener\('click'/.test(js));
+assert.equal((html.match(/data-server-address/g) || []).length, 4);
+assert.match(app, /online \? "玩家名單暫無法取得"/);
 
 // Featured wall: same-origin media only, text set as text (never innerHTML).
 assert.match(js, /const MEDIA_PREFIX = '\/api\/community\/media\/'/);

@@ -46,6 +46,8 @@ assert.ok(!/>[^<]*(吊橋入洞|吊橋的另一頭)/.test(html), 'redundant shot
 assert.ok(['wiki-02', 'wiki-03'].every((id) => !JSON.parse(read(`data/scenes/${id}.json`)).beats.some((b) => /threshold|bridge/.test(b.id))), 'their beats are gone too (the 3D shots stay)');
 // Stops: declared per scene as progress, turned into the shared glide (journey-nav.js) by scene-journey.js.
 for (const [id, stops] of [['wiki-01', '0.4,0.73'], ['wiki-02', '0.53,0.96'], ['wiki-03', '0.7']]) assert.match(html, new RegExp(`/data/scenes/${id}\\.json" [^>]*data-scene-stops="${stops.replace(/\./g, '\\.')}"`));
+assert.match(html, /wiki-02\.json" [^>]*data-scene-stops-portrait="0\.53,0\.8"/, 'the portrait film stops while the cave mouth is in frame');
+assert.match(journey, /portraitQuery\.matches && s\.dataset\.sceneStopsPortrait/);
 assert.match(html, /wiki-03\.json"[^>]*--scene-length:380svh/, 'act 3 is shorter');
 const lib = JSON.parse(read('data/scenes/wiki-03.json')).beats.find((b) => b.id === 'library');
 assert.ok(lib && lib.to === 1 && lib.from < 0.7, 'the library beat holds from the stop to the last frame (the flight target)');
@@ -67,7 +69,9 @@ assert.match(js, /'篩選結果'/); assert.match(js, /'重設篩選'/); assert.m
 assert.match(js, /'wiki-entry'/); assert.match(js, /wiki-pager/);
 assert.match(js, /\.wiki-figure img, \.wiki-gallery img/); assert.match(js, /img\.loading = 'lazy'/); assert.match(js, /showModal\(\)/); assert.match(js, /is-broken/);
 assert.match(css, /\.wiki-figure img, \.wiki-gallery img \{[^}]*height: auto/, 'images keep their proportions');
-// Entering flies through the scenes; Esc belongs to the open reader, not the site settings dialog.
+// Only the cave's 進入藏書閣 flies through the scenes, everything else opens at once; Esc belongs to the open reader, not the site settings dialog.
 assert.match(js, /fly\(\{ from: \{ scene: 1, p: 0\.7 \}, to: \{ scene: 2, p: 1 \}/);
+assert.match(js, /else enter\(t\);\s*\}, true\);/, 'links are caught before motion.js can take the click');
+assert.match(js, /flight = false/); assert.equal(js.match(/\{ flight: /g).length, 1); assert.match(js, /flight: openBtn\.matches\('\.scene-enter'\)/);
 assert.match(read('assets/js/app.js'), /\[aria-modal="true"\]:not\(dialog\):not\(\[inert\]\)/);
 console.log('Wiki reader: single source, entry points, history/keyboard hooks, unboxed scenes, stops, search form, entries, images, journeys passed.');
