@@ -1,11 +1,12 @@
 """Prepare the rules page pictures (dist/assets/scenes/rules-02) from the painted originals.
 
     pip install pillow numpy
-    python3 tools/rules-screen/build.py --lake lake.png --room room.png --room-portrait room-portrait.png
+    python3 tools/rules-screen/build.py --lake lake.png --screen screen.png --room room.png --room-portrait room-portrait.png
 
 Give only the pictures that changed. Each source is a daytime painting; this script
   - lake: mirrors it (rules read right to left, so spring starts at rule 1), matches its paper to the
     site's paper colour and writes a day and a night version;
+  - screen: the painting across the twelve leaves of the folding screen, day and night;
   - rooms: finds the blank doorway in the middle, cuts it out so the lake shows through, writes day
     and night, and stores the doorway's position in rules.html (data-door).
 Night is graded from the same picture, so the two versions line up exactly when the theme fades.
@@ -22,6 +23,8 @@ OUT = ROOT / "dist/assets/scenes/rules-02"
 PAGE = ROOT / "dist/rules.html"
 DAY = np.array([242, 236, 221]) / 255    # --tc-paper, day and night (base.css)
 NIGHT = np.array([12, 20, 35]) / 255
+LEAF_DAY = np.array([246, 240, 225]) / 255    # --rs-leaf, day and night (rules-screen.css)
+LEAF_NIGHT = np.array([57, 67, 90]) / 255
 LUM = np.array([.30, .59, .11])
 
 
@@ -39,10 +42,8 @@ def save(name, rgb, alpha=None):
     print(f"{path.relative_to(ROOT)}  {data.shape[1]}x{data.shape[0]}  {path.stat().st_size // 1024} KB")
 
 
-def lake(source):
-    im = ImageOps.mirror(Image.open(source).convert("RGB"))
-    if im.width > 2400:
-        im = im.resize((2400, round(im.height * 2400 / im.width)), Image.LANCZOS)
+def painting(im, name, day, night, pale=False):
+    """Match a painting's paper to `day` and write its day and night versions. `pale`: light washes, drawn in moonlight at night."""
     px = np.asarray(im).astype(np.float32) / 255
     # The painting's own paper, estimated from its lightest surroundings, then levelled to one tone.
     small = im.resize((150, 75), Image.BOX).filter(ImageFilter.MaxFilter(25)).filter(ImageFilter.GaussianBlur(14))
@@ -54,11 +55,35 @@ def lake(source):
     light = np.max((px - tone) / (1 - tone), axis=2)
     ink = np.clip(np.maximum((dark - .035) / .965 * 1.9, (light - .10) / .9), 0, 1)[..., None]
     colour = np.clip(tone + (px - tone) / np.maximum(ink, 1e-3), 0, 1)
-    save("lake-day", DAY * (1 - ink) + colour * ink)
+    save(f"{name}-day", day * (1 - ink) + colour * ink)
+    if pale:
+        # The darker the paint, the brighter the moonlight on it; paper grain is smoothed out first so it leaves no specks.
+        soft = lambda a, r: np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))).astype(np.float32) / 255
+        depth = soft(np.clip((tone * LUM).sum() - (px * LUM).sum(-1), 0, 1), .7)[..., None]
+        light = step(.035, .20, depth) * .20 + np.clip(depth * .75, 0, .34)
+        tint = np.array([.62, .74, .86]) + (px - (px * LUM).sum(-1, keepdims=True)) * [1.5, 1.5, 1.0]
+        save(f"{name}-night", night + (np.clip(tint, 0, 1) - night) * light)
+        return
     lum = (colour * LUM).sum(-1, keepdims=True)
     moonlit = np.array([.05, .075, .14]) * (1 - lum) + np.array([.66, .74, .88]) * lum + (colour - lum) * [.56, .75, .75]
     cover = ink * .9 * step(.08, .28, ink)      # faint stains on the paper would show against the dark
-    save("lake-night", NIGHT * (1 - cover) + np.clip(moonlit, 0, 1) * cover)
+    save(f"{name}-night", night * (1 - cover) + np.clip(moonlit, 0, 1) * cover)
+
+
+def lake(source):
+    im = ImageOps.mirror(Image.open(source).convert("RGB"))
+    if im.width > 2400:
+        im = im.resize((2400, round(im.height * 2400 / im.width)), Image.LANCZOS)
+    painting(im, "lake", DAY, NIGHT)
+
+
+def screen(source):
+    im = Image.open(source).convert("RGB")
+    if not 1.3 < im.width / im.height < 1.8:
+        raise SystemExit(f"the screen painting must be about 3:2, got {im.width}x{im.height}")
+    if im.width > 1800:
+        im = im.resize((1800, round(im.height * 1800 / im.width)), Image.LANCZOS)
+    painting(im, "screen", LEAF_DAY, LEAF_NIGHT, pale=True)
 
 
 def doorway(px):
@@ -108,14 +133,17 @@ def room(source, name):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--lake")
+    ap.add_argument("--screen")
     ap.add_argument("--room")
     ap.add_argument("--room-portrait")
     a = ap.parse_args()
-    if not (a.lake or a.room or a.room_portrait):
+    if not (a.lake or a.screen or a.room or a.room_portrait):
         ap.error("give at least one picture")
     OUT.mkdir(parents=True, exist_ok=True)
     if a.lake:
         lake(a.lake)
+    if a.screen:
+        screen(a.screen)
     if a.room:
         room(a.room, "room")
     if a.room_portrait:

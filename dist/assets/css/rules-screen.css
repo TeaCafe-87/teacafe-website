@@ -55,6 +55,19 @@ body.rules-page.theme-night { --rs-leaf: #39435a; --rs-wood: #4a5266; --rs-fold:
 .is-screen .rule-card { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .85s cubic-bezier(.5, .05, .3, 1); }
 .is-screen li.is-turned .rule-card { transform: rotateY(180deg); }
 .is-screen :is(.rule-front, .rule-back) { position: absolute; inset: 0; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+/* One painting across all twelve leaves; each shows its own twelfth, standing on the leaf's foot. rules-screen.js
+   stretches it by as much as the folded leaf is squashed, so it keeps its shape while the leaves open. */
+.rule-art { position: absolute; inset: auto 0 0; aspect-ratio: 1 / 8; transform-origin: 50% 100%; background: var(--rs-slice, 0) 100% / 1200% auto no-repeat; }
+.rule-art::after { content: ""; position: absolute; inset: 0; background: var(--rs-slice, 0) 100% / 1200% auto no-repeat; opacity: 0; transition: opacity var(--rs-fade) ease; }
+.theme-night .rule-art::after { opacity: 1; }
+.rule-art::before { content: ""; position: absolute; z-index: 1; inset: -1px 0 86%; background: linear-gradient(var(--rs-leaf), transparent); } /* a leaf taller than the painting (3:2, so 1:8 each) shows no top edge */
+.has-day .rule-art { background-image: url("/assets/scenes/rules-02/screen-day.webp"); }
+.has-night .rule-art::after { background-image: url("/assets/scenes/rules-02/screen-night.webp"); }
+/* Thin paper: the lake shows faintly through the upper part. */
+.is-screen .rule-front { -webkit-mask: linear-gradient(rgb(0 0 0 / 62%), #000 58%); mask: linear-gradient(rgb(0 0 0 / 62%), #000 58%); }
+/* The screen stands on the mats. */
+.rules-shadow { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgb(20 14 10 / 55%), rgb(20 14 10 / 28%) 60%, transparent); filter: blur(9px); pointer-events: none; transition: opacity .5s ease; }
+.is-flat .rules-shadow, .rules-stage:not(.is-screen) .rules-shadow { opacity: 0; }
 .is-screen .rule-front { background: var(--rs-leaf); border: solid var(--rs-wood); border-width: 5px 3px; }
 .is-screen .rule-front::after { content: ""; position: absolute; inset: 0; background: var(--rs-fold); opacity: .04; transition: opacity 1.9s var(--rs-move); }
 .is-screen li:nth-child(even) .rule-front::after { opacity: .2; }
@@ -77,9 +90,8 @@ body.rules-page.theme-night { --rs-leaf: #39435a; --rs-wood: #4a5266; --rs-fold:
 }
 .is-screen li.is-open b::after { clip-path: inset(0); transition: clip-path .8s .25s cubic-bezier(.3, .7, .2, 1); }
 .rules-page .is-screen li.is-open b { width: var(--rs-head); }
-.rules-page .is-screen .rule-list span { right: var(--rs-head); top: var(--rs-pad); font-size: var(--rs-text); line-height: var(--rs-line); letter-spacing: .05em; text-wrap: wrap; line-break: strict; clip-path: inset(0 0 0 100%); opacity: 0; transition: opacity .2s; }
+.rules-page .is-screen .rule-list span { right: var(--rs-head); top: var(--rs-pad); font-size: var(--rs-text); line-height: var(--rs-line); letter-spacing: .05em; word-break: keep-all; overflow-wrap: anywhere; line-break: strict; clip-path: inset(0 0 0 100%); opacity: 0; transition: opacity .2s; }
 .rules-page .is-screen li.is-open span { clip-path: inset(0); opacity: 1; transition: clip-path 1.1s .35s cubic-bezier(.35, .3, .3, 1), opacity .3s .35s; }
-.is-screen .rule-list br { display: none; }
 /* A focused rule is the open one: the opened leaf and its brush stroke are the focus mark. */
 .rules-page .is-screen .rule-list li:focus-visible { outline: none; }
 .is-screen.is-held { cursor: pointer; }
