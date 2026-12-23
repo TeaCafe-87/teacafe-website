@@ -4,7 +4,7 @@ const pathPage = (location.pathname.split("/").pop() || "index.html").toLowerCas
 const page = pathPage.includes('.') ? pathPage : `${pathPage}.html`;
 
 // Site map: categories of [label, href]. Only finished pages are listed; a category without pages is not
-// shown (居民中心 joins with its first page). One entry per page: in-page sections are reached on the page itself.
+// shown (居民中心 joins with its first page). Four pages to a column, up to two columns (site.css). One entry per page: in-page sections are reached on the page itself.
 const DISCORD_INVITE = "https://discord.gg/FHCSjfD9Fq";
 const SUPPORT_EMAIL = "support@teacafe.xyz";
 const SITE_NAV = [
@@ -56,10 +56,10 @@ if (header) {
 
 const footer = $("[data-footer]");
 if (footer) {
-  // 服務條款, 隱私權政策 and Cookie 設定 go after 規則 once /legal exists.
+  // 服務條款, 隱私權政策 and Cookie 設定 go before Discord once /legal exists.
   footer.innerHTML = `<footer class="site-footer">
     <a class="brand" href="#top" data-to-top aria-label="回到頁面頂端"><img class="brand-icon" src="/image/brand/teacafe-icon-192.png" alt=""><b>茶咖暖居</b></a>
-    <nav class="footer-links" aria-label="頁尾">${pageLink(["規則", "/rules"])}${outLink("Discord")}<a class="ink-link" href="mailto:${SUPPORT_EMAIL}">${mark(SUPPORT_EMAIL)}</a></nav>
+    <nav class="footer-links" aria-label="頁尾">${outLink("Discord")}<a class="ink-link" href="mailto:${SUPPORT_EMAIL}">${mark(SUPPORT_EMAIL)}</a></nav>
   </footer>`;
   // The footer seal returns to the top of this page (the home page glides, see home-journey.js).
   footer.querySelector("[data-to-top]")?.addEventListener("click", (event) => {
