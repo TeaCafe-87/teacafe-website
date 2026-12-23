@@ -347,13 +347,14 @@ async function reader() {
   // ---- the engine's far flight (scene-journey.js): ink veil over the jump to act 2 at 0.7, then the flight
   await evaluate(`window.__fl = []; window.__veil = false; (function f(){ const sc = TeaScrollScene.scenes;
     __veil = __veil || document.querySelector('.scene-veil').classList.contains('is-on');
-    __fl.push([performance.now(), scrollY, ...sc.map(x => [x.renderer && (x.renderer.video ? Math.round(x.renderer.video.currentTime * 30) : x.renderer.drawn), Math.round(x.progress() * 299), x.section.hasAttribute('data-scene-pinned')])]);
+    __fl.push([performance.now(), scrollY, ...sc.map(x => [x.renderer && (x.renderer.video ? Math.round(x.renderer.video.currentTime * 30) : x.renderer.drawn), Math.round(x.progress() * 299), x.section.hasAttribute('data-scene-pinned')]), document.querySelector('.scene-veil').classList.contains('is-on')]);
     if (!TeaWikiReader.state().open) requestAnimationFrame(f); })()`);
   const tFar0 = Date.now();
   await evaluate(`void TeaWikiReader.enter({ view: 'search' }, { flight: true })`);
   const tFar = await until(`TeaWikiReader.state().open`, 20000);
   const far = await evaluate(`let back = 0, lagSum = 0, lagN = 0, lagMax = 0, prev = null;
-    for (const r of __fl) { const pin = r.slice(2).findIndex(x => x[2]); if (pin < 0) continue; const [drawn, want] = r[2 + pin];
+    for (const r of __fl) { if (r.at(-1)) { prev = null; continue; }   // under the veil the jump is still settling, nobody sees it
+      const pin = r.slice(2).findIndex(x => x[2]); if (pin < 0) continue; const [drawn, want] = r[2 + pin];
       if (drawn == null || drawn < 0) continue; const lag = Math.abs(want - drawn); lagSum += lag; lagN++; if (lag > lagMax) { lagMax = lag; window.__lagAt = [pin, drawn, want, Math.round(r[1]), __fl.indexOf(r), JSON.stringify(r.slice(2))]; }
       if (prev && prev[0] === pin && drawn < prev[1] - 1) back++; prev = [pin, drawn]; }
     return { veil: __veil, samples: __fl.length, back, lagAvg: +(lagSum / Math.max(1, lagN)).toFixed(1), lagMax, lagAt: window.__lagAt, mem: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null }`);
