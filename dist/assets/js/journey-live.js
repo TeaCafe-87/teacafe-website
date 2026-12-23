@@ -5,7 +5,7 @@
  * its own lives here, drawn on a canvas laid exactly over the <video>, always
  * moving forward in real time whichever way the page scrolls:
  *
- *   both themes  waterfall threads + plunge mist, stream glints, drifting mist
+ *   both themes  waterfall threads + plunge mist, drifting mist
  *                bands, lake shimmer, the boat drifting with ripples, water
  *                running under the arch
  *   day          two flocks of birds (one in the opening sky, one above the
@@ -115,17 +115,15 @@
         flap: 1.1 + r() * 0.9, phase: r() * TAU, bob: r() * TAU,
       }));
       G = {
-        falls: [fall(wf.upper, wf.upperWidth, 12), fall(wf.lower, wf.lowerWidth, 22)],
+        fall: fall(wf.path, wf.width, 34),
         pool: wf.pool,
-        stream: polyline(live.stream.path),
-        glints: Array.from({ length: 9 }, () => ({ phase: r(), off: r() * 0.6 - 0.3, len: 2 + r() * 3 })),
         flocks: [
           { birds: birdsFrom(live.birds, 0, 0, 6, null), umin: 600, span: 540, speed: 4.2 },
           { birds: birdsFrom(live.birds, 560, -40, 12, [0.86, 0.93]), umin: 1150, span: 600, speed: 5.5 },
         ],
         mist: [
           ...wisps(10, 5.5, 250, 1350, 562, 604, 90, 190, 8, 15, 2.2, 'occ'),    // over the lake
-          ...wisps(4, 11.5, 290, 480, 392, 418, 40, 80, 5, 8, 1.2, 'occ12'),     // waterfall foot
+          ...wisps(6, 11.5, 285, 400, 394, 410, 34, 70, 7, 13, 0.9, 'occ12'),    // waterfall foot
           ...wisps(3, 4.45, 800, 960, 562, 598, 30, 60, 5, 8, 1.0, null),        // bridge foot
         ],
         shimmer: Array.from({ length: 26 }, () => ({ u: 300 + r() * 1000, v: 606 + r() * 90, len: 4 + r() * 10, w: 2 + r() * 3, ph: r() * TAU })),
@@ -280,22 +278,22 @@
       if (A < 0.02) return;
       const scale = top[2];
       const col = night() ? '214,226,248' : '255,254,248';
-      for (const f of G.falls) {
-        for (const th of f.threads) {
-          const s0 = (th.phase + t * th.speed * 60 / f.path.len) % 1;
-          const s1 = Math.min(1, s0 + th.len);
-          const a = f.path.at(s0), b = f.path.at(s1);
-          const w0 = f.w[0] + (f.w[1] - f.w[0]) * s0, w1 = f.w[0] + (f.w[1] - f.w[0]) * s1;
-          const P0 = proj(c, a[0] + th.off * w0, a[1], D), P1 = proj(c, b[0] + th.off * w1, b[1], D);
-          const fade = Math.sin(Math.PI * Math.min(1, s0 / 0.08, (1 - s0) / 0.08));
-          ctx.strokeStyle = `rgba(${col},${(th.a * A * fade).toFixed(3)})`;
-          ctx.lineWidth = Math.max(0.6, 0.45 * scale);
-          ctx.beginPath(); ctx.moveTo(P0[0], P0[1]); ctx.lineTo(P1[0], P1[1]); ctx.stroke();
+      const f = G.fall, wide = (s) => f.w[0] + (f.w[1] - f.w[0]) * s;
+      for (const th of f.threads) {
+        const s0 = (th.phase + t * th.speed * 60 / f.path.len) % 1, s1 = Math.min(1, s0 + th.len);
+        const fade = Math.min(1, s0 / 0.08, (1 - s0) / 0.14); // no thread ever starts or stops at full strength
+        ctx.strokeStyle = `rgba(${col},${(th.a * A * fade * 0.6).toFixed(3)})`;
+        ctx.lineWidth = Math.max(0.6, 0.45 * scale);
+        ctx.beginPath();
+        for (let i = 0; i <= 4; i++) {                        // follow the bend of the fall
+          const s = s0 + (s1 - s0) * i / 4, q = f.path.at(s), P = proj(c, q[0] + th.off * wide(s), q[1], D);
+          if (i) ctx.lineTo(P[0], P[1]); else ctx.moveTo(P[0], P[1]);
         }
+        ctx.stroke();
       }
       const [pu, pv, rx, ry] = G.pool;
       const C = proj(c, pu, pv - 2, D);
-      const breathe = 0.16 + 0.07 * Math.sin(t * 1.3) + 0.04 * Math.sin(t * 2.9);
+      const breathe = 0.10 + 0.04 * Math.sin(t * 1.3) + 0.02 * Math.sin(t * 2.9);
       const R = rx * scale * (1 + 0.06 * Math.sin(t * 0.9));
       ctx.save();
       ctx.translate(C[0], C[1]); ctx.scale(1, ry / rx);
@@ -304,17 +302,6 @@
       g.addColorStop(1, `rgba(${col},0)`);
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
       ctx.restore();
-      for (const gl of G.glints) {
-        const s = (gl.phase + t * 10 / G.stream.len) % 1;
-        const q = G.stream.at(s);
-        const w = live.stream.width[0] + (live.stream.width[1] - live.stream.width[0]) * s;
-        const cu = q[0] - q[3] * gl.off * w, cv = q[1] + q[2] * gl.off * w;
-        const P0 = proj(c, cu - q[2] * gl.len / 2, cv - q[3] * gl.len / 2, D);
-        const P1 = proj(c, cu + q[2] * gl.len / 2, cv + q[3] * gl.len / 2, D);
-        ctx.strokeStyle = `rgba(${col},${(0.55 * A * Math.sin(Math.PI * s) * (1 - s * 0.6)).toFixed(3)})`;
-        ctx.lineWidth = Math.max(0.5, 0.3 * scale);
-        ctx.beginPath(); ctx.moveTo(P0[0], P0[1]); ctx.lineTo(P1[0], P1[1]); ctx.stroke();
-      }
     }
 
     function drawBirds(c, p, t) {

@@ -22,7 +22,7 @@
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
   /* ---- Film choice (home only) ---- */
-  const V = '/assets/video/';
+  const V = '/assets/video/', REV = '?v=20261226'; // the films are cached for hours: bump REV whenever one is rendered again
   const filmSet = journey.hasAttribute('data-film-set');
   const poster = journey.querySelector('.journey-poster');
   const liveCanvas = journey.querySelector('[data-journey-live]');
@@ -88,12 +88,12 @@
     if (base || holding()) { hold(); change++; }
     base = next;
     if (poster) poster.src = V + base + '-start.jpg';
-    video.src = V + base + '.mp4';
-    const camera = V + base + '.camera.json';
+    video.src = V + base + '.mp4' + REV;
+    const camera = V + base + '.camera.json' + REV;
     if (live) cameraReady = live.setCamera(camera).catch(() => {});
     else if (liveCanvas && window.TeaJourneyLive) {
       live = window.TeaJourneyLive.attach(video, liveCanvas, {
-        camera, live: V + 'journey-live.json', sprites: V + 'journey-sprites.png', spritesNight: V + 'journey-sprites-night.png',
+        camera, live: V + 'journey-live.json' + REV, sprites: V + 'journey-sprites.png', spritesNight: V + 'journey-sprites-night.png',
       });
     }
   }

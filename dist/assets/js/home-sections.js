@@ -117,7 +117,11 @@
     let onScreen = false;
     const sync = () => playerScroll.classList.toggle('is-open', onScreen && playerScroll.dataset.state !== 'loading');
     if (typeof IntersectionObserver === 'function') {
-      new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; sync(); }, { threshold: 0.6 }).observe(playerScroll);
+      // Many players on a small phone make it taller than the screen, so filling half the screen counts too.
+      new IntersectionObserver(([entry]) => {
+        onScreen = entry.intersectionRatio >= 0.6 || entry.intersectionRect.height >= innerHeight / 2;
+        sync();
+      }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6] }).observe(playerScroll);
     } else onScreen = true;
     addEventListener('teacafe-players', sync);
     sync();

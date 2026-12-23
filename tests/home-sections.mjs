@@ -34,6 +34,7 @@ assert.match(hero, /\.ink-title \{[^}]*white-space: nowrap/);
 // Featured wall: same-origin media only, text set as text (never innerHTML).
 assert.match(js, /const MEDIA_PREFIX = '\/api\/community\/media\/'/);
 assert.ok(js.indexOf('const MEDIA_PREFIX') < js.indexOf('startsWith(MEDIA_PREFIX)'), 'declare the media prefix before the featured wall uses it');
+assert.match(js, /intersectionRect\.height >= innerHeight \/ 2/, 'a player scroll taller than the screen still unrolls');
 assert.ok(!/innerHTML/.test(js), 'home-sections.js must not use innerHTML on API data');
 
 // One scroll gesture = the next scene; text fields and dialogs keep their own scrolling.

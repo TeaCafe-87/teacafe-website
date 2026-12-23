@@ -29,7 +29,9 @@ for (const name of ['desktop', 'portrait', 'night-desktop', 'night-portrait']) {
 }
 
 const live = JSON.parse(read('assets/video/journey-live.json'));
-assert.ok(live.birds.length >= 10 && live.boat && live.waterfall && live.stream);
+assert.ok(live.birds.length >= 10 && live.boat && live.waterfall.path.length > 8);
+assert.ok(!live.stream, 'one unbroken fall that ends in mist: no ledge, no stream');
+assert.ok(live.waterfall.path.every(([, v], i, all) => !i || v - all[i - 1][1] < 25), 'no gap in the fall');
 statSync(p('assets/video/journey-sprites.png'));
 statSync(p('assets/video/journey-grain.png'));
 statSync(p('assets/video/journey-sprites-night.png'));

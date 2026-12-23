@@ -229,6 +229,13 @@ class Card:
         if abs(alpha_mul - 1) > 0.003:
             A = layer.getchannel('A').point(lambda x, m=alpha_mul: min(255, int(x * m + 0.5)))
             layer.putalpha(A)
+        if THEME['name'] == 'night' and self.name.startswith('cloud') and F['W'] > F['H']:
+            # last scene at night, wide screens: the pale mist thins toward the text side instead of ending at the wash
+            w = smooth((p - 0.84) / 0.06)
+            if w > 0:
+                ramp = 1 - 0.8 * w * smooth((np.arange(F['W']) / F['W'] - 0.10) / 0.42)
+                A = np.asarray(layer.getchannel('A'), np.float32) * ramp[None, :]
+                layer.putalpha(Image.fromarray(A.astype(np.uint8)))
         canvas.alpha_composite(layer)
         return layer.getchannel('A')
 
