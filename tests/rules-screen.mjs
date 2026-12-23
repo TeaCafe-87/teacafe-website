@@ -22,6 +22,13 @@ for (const file of ['app.js', 'rules-screen.js', 'site-copy-core.js', 'site-copy
 
 // Pictures: a day and a night version of each, together well under the 2 MB page budget, and a known doorway.
 let bytes = 0;
+for (const theme of ['day', 'night']) { // the painting on the folding screen: loaded by script, a twelfth on each leaf
+  assert.ok(css.includes(`/assets/scenes/rules-02/screen-${theme}.webp`), `screen-${theme}`);
+  bytes += statSync(url(`dist/assets/scenes/rules-02/screen-${theme}.webp`)).size;
+}
+assert.ok(!/sessionStorage/.test(js), 'every visit starts at the doorway');
+assert.match(js, /unsquash\(at\(x, n \/ 24\), at\(y, n \/ 24\)\)/, 'the painting keeps its shape while the leaves open');
+assert.match(css, /word-break: keep-all;/); assert.ok(!/\.rule-list br \{ display: none/.test(css), 'columns end where the text says so');
 for (const name of ['lake', 'room', 'room-portrait']) for (const theme of ['day', 'night']) {
   const path = `/assets/scenes/rules-02/${name}-${theme}.webp`;
   assert.ok(html.includes(`data-${theme}="${path}"`), path);

@@ -9,14 +9,13 @@
   const lake = stage.querySelector('[data-rules-lake]'), moon = stage.querySelector('[data-rules-moon]'), petals = stage.querySelector('[data-rules-petals]'), heading = stage.querySelector('.rules-heading');
   const items = [...stage.querySelectorAll('.rule-list > li')];
   const FOLD = [34, -46, 52, -30, 44, -58, 38, -34, 55, -42, 30, -50]; // hinge angles in the room, uneven on purpose
-  const IDLE = 3000, FLATTEN = 1950, STAGGER = 125, TURN = 860, SEEN = 'teacafe-rules-seen';
+  const IDLE = 3000, FLATTEN = 1950, STAGGER = 125, TURN = 860;
   const night = () => body.classList.contains('theme-night');
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion === 'reduced';
-  const seen = (set) => { try { return set ? sessionStorage.setItem(SEEN, '1') : sessionStorage.getItem(SEEN); } catch { return null; } };
 
   for (const li of items) {
     const card = document.createElement('div'), front = document.createElement('div'), back = document.createElement('div');
-    card.className = 'rule-card'; front.className = 'rule-front'; back.className = 'rule-back';
+    card.className = 'rule-card'; front.className = 'rule-front'; front.innerHTML = '<i class="rule-art"></i>'; back.className = 'rule-back';
     back.append(...li.childNodes); card.append(front, back); li.append(card); li.tabIndex = 0;
   }
 
@@ -24,13 +23,23 @@
 
   /* ---- layout ---- */
   const words = (li, tag) => li.querySelector(tag).textContent.trim();
-  // An English word stays in one column, so allow for the gap it can leave at the end of the one before.
-  const size = (li) => { const t = words(li, 'span'); return t.length + Math.max(0, ...(t.match(/[!-~]+/g) || []).map((w) => w.length - 1)); };
+  // A column ends where the text says so (<br>); a line taller than the leaf breaks after punctuation or at a <wbr>.
+  // Upright Latin letters take a little more room than a Chinese character.
+  const long = (t) => t.length + (t.match(/[!-~]/g) || []).length * .2;
+  const columns = (li, room) => [...li.querySelector('span').childNodes].map((n) => ({ BR: '\n', WBR: '\u200b' }[n.nodeName] || n.textContent)).join('').split('\n').flatMap((line) => {
+    const out = [0];
+    for (const part of line.trim().match(/[^、，。；：！？\u200b]+[、，。；：！？]*/g) || []) {
+      if (out[out.length - 1] && out[out.length - 1] + long(part) > room) out.push(0);
+      out[out.length - 1] += long(part);
+      for (let n; (n = out[out.length - 1]) > room;) { out[out.length - 1] = room; out.push(n - room); }
+    }
+    return out;
+  });
   // One row of twelve needs a wide window. `air` is the least width of a closed leaf, in title letters,
   // while another one is open; `low` is the least height of a row.
   const WIDE = { per: 12, y: 26, foot: 34, side: 128, gap: 0, name: 25, text: 18, line: 2.1, head: 82, inset: 34, low: 0, air: 2.2 };
   const ROWS = { per: 6, y: 26, foot: 34, side: 128, gap: 12, name: 21, text: 16, line: 1.95, head: 64, inset: 18, low: 230, air: 1.8 };
-  const PHONE = { per: 6, y: 78, foot: 24, side: 0, gap: 12, name: 18, text: 15, line: 1.75, head: 46, inset: 16, low: 336, high: 352, air: 1.55 };
+  const PHONE = { per: 6, y: 78, foot: 24, side: 0, gap: 12, name: 18, text: 15, line: 1.5, head: 44, inset: 16, low: 336, high: 352, air: 1.55 };
   function measure() {
     const W = stage.clientWidth, scale = parseFloat(getComputedStyle(root).getPropertyValue('--text-scale')) || 1;
     const portrait = W / innerHeight <= .75 || W <= 760, fits = innerHeight >= 520 && scale <= 1.25;
@@ -47,8 +56,8 @@
     // Every rule opens to the same width, so the pointer always stays over the leaf it opened. The
     // longest rule sets the number of columns; shorter ones use the same columns, just shorter.
     const pitch = G.text * 1.05, room = Math.floor((G.h - G.inset * 2) / pitch);
-    G.cols = Math.max(3, Math.ceil(Math.max(...items.map(size)) / (room - 1)));
-    G.tall = items.map((li) => Math.min(room, Math.max(8, Math.ceil(size(li) / G.cols) + 1)) * pitch + 2);
+    const cut = items.map((li) => columns(li, room - 1)); G.cols = Math.max(3, ...cut.map((c) => c.length));
+    G.tall = items.map((li, i) => Math.min(room, Math.max(...cut[i]) + 1) * pitch + 2);
     G.open = G.head + G.cols * G.text * G.line + (portrait ? 8 : 24);
     // The lake covers the whole stage; `focus` is the part of the picture kept in view on narrow screens.
     const H = G.H, k = Math.max(W / 2, H), focus = portrait ? .8 : .5, left = Math.min(0, Math.max(W - 2 * k, W / 2 - focus * 2 * k));
@@ -60,6 +69,7 @@
     const s = Math.max(G.W / w, G.V / h), ox = (G.W - w * s) / 2, oy = (G.V - h * s) / 2;
     return { el, x: ox + d[0] * w * s, y: oy + d[1] * h * s, w: (d[2] - d[0]) * w * s, h: (d[3] - d[1]) * h * s };
   }
+  const unsquash = (x, y) => `scaleY(${x / y})`; // keeps the painting's shape on a leaf scaled by x and y
   const px = (el, o) => { for (const k in o) el.style[k] = `${o[k]}px`; };
   function layout() {
     if (!G) { for (const el of [stage, lake, heading, ...items, ...stage.querySelectorAll('.rule-list span')]) el.removeAttribute('style'); return; }
@@ -77,11 +87,13 @@
     px(heading, portrait ? { left: G.pad, top: 72 + 14 } : { left: far ? Math.max(wall + (W - wall) * .33 - 39, Math.min(wall + 16, W - 78)) : W - G.pad - 78, top: 72 + 118 });
 
     const eq = G.w / per, pw = portrait ? W * .088 : Math.min(W * .062, 96), ph = V * (portrait ? .27 : .36), rad = Math.PI / 180;
+    const floor = stage.querySelector('.rules-shadow'); px(floor, { left: W / 2 - pw * 5.4, width: pw * 10.8, top: V * .87 - ph * .06, height: ph * .2 });
     let hx = W / 2 + FOLD.reduce((sum, a) => sum + pw * Math.cos(a * rad), 0) / 2, hz = 0;
     items.forEach((li, i) => {
       const row = Math.floor(i / per), k = i % per, o = opened >= 0 && Math.floor(opened / per) === row ? opened % per : -1;
       const shut = o < 0 ? eq : (G.w - G.open) / (per - 1), w = k === o ? G.open : shut, x = G.x + G.w - (k * shut + (o >= 0 && k > o ? G.open - shut : 0)) - w;
       px(li, { width: w, height: G.h }); li.style.setProperty('--rs-shut', `${shut}px`); li.style.setProperty('--rs-end', `${G.inset + G.tall[i]}px`);
+      const art = li.querySelector('.rule-art'); art.style.setProperty('--rs-slice', `${(items.length - 1 - i) / (items.length - 1) * 100}%`); art.style.transform = far ? unsquash(...(G.squash = [pw / w, ph / G.h])) : 'none';
       li.querySelector('span').style.height = `${G.tall[i]}px`;
       if (far) {
         const a = FOLD[i] * rad, nx = hx - pw * Math.cos(a), nz = hz + pw * Math.sin(a);
@@ -97,11 +109,16 @@
   const later = (f, ms) => timers.push(setTimeout(f, ms));
   const clear = () => { timers.forEach(clearTimeout); timers = []; };
   function read() {
-    clear(); phase = 'read'; seen(true); stage.classList.remove('is-held'); stage.classList.add('is-flat', 'is-reading'); items.forEach((li) => li.classList.add('is-turned')); layout();
+    clear(); phase = 'read'; stage.classList.remove('is-held'); stage.classList.add('is-flat', 'is-reading'); items.forEach((li) => li.classList.add('is-turned')); layout();
   }
   function play() {
     if (phase !== 'room') return;
-    clear(); phase = 'turning'; stage.classList.add('is-flat'); layout();
+    clear(); phase = 'turning'; stage.classList.add('is-flat');
+    if (G) { // the leaf's two scales run to 1 separately; the painting follows their ratio all the way, not only at both ends
+      const [x, y] = G.squash, at = (from, p) => from + (1 - from) * p, frames = Array.from({ length: 25 }, (_, n) => ({ transform: unsquash(at(x, n / 24), at(y, n / 24)) }));
+      for (const art of stage.querySelectorAll('.rule-art')) art.animate(frames, { duration: 1900, easing: getComputedStyle(body).getPropertyValue('--rs-move') });
+    }
+    layout();
     items.forEach((li, i) => later(() => li.classList.add('is-turned'), FLATTEN + i * STAGGER));
     later(read, FLATTEN + (items.length - 1) * STAGGER + TURN);
   }
@@ -136,7 +153,11 @@
 
   /* ---- pictures: this theme first, the other one once the page is quiet ---- */
   const load = (theme) => Promise.all([...stage.querySelectorAll(`img[data-${theme}]`)].filter((img) => !img.src && getComputedStyle(img.parentElement).display !== 'none')
-    .map((img) => { img.src = img.dataset[theme]; return img.decode().catch(() => {}); }));
+    .map((img) => { img.src = img.dataset[theme]; return img.decode().catch(() => {}); }).concat(G ? painting(theme) : []));
+  const painting = (theme) => { // the picture on the folding screen; without it the leaves stay plain paper
+    const img = new Image(); img.src = `/assets/scenes/rules-02/screen-${theme}.webp`;
+    return img.decode().then(() => stage.classList.add(`has-${theme}`), () => {});
+  };
   const loadTheme = () => load(night() ? 'night' : 'day');
   addEventListener('teacafe-theme', () => { loadTheme(); drift(); });
 
@@ -203,7 +224,9 @@
   const changed = new MutationObserver(() => { relayout(); drift(); });
   changed.observe(root, { attributes: true, attributeFilter: ['data-text-size', 'data-motion'] });
   changed.observe(stage.querySelector('.rule-list'), { childList: true, characterData: true, subtree: true }); // text edited in the admin
-  still(() => { measure(); if (!G || reduced() || seen() || scrollY > 2) read(); else { stage.classList.add('is-held'); layout(); } });
+  // Every visit starts at the doorway, also when the browser brings the page back from its memory.
+  addEventListener('pageshow', (event) => { if (event.persisted) location.reload(); });
+  still(() => { measure(); if (!G || reduced() || scrollY > 2) read(); else { stage.classList.add('is-held'); layout(); } });
   linked();
   const intro = new Promise((done) => { if (!window.teaIntro || window.teaIntro.done) done(); else addEventListener('teacafe-intro-finished', done, { once: true }); });
   Promise.all([loadTheme(), intro]).then(() => {

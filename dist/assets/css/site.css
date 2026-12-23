@@ -672,7 +672,7 @@ body.site-nav-reveal .topbar::after { animation: tea-nav-line-in 1.08s var(--tc-
 
 /* Menu: the bar itself unrolls like a sheet of paper. The categories sit in its first row, each above its own pages. */
 .site-nav {
-  position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: center; gap: clamp(20px, calc(7.2vw / var(--text-scale, 1)), 104px);
+  position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: center; gap: clamp(20px, min(15.2vw, 45vw - 218px - 108px * var(--text-scale, 1)), 290px); /* wide, but clear of the icons on the right */
   max-height: 100vh; max-height: 100dvh; padding-bottom: 26px; overflow: hidden; overscroll-behavior: contain; scrollbar-width: none;
   background: var(--tc-paper); border-bottom: 1px solid var(--tc-line);
   clip-path: inset(0 0 calc(100% - var(--tc-topbar)) 0); transition: clip-path .3s ease;
@@ -687,6 +687,10 @@ body.site-nav-reveal .topbar::after { animation: tea-nav-line-in 1.08s var(--tc-
 .nav-open .nav-menu { opacity: .66; visibility: visible; transition: opacity .3s .06s ease; }
 .nav-open [data-active] .nav-menu { opacity: 1; }
 .nav-menu .ink-link { padding: 10px 0; color: var(--tc-ink); }
+/* Four pages to a column; the next ones stand to the right, in the space before the next category, so the categories
+   never move. Large text on a narrower window has no such space: one column there. */
+@media (min-width: 961px) { .nav-menu { grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: 28px; width: 0; } }
+@media (min-width: 961px) and (max-width: 1365px) { html[data-text-size]:not([data-text-size="normal"]) .nav-menu { grid-template-rows: none; grid-auto-flow: row; } }
 
 .top-tools { z-index: 1; display: flex; flex: none; gap: 6px; }
 .tool { display: grid; place-items: center; flex: none; width: 44px; height: 44px; }
