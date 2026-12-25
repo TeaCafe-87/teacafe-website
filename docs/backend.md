@@ -6,11 +6,11 @@
 
 1. 在 Cloudflare Pages 專案設定中，將 D1 綁定變數命名為 `DB`。
 2. 將 R2 bucket 綁定變數命名為 `GALLERY_MEDIA`。這個名稱沿用原有相冊設定，但同時儲存論壇媒體。
-3. 已有資料庫：在 Cloudflare D1 Studio 的 Query 頁面依序執行尚未套用的 `migrations/0004_admin.sql`、`migrations/0005_supporters.sql`、`migrations/0006_site_copy.sql`、`migrations/0007_site_sections.sql`、`migrations/0008_community_reactions.sql`、`migrations/0009_featured_and_flags.sql`、`migrations/0010_news.sql`。`0004` 會隱藏八篇舊的示範討論文，保留玩家貼文，並建立 `site_members`；`0009` 建立首頁精選牆 `featured_photos` 與功能開關 `site_features`，不動舊資料；`0010` 只替 `news_items` 增加欄位，每個資料庫執行一次。新資料庫依序執行 `0001_community.sql`、`0002_content.sql`、`0004_admin.sql` 至 `0010_news.sql`。舊的討論種子檔已移除。
+3. 已有資料庫：在 Cloudflare D1 Studio 的 Query 頁面依序執行尚未套用的 `migrations/0004_admin.sql`、`migrations/0005_supporters.sql`、`migrations/0006_site_copy.sql`、`migrations/0007_site_sections.sql`、`migrations/0008_community_reactions.sql`、`migrations/0009_featured_and_flags.sql`、`migrations/0010_news.sql`、`migrations/0011_forum_gallery.sql`。`0004` 會隱藏八篇舊的示範討論文，保留玩家貼文，並建立 `site_members`；`0009` 建立首頁精選牆 `featured_photos` 與功能開關 `site_features`，不動舊資料；`0010` 只替 `news_items` 增加欄位，每個資料庫執行一次。新資料庫依序執行 `0001_community.sql`、`0002_content.sql`、`0004_admin.sql` 至 `0010_news.sql`。舊的討論種子檔已移除。
 4. 在 Pages 設定中提供 `DISCORD_CLIENT_ID`、`DISCORD_CLIENT_SECRET`、`DISCORD_REDIRECT_URI`、`SESSION_SECRET`，並於 Discord Developer Portal 登記回呼網址。
 5. 重新部署 Pages。先開啟 `/api/community/posts?kind=forum`，確認回傳 `configured: true`；再以 Discord 登入測試投稿，管理員到 `/admin` 審核。
 
-玩家新貼文進入 `pending`，只有管理員核准後才會公開。兩位首批管理員的 Discord ID 已加入伺服器端白名單；日後可用 Pages 環境變數 `OFFICIAL_DISCORD_IDS`（多個 ID 以逗號分隔）增加管理員。官方貼文在 `/admin` 發布，分類為「官方公告」，直接公開。請將管理頁視為私人後台，勿分享成員資料截圖。
+玩家新貼文進入 `pending`，只有管理員核准後才會公開。兩位首批管理員的 Discord ID 已加入伺服器端白名單；日後可用 Pages 環境變數 `OFFICIAL_DISCORD_IDS`（多個 ID 以逗號分隔）增加管理員。官方貼文在 `/admin` 發布，顯示在「閒聊交流」並標示為官方，直接公開。請將管理頁視為私人後台，勿分享成員資料截圖。
 
 ## 資料契約
 
@@ -32,6 +32,18 @@
 4. **Turnstile**（建議）：`TURNSTILE_SITE_KEY`、`TURNSTILE_SECRET_KEY`，擋機器人投稿。
 5. 重新部署後驗收：`/api/community/posts?kind=gallery` 回 `configured: true`；登入後在相冊發文附圖；`/admin` 待審清單出現並可核准；核准後到「首頁精選牆」加入照片；首頁重新整理出現「精選時刻」。
 
+### 論壇與相冊（0011）
+
+在 `0010` 之後執行 `migrations/0011_forum_gallery.sql`。它新增退回原因、縮圖與尺寸、加入時間欄位和 `community_reports`，並重建 `site_features` 以拿掉名稱限制，原有開關會照抄過去。執行前論壇與相冊會顯示「這裡還沒有開放」。
+
+- 單篇網址是 `/forum/<id>` 與 `/gallery/<id>`；舊的 `?post=<id>` 會轉到新網址。
+- 論壇分類：`general`、`help`、`guide`、`trade`、`suggestions`。舊分類不改資料，讀取時對應：`official`→`general`，`professions`／`homes`／`pets`／`pass`→`guide`，`economy`→`trade`。
+- 相冊排序：`GET /api/community/posts?kind=gallery&sort=hot|monthly`，不帶 `sort` 是最新。
+- 投稿時瀏覽器另傳 `thumb-N`、`width-N`、`height-N`（N 是第幾個 `media`）；沒有縮圖就用原檔。
+- `DISCORD_GUILD_ID`：設定後，只有伺服器成員能發文、留言、按讚和檢舉，登入會多要求 `guilds.members.read`；沒設定時登入即可。設定後，已登入的人要重新登入一次。
+- 留言限制：每 30 秒一則、每小時 20 則、不可重複、最多一個連結；前三天不可放連結。
+- 三位滿三天的成員檢舉同一篇，貼文先隱藏，到 `/admin` 的「檢舉」決定。
+
 ### 發文驗證、留言刪除與表情回應
 
 在 `0007` 之後執行 `migrations/0008_community_reactions.sql`。這只新增 `community_reactions`，不更動舊貼文或留言。作者或官方管理員可刪除留言；表情回應每位登入者對每篇貼文、每種表情各可切換一次。
@@ -44,8 +56,9 @@
 | Discord 身分 | `GET /api/auth/me` 與 OAuth 路由 | HMAC 簽章 cookie | 發文、留言、按讚 |
 | 網站成員 | `GET /api/admin/members`、`GET /api/admin/posts` | `site_members`、`player_links`、`community_posts` | 管理員查看 Discord 身分、登入時間、Minecraft 名稱與文章 |
 | 相冊／論壇貼文 | `GET/POST /api/community/posts` | `community_posts`、`community_media` | `kind=gallery` 或 `kind=forum`；每頁 20 篇，`next_cursor` 分頁；`id` 取單篇已公開貼文（分享連結用） |
-| 審核 | `GET/POST /api/community/moderation` | `community_posts.status` | 管理員查看待審投稿、核准或退回 |
-| 媒體 | `GET /api/community/media/:id` | D1 索引、R2 物件 | 圖片、影片串流與 Range 請求 |
+| 審核 | `GET/POST /api/community/moderation` | `community_posts.status` | 管理員查看待審投稿、核准或退回；退回必須帶 `reason`（200 字內） |
+| 檢舉 | `GET/POST /api/community/reports` | `community_reports` | 登入者送 `{postId, reason}`，每人每篇一次、每天最多 10 次；管理員 `GET` 清單，用 `{postId, decision: restore\|hide, reason}` 結案 |
+| 媒體 | `GET /api/community/media/:id` | D1 索引、R2 物件 | 圖片、影片串流與 Range 請求；`?thumb=1` 取 960px 縮圖或影片封面 |
 | 留言 | `GET/POST/DELETE /api/community/comments` | `community_comments` | 每篇貼文留言；刪除限作者與官方 |
 | 讚 | `POST /api/community/likes` | `community_likes` | 使用者每篇最多一個讚 |
 | 表情 | `GET/POST /api/community/reactions` | `community_reactions` | 每篇貼文的表情計數與本人反應 |

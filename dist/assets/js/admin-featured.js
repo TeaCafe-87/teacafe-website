@@ -81,7 +81,7 @@
     card.className = 'admin-featured-card';
     card.style.margin = '0';
     const image = document.createElement('img');
-    image.src = media.url; image.alt = ''; image.loading = 'lazy';
+    image.src = media.thumb_url || media.url; image.alt = ''; image.loading = 'lazy';
     const caption = document.createElement('figcaption');
     caption.textContent = post.title || '未命名貼文';
     const actions = document.createElement('div');
@@ -197,19 +197,20 @@
     name.textContent = post.title || '未命名貼文';
     const meta = document.createElement('span');
     const kindName = post.kind === 'gallery' ? '相冊' : '論壇';
-    meta.textContent = `${kindName}｜${post.author_name || post.author_username || '玩家'}｜${post.status === 'published' ? '✓ 已公開' : '✕ 已退回'}`;
+    meta.textContent = `${kindName}｜${post.author_name || post.author_username || '玩家'}｜${post.status === 'published' ? '✓ 已公開' : '✕ 已退回'}${post.reject_reason ? '：' + post.reject_reason : ''}`;
     meta.style.color = post.status === 'published' ? '#8fd478' : '#e18474';
     const flip = document.createElement('button');
     flip.type = 'button'; flip.className = 'mc-button';
     flip.textContent = post.status === 'published' ? '改為退回' : '重新公開';
     flip.addEventListener('click', async () => {
       const decision = post.status === 'published' ? 'reject' : 'approve';
-      if (!confirm(decision === 'reject' ? '把這篇改為退回？玩家頁面會立刻看不到它。' : '重新公開這篇貼文？')) return;
+      const reason = decision === 'reject' ? prompt('退回原因（貼文會立刻隱藏）')?.trim().slice(0, 200) : '';
+      if (decision === 'reject' ? !reason : !confirm('重新公開這篇貼文？')) return;
       flip.disabled = true;
       try {
         const response = await fetch('/api/community/moderation', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ postId: post.id, decision, revise: true })
+          body: JSON.stringify({ postId: post.id, decision, reason, revise: true })
         });
         if (!response.ok) throw new Error();
         toast('已更新貼文狀態');

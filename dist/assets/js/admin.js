@@ -30,18 +30,31 @@
   let postPage = 0;
   const showMessage = value => window.dispatchEvent(new CustomEvent('teacafe-toast', { detail: value }));
   const todayTaipei = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-  const categoryName = { gallery: '玩家相冊', general: '閒聊交流', help: '新手提問', professions: '職業與料理', homes: '家園與建築', economy: '交易與經濟', pets: '寵物與冒險', pass: '季節通行證', suggestions: '玩法建議' };
+  const categoryName = { gallery: '玩家相冊', general: '閒聊交流', help: '新手提問', guide: '玩法心得', trade: '交易招募', suggestions: '玩法建議' };
   lightbox.querySelector('button').addEventListener('click', () => lightbox.close());
   lightbox.addEventListener('click', event => { if (event.target === lightbox) lightbox.close(); });
 
   async function decide(id, decision, button) {
-    if (decision === 'reject' && !confirm('確定退回這篇貼文？退回後不會公開。')) return;
+    const reason = decision === 'reject' ? prompt('退回原因')?.trim().slice(0, 200) : '';
+    if (decision === 'reject' && !reason) return;
     button.disabled = true;
     try {
-      const response = await fetch('/api/community/moderation', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ postId: id, decision }) });
+      const response = await fetch('/api/community/moderation', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ postId: id, decision, reason }) });
       if (!response.ok) throw new Error();
       showMessage(decision === 'approve' ? '貼文已公開' : '貼文已退回');
       await loadQueue();
+    } catch { showMessage('操作失敗，請重新整理後再試。'); button.disabled = false; }
+  }
+
+  async function settle(id, decision, button) {
+    const reason = decision === 'hide' ? prompt('隱藏原因')?.trim().slice(0, 200) : '';
+    if (decision === 'hide' && !reason) return;
+    button.disabled = true;
+    try {
+      const response = await fetch('/api/community/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ postId: id, decision, reason }) });
+      if (!response.ok) throw new Error();
+      showMessage(decision === 'restore' ? '貼文維持公開，檢舉已結案' : '貼文已隱藏，檢舉已結案');
+      await loadReports();
     } catch { showMessage('操作失敗，請重新整理後再試。'); button.disabled = false; }
   }
 
@@ -58,18 +71,24 @@
       const mediaList = make('div', 'moderation-media');
       for (const item of post.media) {
         if (item.type.startsWith('video/')) {
-          const video = make('video'); video.src = item.url; video.controls = true; video.preload = 'metadata'; mediaList.append(video);
+          const video = make('video'); video.src = item.url; video.controls = true; video.preload = item.thumb_url ? 'none' : 'metadata'; if (item.thumb_url) video.poster = item.thumb_url; mediaList.append(video);
         } else {
           const button = make('button', 'moderation-image'); button.type = 'button'; button.setAttribute('aria-label', '放大待審圖片');
-          const image = make('img'); image.src = item.url; image.alt = post.title; image.loading = 'lazy'; button.append(image);
+          const image = make('img'); image.src = item.thumb_url || item.url; image.alt = post.title; image.loading = 'lazy'; button.append(image);
           button.addEventListener('click', () => { lightbox.querySelector('img').src = item.url; lightbox.showModal(); }); mediaList.append(button);
         }
       }
       article.append(mediaList);
     }
+    if (post.reports) {
+      const reports = make('ul', 'moderation-reports');
+      reports.append(...post.reports.map(report => make('li', '', `${report.reporter_name}（${new Date(report.created_at).toLocaleString('zh-TW')}）：${report.reason}`)));
+      article.append(reports);
+    }
+    const run = post.reports ? settle : decide;
     const actions = make('div', 'moderation-actions');
-    const approve = make('button', 'mc-button green', '核准公開'); approve.type = 'button'; approve.addEventListener('click', () => decide(post.id, 'approve', approve));
-    const reject = make('button', 'mc-button reject', '退回'); reject.type = 'button'; reject.addEventListener('click', () => decide(post.id, 'reject', reject));
+    const approve = make('button', 'mc-button green', post.reports ? (post.held ? '恢復公開' : '維持公開') : '核准公開'); approve.type = 'button'; approve.addEventListener('click', () => run(post.id, post.reports ? 'restore' : 'approve', approve));
+    const reject = make('button', 'mc-button reject', post.reports ? (post.held ? '維持隱藏' : '隱藏貼文') : '退回'); reject.type = 'button'; reject.addEventListener('click', () => run(post.id, post.reports ? 'hide' : 'reject', reject));
     actions.append(approve, reject); article.append(actions);
     return article;
   }
@@ -84,6 +103,17 @@
       pendingSummary.textContent = data.has_more ? `${posts.length}+` : String(posts.length);
       feed.replaceChildren(...posts.map(renderPost));
     } catch { count.textContent = '待審貼文無法讀取，請按「重新整理」重試。'; pendingSummary.textContent = '—'; }
+  }
+
+  async function loadReports() {
+    const status = $('[data-reports-status]');
+    try {
+      const response = await fetch('/api/community/reports', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      if (!response.ok) throw new Error();
+      const { posts } = await response.json();
+      status.textContent = posts.length ? `${posts.length} 篇貼文被檢舉` : '目前沒有檢舉。';
+      $('[data-reports-list]').replaceChildren(...posts.map(renderPost));
+    } catch { status.textContent = '檢舉清單無法讀取，請確認資料庫已更新，再按「重新整理」。'; }
   }
 
   function renderMember(member) {
@@ -123,7 +153,7 @@
     card.append(make('p', '', post.body.length > 280 ? `${post.body.slice(0, 280)}…` : post.body));
     if (post.status === 'published') {
       const link = make('a', 'admin-post-link', '查看公開貼文 ↗');
-      link.href = `/${post.kind === 'gallery' ? 'gallery' : 'forum'}?post=${encodeURIComponent(post.id)}`;
+      link.href = `/${post.kind === 'gallery' ? 'gallery' : 'forum'}/${encodeURIComponent(post.id)}`;
       card.append(link);
     } else if (post.status === 'pending') {
       const link = make('a', 'admin-post-link', '前往審核 ↑'); link.href = '#review'; card.append(link);
@@ -159,6 +189,7 @@
   memberSearch.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => loadMembers(true), 250); });
   memberMore.addEventListener('click', () => loadMembers());
   $('[data-moderation-refresh]')?.addEventListener('click', loadQueue);
+  $('[data-reports-refresh]').addEventListener('click', loadReports);
   $('[data-member-refresh]')?.addEventListener('click', () => loadMembers(true));
   $('[data-supporter-refresh]')?.addEventListener('click', loadSupporters);
 
@@ -232,6 +263,6 @@
     const state = await window.TeaCafeAuth.ready;
     if (!state.authenticated) { gate.innerHTML = '<a class="mc-button green" href="/api/auth/login?return=%2Fadmin">使用 Discord 登入</a>'; return; }
     if (!state.is_official) { gate.textContent = '這個頁面只開放官方審核員使用。'; return; }
-    gate.hidden = true; workspace.hidden = false; await Promise.all([loadQueue(), loadMembers(true), loadSupporters()]);
+    gate.hidden = true; workspace.hidden = false; await Promise.all([loadQueue(), loadReports(), loadMembers(true), loadSupporters()]);
   })();
 })();
