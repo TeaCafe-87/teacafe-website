@@ -93,7 +93,7 @@ html:is([data-text-size="150"], [data-text-size="200"]) .scene-copy :is(p, h3) {
 .scene-mark {
   position: absolute; top: .4em; right: clamp(14px, 2.4vw, 40px);
   writing-mode: vertical-rl; letter-spacing: .42em;
-  font: 500 clamp(12px, 1.1vw, 14px) / 1 var(--tc-display);
+  font: 500 14px / 1 var(--tc-display);
   color: var(--j-ink-soft);
   padding-block: 2px 14px; border-inline-start: 1px solid var(--j-hair);
 }
@@ -102,26 +102,26 @@ html:is([data-text-size="150"], [data-text-size="200"]) .scene-copy :is(p, h3) {
 .scene-title {
   margin: 0 0 .55em;
   /* Brush titles: phrases never split (keep-all); sized so the longest phrase fits the blank half. */
-  font: 400 clamp(30px, 3.6vw, 60px) / 1.3 var(--tc-brush);
-  font-size: calc(clamp(22px, 8.2cqi, 60px) * var(--text-scale, 1)); /* the longest phrase is 10 brush glyphs (~1.1em each) */
+  font: 400 var(--fs-scene) / 1.3 var(--tc-brush);
+  font-size: min(calc(8.2cqi * var(--text-scale, 1)), var(--fs-scene)); /* the longest phrase is 10 brush glyphs (~1.1em each) */
   letter-spacing: .06em; color: var(--j-ink); text-wrap: balance; word-break: keep-all;
 }
 .scene-title em { font-style: normal; color: var(--j-slate); white-space: nowrap; }
-.scene-lead { margin: 0 0 clamp(14px, 2.8svh, 27px); font-size: clamp(15px, 1.4vw, 17px); line-height: 2; color: var(--j-ink-soft); }
+.scene-lead { margin: 0 0 clamp(14px, 2.8svh, 27px); font-size: var(--fs-base); line-height: 2; color: var(--j-ink-soft); }
 .scene-copy .text-link { font-weight: 600; color: var(--j-ink); text-decoration-color: var(--j-seal); }
 
 /* The two sentence titles stop growing where their longest phrase fills the line, whatever the text size. */
-#about .scene-title { font-size: clamp(22px, 8.2cqi, calc(60px * var(--text-scale, 1))); }
+#about .scene-title { font-size: min(8.2cqi, var(--fs-scene)); }
 
 /* ---------- 山門: live server inscription ---------- */
 .gate-stats { margin: 0; display: grid; }
 .gate-row { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; padding: clamp(8px, 1.7svh, 15px) 2px; border-top: 1px solid var(--j-hair); }
 .gate-row:last-child { border-bottom: 1px solid var(--j-hair); }
-.gate-row dt { white-space: nowrap; font: 500 13px / 1.4 var(--tc-sans); letter-spacing: .14em; color: var(--j-ink-soft); }
-.gate-row dd { margin: 0; font: 600 clamp(17px, 1.7vw, 21px) / 1.4 var(--tc-sans); color: var(--j-ink); text-align: right; }
-.gate-row dd.gate-strong { font: 700 clamp(19px, 2vw, 25px) / 1.4 var(--tc-display); }
+.gate-row dt { white-space: nowrap; font: 500 var(--fs-sm) / 1.4 var(--tc-sans); letter-spacing: .14em; color: var(--j-ink-soft); }
+.gate-row dd { margin: 0; font: 600 var(--fs-md) / 1.4 var(--tc-sans); color: var(--j-ink); text-align: right; }
+.gate-row dd.gate-strong { font: 700 var(--fs-lg) / 1.4 var(--tc-display); }
 body.ink-home .gate-row dd.server-uptime {
-  font: 600 clamp(15px, 1.5vw, 20px) / 1.6 var(--tc-sans) !important;
+  font: 600 var(--fs-md) / 1.6 var(--tc-sans) !important;
   letter-spacing: .02em; white-space: normal !important; overflow: visible;
 }
 body.ink-home .status-online { color: #3c6e49; }
@@ -129,13 +129,13 @@ body.ink-home.theme-night .status-online { color: #8fc79a; }
 body.ink-home .status-offline { color: var(--j-seal); }
 body.ink-home .status-loading { color: var(--j-ink-soft); }
 body.ink-home .server-player-board { margin-top: 20px; padding: 0; background: none; border: 0; box-shadow: none; color: inherit; }
-body.ink-home .server-player-board .strip-label { display: block; margin-bottom: 10px; font: 500 13px/1 var(--tc-sans); letter-spacing: .14em; color: var(--j-ink-soft); }
+body.ink-home .server-player-board .strip-label { display: block; margin-bottom: 10px; font: 500 var(--fs-sm)/1 var(--tc-sans); letter-spacing: .14em; color: var(--j-ink-soft); }
 body.ink-home .online-player-heads { display: flex; flex-wrap: wrap; gap: 8px; }
 body.ink-home .online-player-head { width: 36px; height: 36px; padding: 0; border-radius: 4px; border: 1px solid var(--j-hair); background: var(--j-paper-deep); box-shadow: none; }
 
 /* Player scroll: a hand scroll whose paper unrolls from the left rod toward the right one. */
 .player-scroll { margin-top: 22px; container-type: inline-size; }
-.player-scroll-label { display: block; margin-bottom: 10px; font: 500 13px/1 var(--tc-sans); letter-spacing: .14em; color: var(--j-ink-soft); }
+.player-scroll-label { display: block; margin-bottom: 10px; font: 500 var(--fs-sm)/1 var(--tc-sans); letter-spacing: .14em; color: var(--j-ink-soft); }
 .player-scroll-body {
   display: grid; grid-template-columns: 12px 0fr 12px; align-items: stretch;
   transition: grid-template-columns 1.6s cubic-bezier(.45, .05, .2, 1);
@@ -163,7 +163,7 @@ body.ink-home .scroll-paper .online-player-heads {
 body.ink-home .scroll-paper .online-player-heads:empty { display: none; }
 .player-head { margin: 0; }
 body.ink-home .player-head .online-player-head { width: 40px; height: 40px; border-radius: 3px; image-rendering: pixelated; border: 0; }
-.scroll-empty { display: none; box-sizing: border-box; width: calc(100cqw - 24px); margin: 0; padding: 22px 18px; font: 400 calc(17px * var(--text-scale, 1)) / 1.5 var(--tc-display); letter-spacing: .12em; color: var(--j-ink-soft); }
+.scroll-empty { display: none; box-sizing: border-box; width: calc(100cqw - 24px); margin: 0; padding: 22px 18px; font: 400 var(--fs-base) / 1.5 var(--tc-display); letter-spacing: .12em; color: var(--j-ink-soft); }
 .online-player-heads:empty + .scroll-empty { display: block; }
 @media (prefers-reduced-motion: reduce) { .player-scroll-body { transition: none; } }
 
@@ -171,10 +171,10 @@ body.ink-home .player-head .online-player-head { width: 40px; height: 40px; bord
 .scene-list { list-style: none; margin: 0; padding: 0; display: grid; }
 .scene-list > li { padding: clamp(8px, 1.7svh, 16px) 2px; border-top: 1px solid var(--j-hair); }
 .scene-list > li:last-child { border-bottom: 1px solid var(--j-hair); }
-.scene-list h3 { margin: 0 0 6px; font: 700 clamp(20px, 1.9vw, 24px) / 1.45 var(--tc-display); letter-spacing: .06em; color: var(--j-ink); }
-.scene-list p { margin: 0; font-size: 15px; line-height: 1.9; color: var(--j-ink-soft); }
+.scene-list h3 { margin: 0 0 6px; font: 700 var(--fs-lg) / 1.45 var(--tc-display); letter-spacing: .06em; color: var(--j-ink); }
+.scene-list p { margin: 0; font-size: var(--fs-base); line-height: 1.8; color: var(--j-ink-soft); }
 :is(.scene-list, .journey-steps) code {
-  font: 600 .92em ui-monospace, Menlo, monospace; color: var(--j-tea);
+  font: 600 .92em var(--tc-mono); color: var(--j-tea);
   background: color-mix(in srgb, var(--j-tea) 12%, transparent); padding: 1px 6px; border-radius: 4px;
 }
 .scene-list.cols-2 { grid-template-columns: 1fr 1fr; column-gap: clamp(20px, 2.6vw, 40px); }
@@ -190,26 +190,26 @@ body.ink-home .player-head .online-player-head { width: 40px; height: 40px; bord
   border: 1.5px solid var(--j-ink); border-radius: 6px;
   font: 400 calc(24px * var(--text-scale, 1)) / 1 var(--tc-brush); color: var(--j-ink);
 }
-.journey-steps h3 { margin: 0 0 6px; font: 700 21px / 1.5 var(--tc-display); letter-spacing: .05em; color: var(--j-ink); }
-.journey-steps p { margin: 0 0 8px; font-size: 15px; line-height: 1.9; color: var(--j-ink-soft); }
+.journey-steps h3 { margin: 0 0 6px; font: 700 var(--fs-lg) / 1.5 var(--tc-display); letter-spacing: .05em; color: var(--j-ink); }
+.journey-steps p { margin: 0 0 8px; font-size: var(--fs-base); line-height: 1.8; color: var(--j-ink-soft); }
 .j-chip {
   display: inline-flex; align-items: center; gap: 12px; margin-top: 6px; min-height: 44px; padding: 0 6px 0 14px;
   border: 1.5px solid var(--j-ink); border-radius: 6px; background: transparent;
-  font: 600 15px / 1 ui-monospace, Menlo, monospace; color: var(--j-ink); cursor: pointer;
+  font: 600 var(--fs-base) / 1 var(--tc-mono); color: var(--j-ink); cursor: pointer;
 }
 .j-chip bdi { overflow-wrap: anywhere; }
-.j-chip span { flex: none; padding: 7px 10px; border-radius: 4px; background: var(--j-ink); color: var(--j-paper); font: 600 12px / 1 var(--tc-sans); }
+.j-chip span { flex: none; padding: 7px 10px; border-radius: 4px; background: var(--j-ink); color: var(--j-paper); font: 600 var(--fs-sm) / 1 var(--tc-sans); }
 .j-chip:hover { background: color-mix(in srgb, var(--j-ink) 8%, transparent); }
 .j-chip:focus-visible { outline: 3px solid var(--j-seal); outline-offset: 3px; }
 
 /* ---------- 雲深: closing invitation ---------- */
-body.ink-home .home-page-main #join-cta .scene-title { font-size: clamp(26px, 9.6cqi, calc(70px * var(--text-scale, 1))); letter-spacing: .08em; }
+body.ink-home .home-page-main #join-cta .scene-title { font-size: min(9.6cqi, var(--fs-page)); letter-spacing: .08em; }
 #join-cta .ink-actions { justify-content: flex-start; }
 .cta-seal {
   display: inline-grid; place-items: center; margin-top: clamp(22px, 4svh, 40px);
   padding: 10px 7px; border-radius: 6px; background: var(--j-seal);
   writing-mode: vertical-rl; letter-spacing: .3em;
-  font: 400 calc(15px * var(--text-scale, 1)) / 1.15 var(--tc-brush); color: #f6efe0;
+  font: 400 var(--fs-sm) / 1.15 var(--tc-brush); color: #f6efe0;
 }
 
 /* Buttons on the night film */
@@ -234,7 +234,7 @@ body.ink-home.reveal-off .ink-fluid { display: none; }
     content: ""; position: absolute; inset: -36px 0; z-index: -1;
     background: linear-gradient(transparent, color-mix(in srgb, var(--j-paper) 88%, transparent) 36px, color-mix(in srgb, var(--j-paper) 88%, transparent) calc(100% - 36px), transparent);
   }
-  .scene-mark, .act--left .scene-mark { top: 26px; right: 10px; left: auto; font-size: 12px; letter-spacing: .34em; }
+  .scene-mark, .act--left .scene-mark { top: 26px; right: 10px; left: auto; letter-spacing: .34em; }
   .scene-copy > * { max-width: none; padding-right: 22px; }
 }
 @container (max-width: 480px) {
@@ -242,7 +242,6 @@ body.ink-home.reveal-off .ink-fluid { display: none; }
   .scene-list.cols-2 > li:nth-last-child(2) { border-bottom: 0; }
 }
 @media (max-width: 900px) {
-  .gate-row dd { font-size: 16px; }
   .journey-steps > li { grid-template-columns: 42px 1fr; gap: 12px; }
   .journey-steps .j-no { width: 36px; height: 36px; font-size: 17px; }
 }

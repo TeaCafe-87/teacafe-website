@@ -17,14 +17,14 @@ body.rules-page.theme-night { --rs-leaf: #39435a; --rs-wood: #4a5266; --rs-fold:
 .rules-page .rules-screen { display: block; min-height: 0; padding: 0; border: 0; }
 .rules-stage { position: relative; }
 .rules-page .rules-heading { position: relative; padding: calc(var(--tc-topbar) + 48px) var(--tc-gutter) 0; }
-.rules-page .rules-heading h1 { margin: 0; font: 400 calc(clamp(44px, 5vw, 64px) * var(--text-scale, 1)) / 1.1 var(--tc-brush); letter-spacing: .06em; color: var(--tc-ink); }
+.rules-page .rules-heading h1 { margin: 0; font: 400 var(--fs-page) / 1.1 var(--tc-brush); letter-spacing: .06em; color: var(--tc-ink); }
 .rules-page .rule-list { position: relative; margin: 0; padding: 24px var(--tc-gutter) 72px; max-width: 900px; }
 .rules-page .rule-list li { display: block; padding: 20px 0; border-top: 1px solid var(--tc-line); }
 .rules-page .rule-list li:first-child { border-top: 0; }
 .rules-page .rule-list li::before { content: none; }
-.rules-page .rule-list b { display: block; font: 400 calc(23px * var(--text-scale, 1)) / 1.4 var(--tc-display); }
+.rules-page .rule-list b { display: block; font: 400 var(--fs-lg) / 1.4 var(--tc-display); }
 .rules-page .rule-list b::before { content: counter(rule, trad-chinese-informal); margin-right: .7em; font-size: .72em; color: var(--tc-accent); }
-.rules-page .rule-list span { display: block; margin-top: 4px; font: 400 calc(17px * var(--text-scale, 1)) / 1.9 var(--tc-sans); color: var(--tc-body); }
+.rules-page .rule-list span { display: block; margin-top: 4px; font: 400 var(--fs-base) / 1.9 var(--tc-sans); color: var(--tc-body); }
 .rules-stage:not(.is-screen) > :is(.rules-lake, .rules-smoke, .rules-room, .rules-petals), .rules-stage:not(.is-screen) .rule-front { display: none; }
 
 /* ---------- The scene ---------- */

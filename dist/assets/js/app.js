@@ -684,5 +684,27 @@ if (ruleSections.length) {
 }
 
 const motionScript = document.createElement('script');
-motionScript.src = '/assets/js/motion.js?v=20261120';
+motionScript.src = '/assets/js/motion.js?v=20261226';
 document.body.append(motionScript);
+
+/* Cursor smoke on pages without a painting: the same wisp, drawn as thin ink on the paper. Pages with a
+   painting load ink-fluid.js themselves; a page with its own opaque ground places [data-page-ink] on it. */
+if (matchMedia("(hover: hover) and (pointer: fine)").matches && !document.body.classList.contains("moderation-page") && !document.querySelector('script[src*="ink-fluid.js"]')) {
+  const paper = document.querySelector("[data-page-ink]") || document.querySelector("main")?.appendChild(document.createElement("canvas"));
+  const script = document.createElement("script");
+  script.src = "/assets/js/ink-fluid.js?v=20261226";
+  script.onload = () => {
+    if (!paper) return;
+    let tint = [0, 0, 0, 0], read = 0;
+    const ink = () => {
+      if (performance.now() - read > 200) { // day and night fade: the colour is read again as it changes
+        read = performance.now();
+        tint = [...getComputedStyle(paper).color.match(/[\d.]+/g).slice(0, 3).map((v) => v / 255), .13];
+      }
+      return tint;
+    };
+    const smoke = window.TeaInkFluid.attach(paper, { ink });
+    addEventListener("scroll", () => smoke?.reset(), { passive: true, capture: true });
+  };
+  if (paper) { paper.classList.add("page-ink"); paper.setAttribute("aria-hidden", "true"); document.body.append(script); }
+}

@@ -17,9 +17,9 @@ body.about-page.theme-night { --tc-paper: #1b2538; }
 html[data-theme-fade] .about-plate .is-night { transition: opacity .8s ease, visibility .8s; }
 
 .about-page :is(h1, h2) { margin: 0; font-family: var(--tc-brush); font-weight: 400; letter-spacing: .06em; color: var(--tc-ink); }
-.about-page h1 { font-size: min(calc(clamp(52px, 6vw, 92px) * var(--text-scale, 1)), 19vw); line-height: 1.15; }
-.about-page h2 { font-size: min(calc(clamp(42px, 4.4vw, 66px) * var(--text-scale, 1)), 19vw); line-height: 1.2; }
-.about-page .about-copy p { margin: 1em 0 0; font: 500 calc(18px * var(--text-scale, 1)) / 1.95 var(--tc-sans); color: var(--tc-ink); word-break: keep-all; overflow-wrap: anywhere; }
+.about-page h1 { font-size: var(--fs-page); line-height: 1.15; }
+.about-page h2 { font-size: var(--fs-scene); line-height: 1.2; }
+.about-page .about-copy p { margin: 1em 0 0; font: 500 var(--fs-md) / 1.95 var(--tc-sans); color: var(--tc-ink); word-break: keep-all; overflow-wrap: anywhere; }
 .about > section { position: relative; box-sizing: border-box; padding: calc(var(--tc-topbar) + 40px) var(--tc-gutter) 56px; }
 /* A phone on its side: plain sections, one screen each. */
 .about.is-low > section { display: grid; align-content: center; min-height: 100svh; padding-block: calc(var(--tc-topbar) + 8px) 24px; }
@@ -35,12 +35,12 @@ html[data-theme-fade] .about-plate .is-night { transition: opacity .8s ease, vis
 .time-track { margin: 0; padding: 0; list-style: none; }
 .time-track li { padding: 0 0 40px 28px; border-left: 2px solid var(--tc-ink); outline: 0; }
 .time-track .is-ahead { border-image: linear-gradient(var(--tc-ink), transparent) 1; }
-.about-page .time-track time { display: block; font: 500 calc(17px * var(--text-scale, 1)) / 1.6 var(--tc-sans); color: var(--tc-body); }
-.about-page .time-track p { margin: .4em 0 0; max-width: 24em; white-space: normal; font: 500 calc(17px * var(--text-scale, 1)) / 1.8 var(--tc-sans); color: var(--tc-body); }
+.about-page .time-track time { display: block; font: 500 var(--fs-base) / 1.6 var(--tc-sans); color: var(--tc-body); }
+.about-page .time-track p { margin: .4em 0 0; max-width: 24em; white-space: normal; font: 500 var(--fs-base) / 1.8 var(--tc-sans); color: var(--tc-body); }
 .about-page .is-ahead h2 { color: var(--tc-muted); }
-.about-page .time-track h2 { font-size: min(calc(clamp(28px, 2.5vw, 40px) * var(--text-scale, 1)), 12vw); }
+.about-page .time-track h2 { font-size: var(--fs-xl); }
 .time-stop { display: flex; flex-wrap: wrap; align-items: end; gap: 20px 28px; }
-.time-photo { display: grid; place-items: center; box-sizing: border-box; width: min(240px, 100%); aspect-ratio: 4 / 3; margin: 0; padding: 7px; overflow: hidden; background: color-mix(in srgb, var(--tc-paper) 70%, #fff); box-shadow: 0 3px 12px rgb(60 45 25 / 16%); color: var(--tc-muted); font: 500 calc(14px * var(--text-scale, 1)) / 1.6 var(--tc-sans); }
+.time-photo { display: grid; place-items: center; box-sizing: border-box; width: min(240px, 100%); aspect-ratio: 4 / 3; margin: 0; padding: 7px; overflow: hidden; background: color-mix(in srgb, var(--tc-paper) 70%, #fff); box-shadow: 0 3px 12px rgb(60 45 25 / 16%); color: var(--tc-muted); font: 500 var(--fs-sm) / 1.6 var(--tc-sans); }
 .theme-night .time-photo { background: color-mix(in srgb, var(--tc-paper) 88%, #fff); }
 .time-photo img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -49,9 +49,9 @@ html[data-theme-fade] .about-plate .is-night { transition: opacity .8s ease, vis
 .owner { position: relative; display: grid; justify-items: center; align-content: end; margin: 0; }
 .owner figcaption { text-align: center; }
 .owner b { display: block; color: var(--tc-ink); }
-.about-page .owner b { font: 700 calc(23px * var(--text-scale, 1)) / 1.4 var(--tc-display); }
+.about-page .owner b { font: 700 var(--fs-lg) / 1.4 var(--tc-display); }
 /* Their own words, said beside them. */
-.about-page .owner blockquote { max-width: 11em; margin: 0; padding: 0; border: 0; background: none; font: 500 calc(clamp(18px, 1.5vw, 23px) * var(--text-scale, 1)) / 1.7 var(--tc-display); color: var(--tc-ink); overflow-wrap: anywhere; }
+.about-page .owner blockquote { max-width: 11em; margin: 0; padding: 0; border: 0; background: none; font: 500 var(--fs-md) / 1.7 var(--tc-display); color: var(--tc-ink); overflow-wrap: anywhere; }
 .about-page .owner blockquote::before { content: "「"; } .about-page .owner blockquote::after { content: "」"; }
 .owner.has-skin figcaption { margin-top: 16px; }
 
@@ -94,7 +94,7 @@ html[data-theme-fade] .skin { transition: filter .8s ease; }
 .is-scene .is-ahead .time-line { -webkit-mask: linear-gradient(90deg, #000, transparent 88%); mask: linear-gradient(90deg, #000, transparent 88%); }
 .is-scene .time-track li:focus-visible h2 { text-decoration: underline var(--tc-accent) 3px; text-underline-offset: 8px; }
 .is-scene .about-owners { display: grid; grid-template-rows: auto 1fr; padding-bottom: 4svh; }
-.is-scene .owners-title { position: absolute; font-size: min(calc(clamp(42px, 4.4vw, 66px) * var(--text-scale, 1)), max(48px, 4.8vw)); left: 0; right: 0; top: clamp(14px, 24svh - 126px, var(--tc-topbar) + 2svh); text-align: center; text-shadow: 0 0 18px var(--tc-paper), 0 0 18px var(--tc-paper); }
+.is-scene .owners-title { position: absolute; font-size: min(var(--fs-scene), max(48px, 4.8vw)); left: 0; right: 0; top: clamp(14px, 24svh - 126px, var(--tc-topbar) + 2svh); text-align: center; text-shadow: 0 0 18px var(--tc-paper), 0 0 18px var(--tc-paper); }
 .is-scene .owners { grid-row: 2; align-items: end; flex-wrap: nowrap; justify-content: space-around; gap: 12px; margin: 0; }
 .is-scene .owners:not(:has(.has-skin)) { padding-bottom: 20svh; } /* names alone stand further up the grass */
 .is-scene .about-close .about-copy { width: fit-content; margin: 0 auto; }
@@ -105,11 +105,11 @@ html[data-theme-fade] .skin { transition: filter .8s ease; }
 .is-scene.is-portrait .time-stop { flex-direction: column-reverse; align-items: start; gap: 14px; left: 10%; }
 .is-scene.is-portrait .time-photo { width: min(26svh, 260px); }
 @media (max-width: 760px) {
-  .about-page .about-copy p { font-size: calc(17px * var(--text-scale, 1)); line-height: 1.85; }
+  .about-page .about-copy p { font-size: var(--fs-base); line-height: 1.85; }
 }
 /* The smallest phones: the opening words end above the roof. */
 @media (max-width: 760px) and (max-height: 700px) and (orientation: portrait) {
   .is-scene .about-open { padding-top: calc(var(--tc-topbar) + 8px) !important; }
-  .about-page .about-open h1 { font-size: calc(42px * var(--text-scale, 1)); }
-  .about-page .about-open .about-copy p { margin-top: .6em; font-size: calc(15.5px * var(--text-scale, 1)); line-height: 1.6; }
+  .about-page .about-open h1 { font-size: var(--fs-scene); }
+  .about-page .about-open .about-copy p { margin-top: .6em; font-size: var(--fs-base); line-height: 1.6; }
 }

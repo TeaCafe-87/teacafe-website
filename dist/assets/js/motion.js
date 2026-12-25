@@ -35,6 +35,22 @@
       }, { threshold: .08 })
     : null;
 
+  // List rows and cards rise once, wherever they come from (page or script). Copy inside them never moves.
+  const riser = !adminPage && !reduceMotion() && 'IntersectionObserver' in window
+    ? new IntersectionObserver((entries) => {
+        for (const entry of entries) if (entry.isIntersecting) {
+          entry.target.classList.add('reveal-visible');
+          riser.unobserve(entry.target);
+        }
+      }, { threshold: .08, rootMargin: '0px 0px 25px 0px' })
+    : null;
+  const RISE = 'main :is(.rise, .community-post, .supporter-card, .news-row)';
+  function rise(element) {
+    if (!riser || element.classList.contains('reveal-on-scroll')) return;
+    element.classList.add('reveal-on-scroll');
+    riser.observe(element);
+  }
+
   const selector = 'main h2, main .title-line';
   function prepare(element) {
     if (!observer || element.dataset.kineticPrepared !== undefined || element.closest('dialog,[hidden]')) return;
@@ -58,31 +74,19 @@
     if (!observer || kineticStarted) return;
     kineticStarted = true;
     document.querySelectorAll(selector).forEach(prepare);
+    document.querySelectorAll(RISE).forEach(rise);
     const main = document.querySelector('main');
     if (main) new MutationObserver((records) => {
       for (const record of records) for (const node of record.addedNodes) {
         if (node.nodeType !== Node.ELEMENT_NODE || node.classList?.contains('kinetic-inner')) continue;
-        if (node.matches?.(selector)) prepare(node);
-        node.querySelectorAll?.(selector).forEach(prepare);
+        if (node.matches(selector)) prepare(node);
+        if (node.matches(RISE)) rise(node);
+        node.querySelectorAll(selector).forEach(prepare);
+        node.querySelectorAll(RISE).forEach(rise);
       }
     }).observe(main, { childList: true, subtree: true });
   }
   if (!playIntro) startKinetic();
-
-  // Small, once-only section entrances. Native scrolling remains untouched.
-  if (!adminPage && !reduceMotion() && 'IntersectionObserver' in window) {
-    const revealObserver = new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) {
-        entry.target.classList.add('reveal-visible');
-        revealObserver.unobserve(entry.target);
-      }
-    }, { threshold: .08, rootMargin: '0px 0px 25px 0px' });
-    document.querySelectorAll('main :is(.server-info-card,.server-player-board,.wiki-faq,.rule-card,.career-card,.market-card)').forEach(element => {
-      if (element.closest('[data-reveal-scope]')) return;
-      element.classList.add('reveal-on-scroll');
-      revealObserver.observe(element);
-    });
-  }
 
   // Smooth in-page navigation remains available on the rules page, where its
   // original stylesheet disables CSS smooth scrolling to avoid scroll snapping.
