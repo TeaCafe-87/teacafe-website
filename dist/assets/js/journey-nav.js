@@ -1,4 +1,4 @@
-/* TeaCafe journey navigation, shared by the home film and the scroll-scene pages.
+/* TeaCafe journey navigation, shared by the home film, about and careers.
  *
  *   TeaJourneyNav({ stops, page?, free?, paused?, pinTopbar? }) -> { glide, go, peekTopbar, updateTopbar, gliding }
  *

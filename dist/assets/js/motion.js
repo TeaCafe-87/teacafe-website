@@ -54,8 +54,8 @@
   const selector = 'main h2, main .title-line';
   function prepare(element) {
     if (!observer || element.dataset.kineticPrepared !== undefined || element.closest('dialog,[hidden]')) return;
-    // Regions on the shared scroll-motion system (scroll-motion.js) animate there instead.
-    if (element.closest('[data-reveal-scope],[data-reveal],[data-scroll-scene]')) return;
+    // Regions that reveal their own copy.
+    if (element.closest('[data-reveal-scope],[data-reveal]')) return;
     // Keep rich text, links, and controls untouched.
     if (element.children.length || !element.textContent.trim() || element.hasAttribute('data-server-status')) return;
     const inner = document.createElement('span');

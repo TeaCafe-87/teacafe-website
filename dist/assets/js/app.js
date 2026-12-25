@@ -124,7 +124,7 @@ document.addEventListener("keydown", unlockAudio, { once: true });
    With a mouse the menu opens on a category and closes shortly after the pointer leaves the sheet; the panels
    open and close by click. Touch and keyboard toggle everything by its button. A press outside or Esc closes.
    While something is open html[data-frame-open] tells the page scripts (journey-nav.js, rules-screen.js,
-   wiki-opening.js, scroll-scene.js) to leave wheel and keys alone. */
+   wiki-opening.js) to leave wheel and keys alone. */
 const root = document.documentElement;
 const topbar = $(".topbar");
 const siteNav = $("#site-nav");
@@ -373,7 +373,7 @@ buildSegment($("#intro-seg"), onOff, localStorage.getItem("teacafe-intro-enabled
 // Later changes of day and night fade (base.css); the theme the page opens with must be styled first.
 void getComputedStyle(document.body).color;
 root.dataset.themeFade = "";
-// The home film (home-journey.js) and page scenes (scroll-scene.js) read the same key and listen for the event.
+// The home film (home-journey.js) and the page scenes read the same key and listen for the event.
 const savedTheme = localStorage.getItem("teacafe-theme");
 buildSegment($("#theme-seg"), [["auto", "自動"], ["day", "白天"], ["night", "黑夜"]], ["day", "night"].includes(savedTheme) ? savedTheme : "auto", (value) => {
   localStorage.setItem("teacafe-theme", value);
@@ -686,7 +686,7 @@ if (ruleSections.length) {
 }
 
 const motionScript = document.createElement('script');
-motionScript.src = '/assets/js/motion.js?v=20261226';
+motionScript.src = '/assets/js/motion.js?v=20261227';
 document.body.append(motionScript);
 
 /* Cursor smoke on pages without a painting: the same wisp, drawn as thin ink on the paper. Pages with a

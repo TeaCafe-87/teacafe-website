@@ -155,4 +155,5 @@ assert.match(journeyNav, /const show = engaged \|\| performance\.now\(\) < peekU
 const siteCss = readFileSync(new URL('../dist/assets/css/site.css', import.meta.url), 'utf8');
 assert.match(siteCss, /Section side menus/);
 assert.ok(!/\.sidebar a[^{]*\{[^}]*#(?:76936b|6b7168|4d783e)/.test(readFileSync(new URL('../dist/assets/css/base.css', import.meta.url), 'utf8')), 'legacy green side-menu states are back');
+assert.ok(!/scroll-snap-type:\s*y/.test(siteCss + readFileSync(new URL('../dist/assets/css/base.css', import.meta.url), 'utf8')), 'vertical scroll-snap pulls short pages back from their footer');
 console.log('Page routing, sharing, uploads, search, content management, and session checks passed.');
