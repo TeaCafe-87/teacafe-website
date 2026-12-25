@@ -9,7 +9,7 @@
 .copy-editor-layout[hidden] { display: none; }
 .copy-block-panel, .copy-edit-panel { min-width: 0; background: #fffdf5; border: 1px solid #bdc1af; padding: 18px; }
 .copy-block-panel { position: sticky; top: 90px; max-height: min(76vh, 850px); display: flex; flex-direction: column; }
-.copy-block-panel label, .copy-edit-panel label { display: grid; gap: 7px; font-weight: 700; }
+.copy-block-panel label, .copy-edit-panel label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; font-weight: 700; }
 .copy-block-panel input, .copy-edit-panel textarea { width: 100%; border: 1px solid #909884; border-radius: 0; background: white; color: #20251f; padding: 11px; }
 .copy-block-list { min-height: 160px; overflow: auto; margin-top: 12px; }
 .copy-block-list h3 { position: sticky; top: 0; z-index: 1; padding: 8px 10px; margin: 8px 0 0; background: #dfe7d9; font-size: .9rem; }
@@ -63,3 +63,4 @@
 @media (max-width: 800px) { .sections-editor-layout { grid-template-columns: 1fr; } }
 @media (max-width: 800px) { .copy-editor-layout { grid-template-columns: 1fr; } .copy-block-panel { position: static; max-height: 320px; } }
 @media (max-width: 540px) { .copy-compare, .section-change-preview { grid-template-columns: 1fr; } .copy-edit-head { flex-direction: column; } }
+.admin-copy-editor code { overflow-wrap: anywhere; }

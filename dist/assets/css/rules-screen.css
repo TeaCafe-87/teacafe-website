@@ -96,7 +96,7 @@ body.rules-page.theme-night { --rs-leaf: #39435a; --rs-wood: #4a5266; --rs-fold:
 .rules-page .is-screen .rule-list li:focus-visible { outline: none; }
 .is-screen.is-held { cursor: pointer; }
 
-.rules-page .is-portrait.is-screen .rules-heading h1 { writing-mode: horizontal-tb; font-size: 44px; }
+.rules-page .is-portrait.is-screen .rules-heading h1 { writing-mode: horizontal-tb; font-size: var(--rs-title, 44px); }
 
 /* No motion while measuring, and none at all for visitors who ask for less. */
 .rules-stage.is-still, .rules-stage.is-still *, .rules-stage.is-still *::before, .rules-stage.is-still *::after { transition: none !important; }
