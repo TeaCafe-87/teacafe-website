@@ -461,7 +461,7 @@ html[data-motion="reduced"] .intro-play .site-intro * { animation: none !importa
   --type-h3: calc(var(--fs-md) * var(--text-scale, 1));
 }
 body { background: var(--tc-paper); color: var(--tc-ink); font-family: var(--tc-sans); }
-@font-face { font-family: "TeaCafe Shufa"; src: url(/assets/fonts/teacafe-shufa.woff2?v=20261231) format("woff2"); font-display: swap; }
+@font-face { font-family: "TeaCafe Shufa"; src: url(/assets/fonts/teacafe-shufa.woff2?v=20261232) format("woff2"); font-display: swap; }
 
 /* Line breaking: headings and short labels never split a phrase (CJK breaks only at punctuation,
    overflow-wrap is the last resort); body copy avoids a lone character on its last line. */
