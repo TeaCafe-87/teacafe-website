@@ -1,0 +1,96 @@
+/* About page: one painting of a valley, walked by scrolling (about.js).
+   Title -> timeline -> the two owners -> the whole valley. about.js adds .is-scene when the scene fits;
+   without it (no JavaScript, less motion, large text, very low windows) the page is plain sections with
+   an upright timeline, over the still painting. */
+/* The paper of this painting, so the topbar and the mist melt into it. */
+body.about-page { --tc-paper: #fdefe0; }
+body.about-page.theme-night { --tc-paper: #1b2538; }
+.about { position: relative; z-index: 0; min-height: 0; overflow-x: clip; }
+.about-view { position: fixed; z-index: -1; inset: 0; overflow: hidden; background: var(--tc-paper); }
+.about-valley, .about-view canvas { position: absolute; left: 0; top: 0; }
+.about-valley { transform-origin: 0 0; will-change: transform; }
+.about-valley img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.about-view canvas { width: 100%; height: 100%; pointer-events: none; }
+.about:not(.is-scene) .about-valley { opacity: .45; } /* plain sections scroll their words over the huts */
+.about-valley .is-night { opacity: 0; }
+.theme-night .about-valley .is-night { opacity: 1; }
+html[data-theme-fade] .about-valley .is-night { transition: opacity .8s ease; }
+
+.about-page :is(h1, h2) { margin: 0; font-family: var(--tc-brush); font-weight: 400; letter-spacing: .06em; color: var(--tc-ink); }
+.about-page h1 { font-size: min(calc(clamp(52px, 6vw, 92px) * var(--text-scale, 1)), 19vw); line-height: 1.15; }
+.about-page h2 { font-size: min(calc(clamp(42px, 4.4vw, 66px) * var(--text-scale, 1)), 19vw); line-height: 1.2; }
+.about-page .about-copy p { margin: 1em 0 0; font: 500 calc(18px * var(--text-scale, 1)) / 1.95 var(--tc-sans); color: var(--tc-ink); word-break: keep-all; overflow-wrap: anywhere; }
+.about > section { position: relative; box-sizing: border-box; padding: calc(var(--tc-topbar) + 40px) var(--tc-gutter) 56px; }
+/* Paper mist behind the words: no edge, no box. */
+:is(.about-copy, .time-track li > div) { position: relative; isolation: isolate; }
+:is(.about-copy, .time-track li > div)::before { content: ""; position: absolute; z-index: -1; inset: -2.5em -3em; background: radial-gradient(closest-side, color-mix(in srgb, var(--tc-paper) 82%, transparent) 45%, transparent); pointer-events: none; }
+
+.about-close { text-align: center; }
+.about-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 28px; }
+
+/* ---------- Timeline, upright ---------- */
+.time-track { margin: 0; padding: 0; list-style: none; }
+.time-track li { padding: 0 0 40px 28px; border-left: 2px solid var(--tc-ink); outline: 0; }
+.time-track .is-ahead { border-image: linear-gradient(var(--tc-ink), transparent) 1; }
+.about-page .time-track time { display: block; font: 500 calc(17px * var(--text-scale, 1)) / 1.6 var(--tc-sans); color: var(--tc-body); }
+.about-page .time-track p { margin: .4em 0 0; max-width: 24em; white-space: normal; font: 500 calc(17px * var(--text-scale, 1)) / 1.8 var(--tc-sans); color: var(--tc-body); }
+.about-page .is-ahead h2 { color: var(--tc-muted); }
+.time-track li > div { width: max-content; max-width: 100%; }
+
+/* ---------- Owners ---------- */
+.owners { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px 12vw; margin-top: 40px; }
+.owner { position: relative; display: grid; justify-items: center; align-content: end; margin: 0; }
+.owner figcaption { text-align: center; }
+.owner b, .owner span { display: block; color: var(--tc-ink); }
+.about-page .owner b { font: 700 calc(23px * var(--text-scale, 1)) / 1.4 var(--tc-display); }
+.about-page .owner span { font: 500 calc(17px * var(--text-scale, 1)) / 1.8 var(--tc-sans); }
+/* With the figure: the name over the head, the work beside it. */
+.owner.has-skin { grid-template-columns: auto auto; column-gap: 28px; }
+.owner.has-skin figcaption { align-self: center; text-align: left; }
+.owner.has-skin b { position: absolute; bottom: calc(100% + 10px); left: 0; width: var(--skin-w); text-align: center; white-space: nowrap; }
+
+/* ---------- The Minecraft figures: 32 units tall, 16 wide. --u stays a whole number of pixels, or the texture shows seams. ---------- */
+.skin { display: none; }
+.has-skin .skin { display: block; position: relative; width: calc(var(--u) * 17); height: calc(var(--u) * 33); perspective: calc(var(--u) * 110); }
+.owner { --u: 8px; --skin-w: calc(var(--u) * 17); }
+.sk-body, .sk-head, .sk-box, .sk-face { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+.sk-body { left: 50%; top: calc(var(--u) * 8.5); }
+.sk-face { background: var(--skin) 0 0 / calc(var(--u) * 64) calc(var(--u) * 64) no-repeat; image-rendering: pixelated; -webkit-backface-visibility: hidden; backface-visibility: hidden; transform-style: flat; }
+.sk-top { filter: brightness(1.05); } .sk-right { filter: brightness(.82); } .sk-left, .sk-back { filter: brightness(.66); } .sk-bottom { filter: brightness(.5); }
+.skin::after { content: ""; position: absolute; left: 8%; right: 0; bottom: calc(var(--u) * -1.1); height: calc(var(--u) * 2.6); border-radius: 50%; background: radial-gradient(closest-side, rgb(30 26 20 / 42%), transparent); z-index: -1; }
+.theme-night .skin { filter: brightness(.5) saturate(.8); }
+html[data-theme-fade] .skin { transition: filter .8s ease; }
+
+/* ---------- The scene ---------- */
+.about.is-scene > section { min-height: 100svh; }
+.is-scene .about-open { padding-left: max(var(--tc-gutter), 54vw); }
+.is-scene .about-time { padding: 0; }
+.is-scene .time-pin { position: sticky; top: 0; height: 100svh; min-height: 520px; overflow: clip; touch-action: pan-y; } /* clip, not hidden: the browser must not scroll it on Tab */
+.is-scene .about-time[data-walks] .time-pin { cursor: grab; }
+.is-scene .about-time[data-dragging] .time-pin { cursor: grabbing; user-select: none; }
+.is-scene .time-track { position: absolute; inset: 0 auto 0 0; display: flex; width: max-content; min-width: 100%; will-change: transform; }
+.is-scene .time-track li { position: relative; flex: 1 0 clamp(300px, 40vw, 720px); padding: 0; border: 0; }
+.is-scene .time-track li > div { position: absolute; white-space: nowrap; bottom: calc(100% - 38svh + 26px); left: 24%; }
+/* One brush line. Each stop carries a stretch that leaves at the height it came in, so they join. */
+.time-line { display: none; }
+.is-scene .time-line { display: block; position: absolute; left: 0; top: calc(38svh - 20px); width: 100%; height: 40px; overflow: visible; fill: none; stroke: var(--tc-ink); stroke-width: 2.4; stroke-linecap: round; }
+.is-scene .is-ahead .time-line { -webkit-mask: linear-gradient(90deg, #000, transparent 88%); mask: linear-gradient(90deg, #000, transparent 88%); }
+.is-scene .time-track li:focus-visible h2 { text-decoration: underline var(--tc-accent) 3px; text-underline-offset: 8px; }
+.is-scene .about-owners { display: grid; grid-template-rows: auto 1fr; padding-bottom: 9svh; }
+.is-scene .owners-title { position: absolute; left: max(var(--tc-gutter), 9vw); top: 46svh; }
+.is-scene .owners { grid-row: 2; align-items: end; margin: 0 0 0 14vw; }
+.is-scene .owners:not(:has(.has-skin)) { padding-bottom: 20svh; } /* names alone stand further up the grass */
+.is-scene .about-close .about-copy { width: fit-content; margin: 0 auto; }
+
+.is-scene.is-portrait .about-open { padding-inline: var(--tc-gutter); padding-top: calc(var(--tc-topbar) + 5svh); }
+.is-scene.is-portrait .time-track li { flex-basis: 82vw; }
+.is-scene.is-portrait .time-track li > div { left: 12%; }
+.is-scene.is-portrait .owners-title { left: var(--tc-gutter); top: calc(var(--tc-topbar) + 5svh); }
+.is-scene.is-portrait .owners { flex-wrap: nowrap; justify-content: space-evenly; gap: 12px; margin: 0; }
+.is-portrait .owner.has-skin { grid-template-columns: auto; }
+.is-portrait .owner.has-skin figcaption { margin-top: 14px; text-align: center; }
+@media (max-width: 760px) {
+  .about-page .about-copy p { font-size: calc(17px * var(--text-scale, 1)); line-height: 1.85; }
+  .owner.has-skin { grid-template-columns: auto; }
+  .owner.has-skin figcaption { margin-top: 14px; text-align: center; }
+}

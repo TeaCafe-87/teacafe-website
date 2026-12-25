@@ -35,6 +35,8 @@ PATTERNS = [
     r'class="(?:ink|cta)-seal"[^>]*>(.*?)<',
     r'class="j-no"[^>]*>(.*?)<',
     r'class="ink-pass-seal"[^>]*><i>(.*?)</i>',
+    r'<li[^>]*><div>(?:<time.*?</time>)?<h2>(.*?)</h2>',   # about page: the timeline
+    r'<h2 class="owners-title"[^>]*>(.*?)</h2>',
     r'<li id="rule-\d+"><b>(.*?)</b><span>',         # rules: the titles carved on the tablet
 ]
 
