@@ -6,8 +6,9 @@ import { onRequestDelete as deleteComment } from '../functions/api/community/com
 import { onRequestGet as getReactions, onRequestPost as react } from '../functions/api/community/reactions.js';
 
 const sqlite = new DatabaseSync(':memory:');
-sqlite.exec(readFileSync(new URL('../migrations/0001_community.sql', import.meta.url), 'utf8'));
-sqlite.exec(readFileSync(new URL('../migrations/0008_community_reactions.sql', import.meta.url), 'utf8'));
+for (const file of ['0001_community', '0002_content', '0004_admin', '0008_community_reactions', '0009_featured_and_flags', '0011_forum_gallery']) {
+  sqlite.exec(readFileSync(new URL(`../migrations/${file}.sql`, import.meta.url), 'utf8'));
+}
 sqlite.prepare("INSERT INTO community_posts (id,kind,category,title,body,author_id,author_username,status,created_at,updated_at) VALUES ('post','forum','general','Test','','author','author','published','2026','2026')").run();
 sqlite.prepare("INSERT INTO community_comments (id,post_id,author_id,author_username,body,created_at) VALUES ('comment','post','author','author','Test','2026')").run();
 const DB = {

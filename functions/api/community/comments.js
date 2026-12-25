@@ -1,4 +1,4 @@
-import { json, userOrError, sameOrigin, findPublishedPost, authorFields, isOfficialUser } from '../../_lib/community.js';
+import { json, userOrError, sameOrigin, writer, findPublishedPost, authorFields, isOfficialUser } from '../../_lib/community.js';
 import { featureEnabled } from '../site-features.js';
 
 export async function onRequestGet({ request, env }) {
@@ -12,10 +12,8 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.DB) return json({ error: 'database_not_configured' }, 503);
-  if (!sameOrigin(request)) return json({ error: 'invalid_origin' }, 403);
-  const user = await userOrError(request, env);
-  if (!user) return json({ error: 'authentication_required' }, 401);
+  const { user, settled, error } = await writer(request, env);
+  if (error) return error;
   let data;
   try { data = await request.json(); } catch { return json({ error: 'invalid_json' }, 400); }
   const postId = String(data.postId || '');
@@ -26,8 +24,16 @@ export async function onRequestPost({ request, env }) {
   if (target && ['forum', 'gallery'].includes(target.kind) && !isOfficialUser(user, env) && !await featureEnabled(env, target.kind)) {
     return json({ error: 'feature_paused' }, 503);
   }
-  const recent = await env.DB.prepare('SELECT id FROM community_comments WHERE author_id=? AND created_at > ? LIMIT 1').bind(String(user.id), new Date(Date.now() - 3000).toISOString()).first();
-  if (recent) return json({ error: 'comment_rate_limited' }, 429);
+  if (!isOfficialUser(user, env)) {
+    const links = body.match(/(?:https?:\/\/)?(?:www\.|discord\.gg\/)|https?:\/\//gi)?.length || 0;
+    if (links && !settled) return json({ error: 'links_not_yet' }, 403);
+    if (links > 1) return json({ error: 'too_many_links' }, 400);
+    const ago = ms => new Date(Date.now() - ms).toISOString();
+    const recent = (await env.DB.prepare('SELECT body,created_at FROM community_comments WHERE author_id=? AND created_at > ? ORDER BY created_at DESC LIMIT 20').bind(String(user.id), ago(3600000)).all()).results || [];
+    if (recent.length >= 20) return json({ error: 'comment_hourly_limit' }, 429);
+    if (recent[0]?.created_at > ago(30000)) return json({ error: 'comment_rate_limited' }, 429);
+    if (recent.some(comment => comment.body === body)) return json({ error: 'duplicate_comment' }, 409);
+  }
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
   await env.DB.prepare('INSERT INTO community_comments (id,post_id,body,author_id,author_username,author_name,author_avatar_url,created_at) VALUES (?,?,?,?,?,?,?,?)').bind(id, postId, body, ...authorFields(user), now).run();

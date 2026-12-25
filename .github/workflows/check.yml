@@ -33,3 +33,5 @@ jobs:
           node tests/news.mjs
           node tests/commands.mjs
           node tests/legal.mjs
+          node tests/community-interactions.mjs
+          node tests/forum-gallery.mjs

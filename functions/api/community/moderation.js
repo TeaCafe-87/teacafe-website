@@ -1,4 +1,4 @@
-import { json, userOrError, sameOrigin, isOfficialUser, publicPost } from '../../_lib/community.js';
+import { json, userOrError, sameOrigin, isOfficialUser, publicPost, mediaOf, decidePost } from '../../_lib/community.js';
 
 async function officialOrError(request, env) {
   const user = await userOrError(request, env);
@@ -13,18 +13,8 @@ export async function onRequestGet({ request, env }) {
   const rows = view === 'decided'
     ? (await env.DB.prepare("SELECT * FROM community_posts WHERE status IN ('published','hidden') AND author_id <> 'teacafe-system' ORDER BY updated_at DESC LIMIT 50").all()).results || []
     : (await env.DB.prepare("SELECT * FROM community_posts WHERE status='pending' ORDER BY created_at ASC LIMIT 100").all()).results || [];
-  const ids = rows.map(row => row.id);
-  let media = [];
-  if (ids.length) {
-    media = (await env.DB.prepare(`SELECT id,post_id,mime_type,byte_size,position FROM community_media WHERE post_id IN (${ids.map(() => '?').join(',')}) ORDER BY position`).bind(...ids).all()).results || [];
-  }
-  const byPost = new Map();
-  for (const item of media) {
-    const group = byPost.get(item.post_id) || [];
-    group.push({ id: item.id, type: item.mime_type, size: item.byte_size, url: `/api/community/media/${encodeURIComponent(item.id)}` });
-    byPost.set(item.post_id, group);
-  }
-  return json({ posts: rows.map(row => publicPost(row, byPost.get(row.id) || [])), has_more: rows.length === 100 });
+  const media = await mediaOf(env, rows.map(row => row.id));
+  return json({ posts: rows.map(row => ({ ...publicPost(row, media[row.id]), status: row.status, reject_reason: row.reject_reason })), has_more: rows.length === 100 });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -37,10 +27,11 @@ export async function onRequestPost({ request, env }) {
   const id = String(input?.postId || '');
   const decision = input?.decision;
   if (!/^[0-9a-f-]{36}$/i.test(id) || !['approve', 'reject'].includes(decision)) return json({ error: 'invalid_decision' }, 400);
+  const reason = String(input?.reason || '').trim();
+  if (decision === 'reject' && (!reason || reason.length > 200)) return json({ error: 'reason_required' }, 400);
   const status = decision === 'approve' ? 'published' : 'hidden';
   // revise=true lets an official change their mind about an already-decided post.
   const guard = input?.revise === true ? "status IN ('pending','published','hidden')" : "status='pending'";
-  const result = await env.DB.prepare(`UPDATE community_posts SET status=?,updated_at=? WHERE id=? AND ${guard} AND author_id <> 'teacafe-system'`).bind(status, new Date().toISOString(), id).run();
-  if (!result.meta?.changes) return json({ error: 'post_not_pending' }, 409);
+  if (!await decidePost(env, id, status, reason, `${guard} AND author_id <> 'teacafe-system'`)) return json({ error: 'post_not_pending' }, 409);
   return json({ ok: true, status });
 }

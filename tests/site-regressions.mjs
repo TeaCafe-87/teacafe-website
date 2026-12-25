@@ -11,7 +11,7 @@ import { onRequestGet as publicPass } from '../functions/api/pass/summary.js';
 import { onRequestGet as serverStatus } from '../functions/api/server/status.js';
 
 const db = new DatabaseSync(':memory:');
-for (const filename of ['0001_community.sql', '0002_content.sql', '0004_admin.sql', '0005_supporters.sql', '0010_news.sql']) {
+for (const filename of ['0001_community.sql', '0002_content.sql', '0004_admin.sql', '0005_supporters.sql', '0010_news.sql', '0009_featured_and_flags.sql', '0011_forum_gallery.sql']) {
   db.exec(readFileSync(new URL(`../migrations/${filename}`, import.meta.url), 'utf8'));
 }
 const DB = {
@@ -24,7 +24,7 @@ const DB = {
     });
     return { ...bind([]), bind: (...values) => bind(values) };
   },
-  batch: async statements => { for (const statement of statements) await statement.run(); }
+  batch: async statements => { const results = []; for (const statement of statements) results.push(await statement.run()); return results; }
 };
 const objects = new Map();
 const env = {

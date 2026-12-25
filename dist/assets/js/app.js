@@ -12,7 +12,7 @@ const SITE_NAV = [
   ["遊戲百科", [["百科全書", "/wiki"], ["職業指南", "/careers"], ["月映茶行", "/market"]]],
   ["玩家社群", [["公告", "/news"], ["玩家論壇", "/forum"], ["玩家相冊", "/gallery"], ["感謝支持", "/supporters"]]],
 ];
-const herePath = location.pathname.replace(/^\/news\/.+/, "/news").replace(/(\/index)?\.html$/, "").replace(/(.)\/$/, "$1") || "/";
+const herePath = location.pathname.replace(/^\/(news|forum|gallery)\/.+/, "/$1").replace(/(\/index)?\.html$/, "").replace(/(.)\/$/, "$1") || "/";
 // .ink-link + .ink-mark: the one selection effect, see the frame section of site.css.
 const mark = (content) => `<span class="ink-mark">${content}</span>`;
 const pageLink = ([label, href]) => `<a class="ink-link" href="${href}"${href === herePath ? ' aria-current="page"' : ""}>${mark(label)}</a>`;
