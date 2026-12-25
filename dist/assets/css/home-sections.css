@@ -83,20 +83,6 @@ body.ink-home .online-player-head { width: 36px; height: 36px; border: 1px solid
 
 /* ---------- News (markup comes from app.js loadNews) ---------- */
 .news-list { display: grid; gap: 12px; }
-body.ink-home .news-list .notice-row {
-  display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
-  background: var(--j-paper); border: 1px solid var(--j-hair); border-radius: 6px;
-  padding: clamp(20px, 2.2vw, 28px); width: auto; margin: 0;
-}
-body.ink-home .news-list .notice-row > time { grid-column: 1 / -1; color: var(--j-ink-soft); font: 600 13px / 1 ui-monospace, Menlo, monospace; letter-spacing: .04em; }
-body.ink-home .news-list .notice-row > div { min-width: 0; }
-body.ink-home .news-list .notice-row h3 { margin: 0 0 6px; }
-body.ink-home .news-list .notice-row p { margin: 0; color: var(--j-ink-soft); line-height: 1.75; font-size: 15px; }
-body.ink-home .news-list .notice-row .mc-button {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 2px solid var(--j-ink); border-radius: 999px;
-  background: #fff; color: var(--j-ink); box-shadow: none; text-shadow: none; font-weight: 700; font-size: 15px; text-decoration: none; white-space: nowrap;
-}
-body.ink-home .news-list .notice-row .mc-button:hover { background: var(--j-ink); color: #fff; }
 
 /* ---------- Gallery preview ---------- */
 .gallery-preview { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -151,9 +137,8 @@ body.ink-home .news-list .notice-row .mc-button:hover { background: var(--j-ink)
   .feature-lead { grid-column: auto; }
   .home-strip .strip-row { grid-template-columns: 1fr 1fr; }
   .home-strip .strip-wide, .home-strip .strip-ip { grid-column: 1 / -1; }
-  body.ink-home .news-list .notice-row { grid-template-columns: 1fr; align-items: start; }
-  body.ink-home .news-list .notice-row .mc-button { justify-self: start; }
-  body.ink-home .section-head-row { align-items: start; }
+
+body.ink-home .section-head-row { align-items: start; }
 }
 
 /* ---------- Featured wall: tilted 3-column waterfall of admin-picked photos ---------- */

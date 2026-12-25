@@ -257,7 +257,7 @@
     const list = [0, ...blocks().flatMap(rest), maxY()];
     return list.map((y) => clamp(Math.round(y), 0, maxY())).filter((y, i, a) => i === 0 || y > a[i - 1] + 8);
   }
-  // Gestures, glides and the topbar: journey-nav.js (shared with the scroll-scene pages).
+  // Gestures, glides and the topbar: journey-nav.js (shared with the other scenes).
   const nav = window.TeaJourneyNav({
     stops,
     free(dir) {   // inside a scene taller than the screen: how far it may scroll before the next one
