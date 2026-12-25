@@ -124,7 +124,7 @@ document.addEventListener("keydown", unlockAudio, { once: true });
    With a mouse the menu opens on a category and closes shortly after the pointer leaves the sheet; the panels
    open and close by click. Touch and keyboard toggle everything by its button. A press outside or Esc closes.
    While something is open html[data-frame-open] tells the page scripts (journey-nav.js, rules-screen.js,
-   wiki-opening.js, scroll-scene.js) to leave wheel and keys alone. */
+   wiki-opening.js) to leave wheel and keys alone. */
 const root = document.documentElement;
 const topbar = $(".topbar");
 const siteNav = $("#site-nav");
@@ -373,7 +373,7 @@ buildSegment($("#intro-seg"), onOff, localStorage.getItem("teacafe-intro-enabled
 // Later changes of day and night fade (base.css); the theme the page opens with must be styled first.
 void getComputedStyle(document.body).color;
 root.dataset.themeFade = "";
-// The home film (home-journey.js) and page scenes (scroll-scene.js) read the same key and listen for the event.
+// The home film (home-journey.js) and the page scenes read the same key and listen for the event.
 const savedTheme = localStorage.getItem("teacafe-theme");
 buildSegment($("#theme-seg"), [["auto", "自動"], ["day", "白天"], ["night", "黑夜"]], ["day", "night"].includes(savedTheme) ? savedTheme : "auto", (value) => {
   localStorage.setItem("teacafe-theme", value);
@@ -686,12 +686,14 @@ if (ruleSections.length) {
 }
 
 const motionScript = document.createElement('script');
-motionScript.src = '/assets/js/motion.js?v=20261226';
+motionScript.src = '/assets/js/motion.js?v=20261228';
 document.body.append(motionScript);
 
 /* Cursor smoke on pages without a painting: the same wisp, drawn as thin ink on the paper. Pages with a
    painting load ink-fluid.js themselves; a page with its own opaque ground places [data-page-ink] on it. */
-if (matchMedia("(hover: hover) and (pointer: fine)").matches && !document.body.classList.contains("moderation-page") && !document.querySelector('script[src*="ink-fluid.js"]')) {
+// Decided once the page is parsed: the page's own ink-fluid.js tag comes after this file's.
+addEventListener("DOMContentLoaded", () => {
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches || document.body.classList.contains("moderation-page") || document.querySelector('script[src*="ink-fluid.js"]')) return;
   const paper = document.querySelector("[data-page-ink]") || document.querySelector("main")?.appendChild(document.createElement("canvas"));
   const script = document.createElement("script");
   script.src = "/assets/js/ink-fluid.js?v=20261226";
@@ -709,4 +711,4 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches && !document.body.c
     addEventListener("scroll", () => smoke?.reset(), { passive: true, capture: true });
   };
   if (paper) { paper.classList.add("page-ink"); paper.setAttribute("aria-hidden", "true"); document.body.append(script); }
-}
+});

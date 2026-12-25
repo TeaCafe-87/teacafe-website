@@ -20,7 +20,7 @@ assert.match(js, /if \(!mouse\.matches\) return null/); assert.match(js, /e\.poi
 assert.match(js, /attributeFilter: \['data-motion'\]/); assert.match(js, /if \(reduced\(\)\) stop\(\)/);
 // One list of places that make no smoke, for every page.
 for (const off of ['a', 'button', 'input', 'dialog', 'p', 'li', '.topbar', '.pop-panel', '.site-footer']) assert.ok(js.match(/EXCLUDE = '([^']+)'/)[1].split(', ').includes(off), `no smoke over ${off}`);
-assert.ok(!/exclude:/.test(read('assets/js/scroll-scene.js') + read('assets/js/home-journey.js') + read('assets/js/rules-screen.js')));
+assert.ok(!/exclude:/.test(read('assets/js/careers.js') + read('assets/js/home-journey.js') + read('assets/js/rules-screen.js')));
 // The picture is the film plus the live overlay, so the waterfall and birds are carried too.
 assert.match(js, /uOverlay/);
 assert.match(js, /upload\(tex\.overlay, live, true\)/, 'the overlay is premultiplied');
@@ -41,11 +41,10 @@ assert.ok(order.every((i) => i > 0) && order[0] < order[1] && order[1] < order[2
 const rules = read('rules.html'), layers = ['data-rules-lake', 'data-rules-smoke', 'data-rules-petals', 'ink-fluid.js', 'rules-screen.js'].map((f) => rules.indexOf(f));
 assert.ok(layers.every((v, i) => v > 0 && (!i || v > layers[i - 1])));
 assert.match(read('assets/js/rules-screen.js'), /active: \(\) => G && phase === 'read'/);
-// Day and night fade: the home film under its last picture, day-only scenes by their filter.
+// Day and night fade: the home film under its last picture.
 assert.match(read('assets/js/home-journey.js'), /held: \(\) => \(holding\(\) \? held : null\)/);
 assert.match(css, /\.journey-held\.is-leaving \{ opacity: 0; transition: opacity \.8s/);
-assert.match(read('assets/css/scroll-scene.css'), /:is\(\.scroll-scene-poster, \.scroll-scene-fluid\) \{ transition: filter \.8s ease; \}\nhtml\[data-theme-fade\] \.scroll-scene-media \{ transition: opacity \.5s ease, filter \.8s ease; \}/, 'the three layers fade in step');
-// On scroll-scene pages the smoke lies over the film, so night must dim it with the film.
-assert.match(read('assets/css/scroll-scene.css'), /theme-night[^{]*\.scroll-scene-media[^{]*\.scroll-scene-fluid[^{]*\{ filter: brightness/, 'night dims the ink layer too');
 assert.ok(!html.includes('hero-ink'), 'the old hero-ink effect is replaced by the fluid');
+// app.js adds its own canvas only after parsing, or pages with a painting would run two.
+assert.match(read('assets/js/app.js'), /addEventListener\("DOMContentLoaded", \(\) => \{\n[^\n]*ink-fluid\.js[^\n]*return;/);
 console.log('Cursor smoke pipeline, sources, fallbacks and load order passed.');

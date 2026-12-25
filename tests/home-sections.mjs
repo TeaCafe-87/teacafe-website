@@ -25,7 +25,7 @@ assert.ok(!app.includes('loadNews') && read('news.html').includes('/assets/js/ne
 
 // Hero: title only, trimmed tagline, no scroll cue, no kicker; the copy action is the seal pass.
 assert.match(html, /<h1 class="ink-title">茶咖暖居<\/h1>/);
-assert.match(html, /<p class="ink-sub">一個以休閒、生存、寵物、農作、釣魚與社交為主的原味生存伺服器<\/p>/);
+assert.match(html, /<p class="ink-sub">一個以休閒、生存、寵物、農作、釣魚與社交為主的(<wbr>)?原味生存伺服器<\/p>/);
 assert.ok(!html.includes('ink-scroll-cue') && !html.includes('ink-kicker') && !html.includes('複製 IP'));
 assert.equal((html.match(/class="ink-pass" type="button" data-copy="SERVER_IP" data-stamp/g) || []).length, 2);
 assert.match(js, /\[data-stamp\]/);
