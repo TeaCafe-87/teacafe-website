@@ -115,3 +115,9 @@ html[data-theme-fade] .skin { transition: filter .8s ease; }
   .owner.has-skin { grid-template-columns: auto; }
   .owner.has-skin figcaption { margin-top: 14px; text-align: center; }
 }
+/* The smallest phones: the opening words end above the roof. */
+@media (max-width: 760px) and (max-height: 700px) and (orientation: portrait) {
+  .is-scene .about-open { padding-top: calc(var(--tc-topbar) + 8px) !important; }
+  .about-page .about-open h1 { font-size: calc(42px * var(--text-scale, 1)); }
+  .about-page .about-open .about-copy p { margin-top: .6em; font-size: calc(15.5px * var(--text-scale, 1)); line-height: 1.6; }
+}
