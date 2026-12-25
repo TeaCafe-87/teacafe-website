@@ -19,4 +19,7 @@ const email = read('dist/assets/js/app.js').match(/SUPPORT_EMAIL = "([^"]+)"/)[1
 const shown = html.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g);
 assert.ok(shown.length >= 3 && shown.every((address) => address === email), 'legal.html shows the footer address');
 
+// Links to a document that is still hidden must reach the browser, or hashchange never shows it.
+assert.match(read('dist/assets/js/motion.js'), /!target \|\| target\.closest\('\[hidden\]'\)\) return;\s+event\.preventDefault/);
+
 console.log('legal: PASS');
