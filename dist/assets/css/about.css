@@ -27,6 +27,7 @@ html[data-theme-fade] .about-plate .is-night { transition: opacity .8s ease, vis
 :is(.about-copy, .time-words) { position: relative; isolation: isolate; }
 :is(.about-copy, .time-words)::before { content: ""; position: absolute; z-index: -1; inset: -2.5em -3em; background: radial-gradient(closest-side, color-mix(in srgb, var(--tc-paper) 82%, transparent) 45%, transparent); pointer-events: none; }
 
+.theme-night .time-words::before { opacity: .3; } /* the night sky is bluer than the paper: a full patch shows its edge */
 .about-close { text-align: center; }
 .about-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 28px; }
 
