@@ -31,3 +31,6 @@
 }
 /* No film yet (data-scene-blank): the wash only exists to lift copy off the picture. */
 .careers-scene[data-scene-blank] :is(.career-picker, .career-act)::before { content: none; }
+/* The upright title is seven characters (about 8.2em); cap it by the height left under the topbar so its last one stays on screen. */
+.careers-scene:not(.is-static) .scroll-scene-copy h1 { --title-fit: calc((93svh - 120px) / 8.4); font-size: min(clamp(50px, 5.4vw, 90px) * var(--text-scale, 1), var(--title-fit)) !important; }
+@media (max-width: 900px) { .careers-scene:not(.is-static) .scroll-scene-copy h1 { font-size: min(clamp(44px, 13vw, 64px) * var(--text-scale, 1), var(--title-fit)) !important; } }
