@@ -8,7 +8,7 @@ const page = pathPage.includes('.') ? pathPage : `${pathPage}.html`;
 const DISCORD_INVITE = "https://discord.gg/FHCSjfD9Fq";
 const SUPPORT_EMAIL = "support@teacafe.xyz";
 const SITE_NAV = [
-  ["探索暖居", [["首頁", "/"], ["規則", "/rules"]]],
+  ["探索暖居", [["首頁", "/"], ["規則", "/rules"], ["關於我們", "/about"]]],
   ["遊戲百科", [["百科全書", "/wiki"], ["職業指南", "/careers"], ["月映茶行", "/market"]]],
   ["玩家社群", [["公告", "/news"], ["玩家論壇", "/forum"], ["玩家相冊", "/gallery"], ["感謝支持", "/supporters"]]],
 ];
