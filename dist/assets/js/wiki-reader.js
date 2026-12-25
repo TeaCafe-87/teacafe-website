@@ -4,7 +4,8 @@
  * search engines read from top to bottom. Search reads the live page at query time, so texts edited in the
  * admin (site-copy-public.js), admin sections and live entries (/api/wiki/entries, app.js) are always included.
  *
- * One chapter shows at a time. #<chapter>, #<entry> and #search are real addresses: they can be shared, and
+ * The open book stays put and its right leaf scrolls; on one leaf (phones, low windows) the page scrolls.
+ * One chapter shows at a time, and a leaf turns between chapters. #<chapter>, #<entry> and #search are real addresses: they can be shared, and
  * Back and Forward walk through them; each step remembers how far it was scrolled.
  *   /  or  Ctrl/Cmd K   search
  *
@@ -50,6 +51,10 @@
   }
   const headsOf = (c) => [...c.querySelectorAll('.wiki-entry > h3')];
   panel.querySelectorAll('h2, h3').forEach((h) => (h.tabIndex = -1));
+  book.classList.add('is-ready');
+  panel.tabIndex = -1;
+  const spread = () => getComputedStyle(panel).overflowY === 'auto';
+  const scroller = () => (spread() ? panel : document.scrollingElement);
 
   // ---- images: lazy, never stretched, enlarge on click, alt text if the file fails
   panel.querySelectorAll('.wiki-figure img, .wiki-gallery img').forEach((img) => {
@@ -165,9 +170,10 @@
     const node = id && document.getElementById(id), chapter = node && chapters.find((c) => c.contains(node));
     return chapter ? { chapter, node: node.nodeName === 'H2' ? null : node } : null;
   }
-  const topOf = (node) => node.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(node).scrollMarginTop);
+  const offset = (node) => node.getBoundingClientRect().top + (spread() ? panel.scrollTop - panel.getBoundingClientRect().top : scrollY);
+  const topOf = (node) => offset(node) - parseFloat(getComputedStyle(node).scrollMarginTop);
   // On a phone the contents sit above the text, so a new chapter starts at the text.
-  const start = () => (panel.getBoundingClientRect().top + scrollY > innerHeight * .3 ? topOf(panel) : 0);
+  const start = () => (!spread() && offset(panel) > innerHeight * .3 ? topOf(panel) : 0);
   function render(to) {
     view = to?.search ? 'search' : 'chapter';
     if (to?.chapter) current = to.chapter;
@@ -190,20 +196,21 @@
   function settle(to, { y, smooth = false, focus = false } = {}) {
     const node = to?.node, behavior = smooth && !reduced() ? 'smooth' : 'instant';
     if (node?.nodeName === 'DETAILS') node.open = true;
-    scrollTo({ top: y ?? (node ? topOf(node) : start()), behavior });
+    if (spread()) scrollTo({ top: 0, behavior: 'instant' });
+    scroller().scrollTo({ top: y ?? (node ? topOf(node) : start()), behavior });
     if (node && y == null) {
       clearTimeout(flash); panel.querySelectorAll('.is-target').forEach((n) => n.classList.remove('is-target'));
       node.classList.add('is-target'); flash = setTimeout(() => node.classList.remove('is-target'), 2400);
     }
     if (focus) { const h = node || current.querySelector('h2'); if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus({ preventScroll: true }); }
   }
-  const keep = () => history.replaceState({ ...history.state, y: scrollY }, '');
+  const keep = () => history.replaceState({ ...history.state, y: scroller().scrollTop }, '');
   function go(hash, state = {}) {
     const to = find(hash), same = view === 'chapter' && to.chapter === current;
     keep();
     if (hash === location.hash) history.replaceState({ ...history.state, y: undefined }, ''); else history.pushState(state, '', hash);
-    render(to);
-    settle(to, { smooth: same, focus: !to.search });
+    const show = () => { render(to); settle(to, { smooth: same, focus: !to.search }); };
+    if (view === 'chapter' && to.chapter && !same) turn(chapters.indexOf(to.chapter) > chapters.indexOf(current), show); else show();
   }
   function typed() {
     window.TeaWikiOpening?.finish();
@@ -213,7 +220,7 @@
     else history.replaceState({ ...history.state, q, scope: '' }, '');
     const changed = view !== 'search';
     render({ search: true });
-    if (changed) scrollTo({ top: 0, behavior: 'instant' });
+    if (changed) scroller().scrollTo({ top: 0, behavior: 'instant' });
   }
   input.addEventListener('input', typed);
   input.closest('form').addEventListener('submit', (e) => {
@@ -251,14 +258,91 @@
   // ---- the entry being read is marked in the contents
   function spy() {
     const tab = tabs.find((t) => t.li.classList.contains('is-open')); if (!tab) return;
-    const at = headsOf(current).findLastIndex((h) => h.getBoundingClientRect().top < innerHeight * .4);
+    const heads = headsOf(current), box = scroller();
+    let at = box.scrollTop < 40 ? 0 : heads.findLastIndex((h) => h.getBoundingClientRect().top < innerHeight * .4);
+    // The last entries cannot reach the top: at the end of the text, mark the one that was asked for, else the last.
+    if (box.scrollTop > 0 && box.scrollTop + box.clientHeight > box.scrollHeight - 4) {
+      const asked = heads.indexOf(find(location.hash)?.node);
+      at = heads[asked]?.getBoundingClientRect().top > 0 ? asked : heads.length - 1;
+    }
     [...tab.list.children].forEach((li, i) => li.firstChild.toggleAttribute('data-current', i === Math.max(0, at)));
   }
   let queued = 0, rest = 0;
-  addEventListener('scroll', () => {
+  document.addEventListener('scroll', () => {
     queued ||= requestAnimationFrame(() => { queued = 0; spy(); });
     clearTimeout(rest); rest = setTimeout(keep, 200);                // for a reload: too late to save while the page is leaving
-  }, { passive: true });
+  }, { passive: true, capture: true });
+
+  // ---- the open book: the wheel turns the text wherever the pointer is, and reading to the end stops there;
+  // the footer takes one more scroll of its own
+  let wheeled = 0, bumped = false, through = false;
+  book.addEventListener('wheel', (e) => {
+    if (!spread() || e.ctrlKey || !e.deltaY) return;
+    const fresh = e.timeStamp - wheeled > 350; wheeled = e.timeStamp;
+    if (e.deltaY < 0) { bumped = through = false; if (scrollY > 0) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); return; } }
+    const down = e.deltaY > 0, side = e.target.closest('.wiki-contents');
+    if (down && panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 2) {
+      if (fresh) through = bumped;
+      bumped = true;
+      if (!through && e.cancelable) e.preventDefault();
+      return;
+    }
+    bumped = through = false;
+    if (!side || (down ? side.scrollTop + side.clientHeight < side.scrollHeight - 2 : side.scrollTop > 0)) return;
+    e.preventDefault();
+    const by = e.deltaY * (e.deltaMode ? 40 : 1);
+    panel.scrollBy({ top: by, behavior: Math.abs(by) > 60 && !reduced() ? 'smooth' : 'instant' });
+  }, { passive: false });
+  // Arrow keys, Page Down and Space scroll the text without a click into it first.
+  addEventListener('keydown', (e) => { if (e.target === document.body && spread()) panel.focus({ preventScroll: true }); }, true);
+
+  // ---- turning a leaf: pictures of the page before and after, on a sheet of strips so that the paper bends
+  const STRIPS = 8, TURN = 900;
+  let sheet = null;
+  function picture() {
+    const copy = book.cloneNode(true), at = book.getBoundingClientRect();
+    copy.querySelectorAll('[hidden]').forEach((n) => n.remove());
+    copy.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+    copy.removeAttribute('id');
+    const tops = [panel.scrollTop, book.querySelector('.wiki-contents').scrollTop];
+    // One narrow window onto the picture, `x` pixels from the left edge of the book.
+    return (x, width, cls) => {
+      const face = el('div', `wiki-face ${cls}`), page = copy.cloneNode(true);
+      face.style.width = `${width}px`;
+      Object.assign(page.style, { position: 'absolute', left: `${-x}px`, top: `${at.top}px`, width: `${at.width}px`, height: `${at.height}px` });
+      face.append(page, el('i'));
+      face.settle = () => { page.querySelector('.content-panel').scrollTop = tops[0]; page.querySelector('.wiki-contents').scrollTop = tops[1]; };
+      return face;
+    };
+  }
+  function turn(forward, change) {
+    sheet?.remove(); sheet = null;
+    if (reduced() || document.hidden || document.documentElement.classList.contains('wiki-opening-on')) { change(); return; }
+    const old = picture(); change();
+    const now = picture(), two = spread(), all = book.clientWidth, width = two ? all / 2 : all, strip = width / STRIPS;
+    const right = forward ? old : now, left = forward ? now : old, faces = [];
+    const keep = (face) => { faces.push(face); return face; };
+    sheet = el('div', 'wiki-sheet'); sheet.inert = true; sheet.setAttribute('aria-hidden', 'true');
+    if (!forward) { const under = keep(old(all - width, width, 'wiki-under')); under.style.left = `${all - width}px`; sheet.append(under); }
+    const shadow = el('b'); shadow.style.left = `${all - width}px`; sheet.append(shadow);
+    const time = { duration: TURN, easing: 'linear', fill: 'both', direction: forward ? 'normal' : 'reverse' };
+    let parent = sheet;
+    for (let i = 0; i < STRIPS; i++) {
+      const part = el('div', 'wiki-strip'); part.style.left = `${i ? strip : all - width}px`;
+      const back = two ? left(width - (i + 1) * strip, strip + 1, 'is-back') : el('div', 'wiki-face is-back wiki-blank');
+      back.style.width = `${strip + 1}px`;
+      part.append(keep(right(all - width + i * strip, strip + 1, '')), back); if (two) faces.push(back);
+      // The free edge leads on the way up and trails on the way down.
+      part.animate(i ? [0, -9, 0, 8, 0].map((a) => ({ transform: `rotateY(${a}deg)`, easing: 'ease-in-out' }))
+        : [{ transform: 'rotateY(0deg)', easing: 'cubic-bezier(.5, 0, .4, 1)' }, { transform: 'rotateY(-180deg)' }], time);
+      parent.append(part); parent = part;
+    }
+    book.after(sheet);
+    faces.forEach((face) => face.settle());
+    sheet.querySelectorAll('.wiki-face > i, b').forEach((n) => n.animate({ opacity: [0, 1, 0] }, time));
+    const mine = sheet; shadow.getAnimations()[0].finished.then(() => { mine.remove(); if (sheet === mine) sheet = null; }, () => {});
+  }
+
   // Texts edited in the admin arrive later: refresh the names, and the results if they are showing.
   let late = 0;
   new MutationObserver((records) => {
