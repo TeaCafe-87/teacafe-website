@@ -22,7 +22,7 @@ assert.match(gate, /theme-night/);
 assert.match(js, /teaIntro\.go\(\)/);
 assert.match(read('assets/css/site.css'), /body:not\(\.intro-play\) \.site-intro, body:not\(\.intro-play\) \.site-intro \* \{ animation: none !important; \}/);
 assert.match(read('assets/css/site.css'), /tea-intro-ring-erase 1\.5s linear \.30s/, 'the ring erases over the side lines\' exact window');
-for (const page of ['rules', 'news', 'wiki', 'forum', 'gallery', 'supporters', 'careers', 'market', 'index']) {
+for (const page of ['rules', 'news', 'wiki', 'forum', 'gallery', 'supporters', 'careers', 'market', 'about', 'index']) {
   assert.ok(read(`${page}.html`).includes('/assets/js/intro-gate.js'), `${page}: intro gate`);
 }
 // Gate behaviour, run against a stub page: once per tab, never after a shared deep link, night on every page.

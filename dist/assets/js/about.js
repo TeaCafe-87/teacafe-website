@@ -8,7 +8,7 @@
   // timeline. A window can never show more than the picture has: `wide` is a cap, `tall` a share of what fits.
   const WIDE = { open: [.42, .40, .84], time: [.56, .44, .66], walk: [.64, .44, .66], owners: [.42, .74, .62], close: [.50, .40, 1] };
   const DEEP = { owners: .55, close: .8 };   // on squarer windows, at most this much of its height: grass under the owners, sky behind the words
-  const TALL = { open: [.20, .375, .75], time: [.32, .45, .88], walk: [.46, .45, .88], owners: [.33, .95, .62], close: [.80, .475, .75] };
+  const TALL = { open: [.20, .375, .75], time: [.32, .45, .88], walk: [.46, .45, .88], owners: [.33, .95, .75], close: [.80, .475, .75] };
 
   const main = document.querySelector('[data-about]');
   if (!main) return;
@@ -34,7 +34,7 @@
     main.classList.toggle('is-scene', scene); main.classList.toggle('is-portrait', tall);
     // Whole pixels per skin unit; two figures side by side on a phone.
     main.style.setProperty('--u', '');
-    const unit = clamp(Math.floor(Math.min(V * (tall ? .28 : .4) / 33, W * (tall ? .4 : .2) / 17)), 4, 14);
+    const unit = clamp(Math.floor(Math.min(V * (tall ? .24 : .4) / 33, W * (tall ? .4 : .2) / 17)), 4, 14);
     for (const el of main.querySelectorAll('.owner')) el.style.setProperty('--u', `${unit}px`);
     travel = scene ? Math.max(0, track.scrollWidth - pin.clientWidth) : 0;
     time.style.height = travel ? `calc(100svh + ${travel}px)` : '';
@@ -182,7 +182,7 @@
     addEventListener('pointermove', (e) => {
       if (!seen || e.pointerType === 'touch' || reduced()) return;
       const r = el.getBoundingClientRect();
-      look(clamp((e.clientX - r.left - r.width / 2) / innerWidth * 130, -60, 60), clamp((r.top + r.height * .2 - e.clientY) / innerHeight * 70, -32, 32));
+      look(clamp((e.clientX - r.left - r.width / 2) / innerWidth * 130, -60, 60), clamp((r.top + r.height * .2 - e.clientY) / innerHeight * 70, -24, 24));
     }, { passive: true });
     root.addEventListener('pointerleave', () => look(0, 0));
     new IntersectionObserver(([entry]) => {
@@ -193,7 +193,9 @@
     }).observe(el);
     turnTo();
   }
-  for (const el of main.querySelectorAll('[data-skin]')) { // without its picture an owner is a name and what they do
+  // <div class="skin" data-skin="/assets/skins/name.png" [data-slim] aria-hidden="true"></div> before a figcaption adds
+  // the figure (64x64 skin file). Without it an owner is a name and what they do.
+  for (const el of main.querySelectorAll('[data-skin]')) {
     const img = new Image(); img.src = el.dataset.skin;
     img.decode().then(() => { mount(el); measure(); }, () => {});
   }

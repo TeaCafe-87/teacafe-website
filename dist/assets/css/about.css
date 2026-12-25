@@ -11,12 +11,13 @@ body.about-page.theme-night { --tc-paper: #1b2538; }
 .about-valley { transform-origin: 0 0; will-change: transform; }
 .about-valley img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .about-view canvas { width: 100%; height: 100%; pointer-events: none; }
+.about:not(.is-scene) .about-valley { opacity: .45; } /* plain sections scroll their words over the huts */
 .about-valley .is-night { opacity: 0; }
 .theme-night .about-valley .is-night { opacity: 1; }
 html[data-theme-fade] .about-valley .is-night { transition: opacity .8s ease; }
 
 .about-page :is(h1, h2) { margin: 0; font-family: var(--tc-brush); font-weight: 400; letter-spacing: .06em; color: var(--tc-ink); }
-.about-page h1 { font-size: calc(clamp(52px, 6vw, 92px) * var(--text-scale, 1)); line-height: 1.15; }
+.about-page h1 { font-size: min(calc(clamp(52px, 6vw, 92px) * var(--text-scale, 1)), 19vw); line-height: 1.15; }
 .about-page h2 { font-size: min(calc(clamp(42px, 4.4vw, 66px) * var(--text-scale, 1)), 19vw); line-height: 1.2; }
 .about-page .about-copy p { margin: 1em 0 0; font: 500 calc(18px * var(--text-scale, 1)) / 1.95 var(--tc-sans); color: var(--tc-ink); word-break: keep-all; overflow-wrap: anywhere; }
 .about > section { position: relative; box-sizing: border-box; padding: calc(var(--tc-topbar) + 40px) var(--tc-gutter) 56px; }
@@ -78,6 +79,7 @@ html[data-theme-fade] .skin { transition: filter .8s ease; }
 .is-scene .about-owners { display: grid; grid-template-rows: auto 1fr; padding-bottom: 9svh; }
 .is-scene .owners-title { position: absolute; left: max(var(--tc-gutter), 9vw); top: 46svh; }
 .is-scene .owners { grid-row: 2; align-items: end; margin: 0 0 0 14vw; }
+.is-scene .owners:not(:has(.has-skin)) { padding-bottom: 20svh; } /* names alone stand further up the grass */
 .is-scene .about-close .about-copy { width: fit-content; margin: 0 auto; }
 
 .is-scene.is-portrait .about-open { padding-inline: var(--tc-gutter); padding-top: calc(var(--tc-topbar) + 5svh); }
