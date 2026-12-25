@@ -161,9 +161,8 @@ body.ink-home .scroll-paper .online-player-heads {
   padding: 12px 16px;
 }
 body.ink-home .scroll-paper .online-player-heads:empty { display: none; }
-.player-head { display: grid; justify-items: center; gap: 4px; margin: 0; }
+.player-head { margin: 0; }
 body.ink-home .player-head .online-player-head { width: 40px; height: 40px; border-radius: 3px; image-rendering: pixelated; border: 0; }
-.player-head figcaption { max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 11px/1.2 var(--tc-sans); color: var(--j-ink-soft); }
 .scroll-empty { display: none; box-sizing: border-box; width: calc(100cqw - 24px); margin: 0; padding: 22px 18px; font: 400 calc(17px * var(--text-scale, 1)) / 1.5 var(--tc-display); letter-spacing: .12em; color: var(--j-ink-soft); }
 .online-player-heads:empty + .scroll-empty { display: block; }
 @media (prefers-reduced-motion: reduce) { .player-scroll-body { transition: none; } }

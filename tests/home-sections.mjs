@@ -40,6 +40,9 @@ assert.ok(!/pass\.addEventListener\('click'/.test(js));
 assert.equal((html.match(/data-server-address/g) || []).length, 4);
 assert.match(app, /online \? "玩家名單暫無法取得"/);
 
+// 此刻在山中 shows heads only, never player names.
+assert.ok(!/player\.name/.test(app), 'no player names on the page');
+
 // Featured wall: same-origin media only, text set as text (never innerHTML).
 assert.match(js, /const MEDIA_PREFIX = '\/api\/community\/media\/'/);
 assert.ok(js.indexOf('const MEDIA_PREFIX') < js.indexOf('startsWith(MEDIA_PREFIX)'), 'declare the media prefix before the featured wall uses it');

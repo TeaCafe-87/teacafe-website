@@ -417,17 +417,12 @@ function renderPlayerScroll(state, players = [], online = 0) {
     const image = document.createElement("img");
     image.className = "online-player-head";
     image.src = `https://mc-heads.net/avatar/${encodeURIComponent(player.uuid)}/40`;
-    image.alt = player.name ? `${player.name} 的頭像` : "玩家頭像";
+    image.alt = "玩家頭像"; // heads only: no player names on the page, not even while a picture is missing
     image.width = 40;
     image.height = 40;
     image.loading = "lazy";
     image.decoding = "async";
     figure.append(image);
-    if (player.name) {
-      const caption = document.createElement("figcaption");
-      caption.textContent = player.name;
-      figure.append(caption);
-    }
     return figure;
   }));
   if (!scroll) return;
