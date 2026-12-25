@@ -149,6 +149,8 @@ assert.ok(!/\["[^"]+", "\/(?:careers|wiki)#/.test(musicScript), 'the topbar must
 assert.match(musicScript, /tuckTimer = setTimeout\(\(\) => \{ if \(engaged\(\)\) tuckSoon\(\); else topbar\.classList\.add\('topbar-hidden'\)/);
 assert.match(musicScript, /if \(revealed\(\)\) tuckSoon\(\);/);
 assert.ok(!/engaged = \(\) => [^\n]*:(?:hover|focus-within)/.test(musicScript), 'hover and focus left by a click must not hold the topbar');
+const journeyNav = readFileSync(new URL('../dist/assets/js/journey-nav.js', import.meta.url), 'utf8');
+assert.match(journeyNav, /const show = engaged \|\| performance\.now\(\) < peekUntil;/, 'the first screen must not pin the topbar either');
 // The Wiki catalogue and the forum topics share one side-menu component.
 const siteCss = readFileSync(new URL('../dist/assets/css/site.css', import.meta.url), 'utf8');
 assert.match(siteCss, /Section side menus/);
