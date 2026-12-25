@@ -32,14 +32,16 @@
     const V = stage.clientHeight, portrait = W / V < .856;
     stage.classList.toggle('is-portrait', portrait);
     // The first view shows the whole front, always with the sign in it; the last one shows beam, wall and counter.
+    // The topbar comes and goes over the picture: the sign and the wall stay clear of its height.
+    const bar = parseFloat(getComputedStyle(root).getPropertyValue('--tc-topbar'));
     const from = Math.max(W / 1536, V / (portrait ? 1000 : 864)), to = Math.max(V / 528, W / 1335);
-    view = { W, V, from, to, y: Math.min(512, 150 + V / from / 2) };
-    const left = Math.max(portrait ? 20 : 28, W / 2 - 361 * to), top = V / 2 - 203 * to;
+    view = { W, V, from, to, y: Math.min(512, 150 + (V / 2 - bar) / from), end: Math.min(507, 304 + (V / 2 - bar) / to) };
+    const left = Math.max(portrait ? 20 : 28, W / 2 - 361 * to), top = V / 2 + (304 - view.end) * to;
     stage.style.cssText = `--shop-x:${left}px;--shop-y:${top}px;--shop-h:${409 * to}px`;
   }
 
   function at(t) {
-    const { W, V, from, to, y } = view;
+    const { W, V, from, to, y, end } = view;
     const turn = (7 * out((t - .5) / .45) + 75 * inOut((t - 1.05) / 1.75)) * Math.PI / 180, c = Math.cos(turn), s = Math.sin(turn); // a gap first, then the whole row folds
     for (const { el, face, side, k } of leaves) {
       const x = side ? 1430 - (k + 1) * LEAF * c : 105 + k * LEAF * c, z = (k % 2) !== side ? LEAF * s : 0, angle = (k % 2) !== side ? turn : -turn;
@@ -50,7 +52,7 @@
     const light = inOut((t - .7) / 1.9), walk = inOut((t - 1.75) / 2.45);
     dark.style.opacity = 1 - light; glow.style.opacity = light;
     // The front grows faster than the room behind it, which is what makes it a walk.
-    const cy = y + (507 - y) * walk, place = (zoom) => `translate(${W / 2 - 768 * zoom}px,${V / 2 - cy * zoom}px) scale(${zoom})`;
+    const cy = y + (end - y) * walk, place = (zoom) => `translate(${W / 2 - 768 * zoom}px,${V / 2 - cy * zoom}px) scale(${zoom})`;
     inside.style.transform = place(from * (to / from) ** walk);
     front.style.transform = sign.style.transform = place(from * (to * 1.86 / from) ** walk);
     wall.style.opacity = inOut((t - 3.5) / .9);
@@ -100,7 +102,7 @@
   relayout();
   if (phase === 'open') return;
   const intro = new Promise((done) => { if (!window.teaIntro || window.teaIntro.done) done(); else addEventListener('teacafe-intro-finished', done, { once: true }); });
-  const pictures = ['doors', 'interior', view && stage.classList.contains('is-portrait') ? 'facade-portrait' : 'facade'].map((name) => { const img = new Image(); img.src = `/assets/scenes/market-01/${name}.webp`; return img.decode(); });
+  const pictures = ['doors.webp', 'interior.webp?v=2', view && stage.classList.contains('is-portrait') ? 'facade-portrait.webp' : 'facade.webp'].map((name) => { const img = new Image(); img.src = `/assets/scenes/market-01/${name}`; return img.decode(); });
   Promise.all([Promise.all(pictures), intro]).then(() => {
     const wait = () => { if (document.hidden) document.addEventListener('visibilitychange', wait, { once: true }); else if (phase === 'shut') idle = setTimeout(play, IDLE); };
     wait();

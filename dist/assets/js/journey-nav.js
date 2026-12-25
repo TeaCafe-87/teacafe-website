@@ -1,13 +1,14 @@
 /* TeaCafe journey navigation, shared by the home film and the scroll-scene pages.
  *
- *   TeaJourneyNav({ stops, free?, paused?, heroY?, pinTopbar? }) -> { glide, go, peekTopbar, updateTopbar, gliding }
+ *   TeaJourneyNav({ stops, page?, free?, paused?, heroY?, pinTopbar? }) -> { glide, go, peekTopbar, updateTopbar, gliding }
  *
  * One scroll gesture = the next stop. A wheel notch, a swipe or Arrow/Page/Space glides to the
  * next stop (stops() -> ascending scroll Y). The glide is a timed scroll, so whatever the page
  * drives from scroll position (the home film, a scene's frames, its copy) plays the move between
  * stops in sync. A gesture during a glide extends it toward the following stop, so a continuous
  * scroll flows through without halting. Decaying wheel deltas (trackpad inertia) are ignored, so
- * one flick never skips several stops. free(dir) marks text to read: inside a section taller than
+ * one flick never skips several stops. page(dir) may return an intermediate target first (a
+ * section taller than the screen is paged through). free(dir) marks text to read: inside a section taller than
  * the screen it returns the scroll Y where that section ends (else null), and up to there the wheel,
  * a finger and the keys scroll as on any page; the edge holds until a new gesture. While paused() is true nothing is
  * intercepted (an open reader scrolls natively). Text fields, dialogs and the scrollbar always
@@ -33,6 +34,8 @@
     const heroY = opts.heroY || (() => innerHeight * 0.55);
 
     function nextTarget(dir) {
+      const paged = opts.page ? opts.page(dir) : null;
+      if (paged != null) return paged;
       const list = opts.stops().map((y) => clamp(Math.round(y), 0, maxY())), y = scrollY;
       return dir > 0 ? (list.find((s) => s > y + 8) ?? y) : ([...list].reverse().find((s) => s < y - 8) ?? y);
     }

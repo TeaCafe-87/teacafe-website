@@ -6,12 +6,12 @@
 .market-page .page[data-journey] > .shop.is-scene { background: #1a120b; }
 .shop { position: relative; margin-top: var(--tc-topbar); padding: var(--sp-7) var(--tc-gutter); }
 .shop:not(.is-scene) > :not(.shop-wall) { display: none; }
-.shop.is-scene { height: calc(100svh - var(--tc-topbar)); padding: 0; overflow: hidden; overflow: clip; }
+.shop.is-scene { height: 100svh; margin-top: 0; padding: 0; overflow: hidden; overflow: clip; }
 .shop.is-scene:not(.is-open) { cursor: pointer; }
 
 /* ---------- The drawing ---------- */
 .shop-layer { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; pointer-events: none; }
-.shop-room { position: absolute; left: -150px; top: 200px; width: 1836px; height: 700px; background: url("/assets/scenes/market-01/interior.webp"); box-shadow: 0 160px #dfb588; } /* the floor runs on below the drawing: tall screens see past its edge */
+.shop-room { position: absolute; left: -150px; top: 200px; width: 1836px; height: 700px; background: url("/assets/scenes/market-01/interior.webp?v=2") 0 0 / 100% 100%; box-shadow: 0 160px #dfb588; } /* the floor runs on below the drawing: tall screens see past its edge */
 .shop-dark { position: absolute; inset: 0 -100px; mix-blend-mode: multiply; background: radial-gradient(ellipse 60% 75% at 50% 45%, #8a5a30, #3a2110); }
 .shop-front { position: absolute; inset: 0; background: url("/assets/scenes/market-01/facade.webp"); }
 .is-portrait .shop-front { left: 318px; width: 900px; background-image: url("/assets/scenes/market-01/facade-portrait.webp"); }

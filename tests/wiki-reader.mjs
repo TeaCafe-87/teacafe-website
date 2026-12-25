@@ -15,7 +15,7 @@ for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(i
 for (const id of ['teleport', 'home', 'beans', 'fishing', 'beacon']) assert.ok(ids.includes(id), `entry #${id} keeps its address`);
 assert.equal((html.match(/<h1/g) || []).length, 1);
 assert.ok(!/暫定文案|待補充|Lorem ipsum/i.test(html), 'no placeholder copy shipped');
-for (const href of ['/careers', '/market', '/forum', '/rules']) assert.match(html, new RegExp(`<nav class="wiki-links"[\\s\\S]*href="${href}"`));
+assert.ok(!html.includes('wiki-links'), 'the contents list only the encyclopedia');
 
 // The 3D flight is gone, and nothing still asks for it.
 for (const gone of ['scroll-scene', 'scene-live', 'scene-journey', 'ink-fluid', 'wiki-dock', '/scenes/wiki-0']) assert.ok(!html.includes(gone), `wiki.html: ${gone} removed`);
@@ -47,4 +47,13 @@ assert.ok(!/innerHTML|insertAdjacentHTML/.test(js + opening));
 assert.match(read('assets/js/app.js'), /\/api\/wiki\/entries/); assert.match(html, /data-wiki-updates/);
 assert.ok(html.indexOf('/assets/js/wiki-reader.js') < html.indexOf('/assets/js/site-copy-public.js'), 'chapters exist before admin sections look for them');
 assert.match(css, /\.wiki-figure img, \.wiki-gallery img \{[^}]*height: auto/, 'images keep their proportions');
+// The film's length and the moment the camera moves in belong together (build.py prints it).
+const at = Number(opening.match(/ZOOM_AT = ([\d.]+)/)[1]);
+const film = readFileSync(url('assets/scenes/wiki-book/flip.mp4')), mvhd = film.indexOf('mvhd');
+const seconds = film.readUInt32BE(mvhd + 20) / film.readUInt32BE(mvhd + 16);
+assert.ok(seconds - at > .7 && seconds - at < 1, `the pages settle flat after ZOOM_AT (${at} of ${seconds} s)`);
+// Two leaves: the text scrolls inside the book, and reaching its end does not run on into the footer.
+assert.match(css, /\.wiki-book\.is-ready \.content-panel \{[^}]*overflow-y: auto/);
+assert.match(js, /if \(!through && e\.cancelable\) e\.preventDefault\(\)/);
+assert.match(js, /if \(reduced\(\) \|\|[^\n]*change\(\); return;/, 'no turning leaf with reduced motion');
 console.log('Wiki: contents, addresses, opening, assets, search sources passed.');

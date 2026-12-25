@@ -8,7 +8,7 @@ const html = read('about.html'), js = read('assets/js/about.js'), css = read('as
 
 // The words are in the page itself, one h1, and nothing starts hidden.
 assert.equal(html.match(/<h1/g).length, 1);
-for (const words of ['關於我們', '夢的開始', '敬請期待', '服主', '插件製作', '網站架構', '歡迎加入茶咖暖居']) assert.ok(html.includes(words), words);
+for (const words of ['關於我們', '夢想的起點', '敬請期待', '服主', '歡迎加入茶咖暖居']) assert.ok(html.includes(words), words);
 assert.doesNotMatch(css, /^\.(about-copy|time-track|owners?)\b[^{]*\{[^}]*(display: none|opacity: 0)/m);
 
 // Every hook the script looks up exists, and every stop on the timeline can be reached with Tab.
@@ -23,6 +23,13 @@ for (const [, path] of html.matchAll(/data-skin="\/([^"]+)"/g)) {
   const png = readFileSync(file(path));
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [64, 64], path);
 }
+
+// One gesture per section comes from the shared module, which has to load first.
+assert.ok(html.indexOf('journey-nav.js') > 0 && html.indexOf('journey-nav.js') < html.indexOf('/js/about.js'));
+assert.match(js, /TeaJourneyNav/);
+
+// Every painting the camera is sent to is in the page.
+for (const name of new Set([...js.matchAll(/\['(\w+)', \.\d/g)].map((m) => m[1]))) assert.ok(html.includes(`data-plate="${name}"`), `no painting called ${name}`);
 
 // Less motion gets plain sections, and the page can be found.
 assert.match(js, /prefers-reduced-motion: reduce/);
