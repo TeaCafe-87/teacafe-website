@@ -48,9 +48,9 @@
       refreshTimer = setTimeout(update, refresh);
     }
   }
-  function renderPressure(d){const b=Number(d.buyShares24h),s=Number(d.sellShares24h),total=b+s,p=total?Math.round(b/total*100):50;el('bar').style.width=p+'%';el('buyPct').textContent=p+'%';el('sellPct').textContent=(100-p)+'%';const dir=el('direction');dir.className='';if(!total)dir.textContent='等待成交';else if(b>s){dir.textContent='買盤較強';dir.className='buy'}else if(s>b){dir.textContent='賣盤較強';dir.className='sell'}else dir.textContent='買賣平衡'}
-  const clock = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false });
-  function renderRecent(rows) { // the shop wall: time, side, price
+  function renderPressure(d){const b=Number(d.buyShares24h),s=Number(d.sellShares24h),total=b+s,p=total?Math.round(b/total*100):0;el('bar').style.width=p+'%';el('buyPct').textContent=total?p+'%':'—';el('sellPct').textContent=total?(100-p)+'%':'—';const dir=el('direction');dir.className='';if(!total)dir.textContent='等待成交';else if(b>s){dir.textContent='買盤較強';dir.className='buy'}else if(s>b){dir.textContent='賣盤較強';dir.className='sell'}else dir.textContent='買賣平衡'}
+  const clock = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+  function renderRecent(rows) { // the shop wall: day and time (the last trade can be days old), side, price
     const list = el('recent');
     if (!rows.length) { list.innerHTML = '<li class="shop-none">目前還沒有成交紀錄</li>'; return; }
     list.replaceChildren(...rows.map((x) => {

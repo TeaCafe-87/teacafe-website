@@ -78,7 +78,7 @@
 .ledger-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-6) clamp(24px, 4vw, 72px); margin-bottom: var(--sp-8); }
 .ledger-notes p { margin: var(--sp-2) 0 0; line-height: 1.85; color: var(--tc-body); }
 .ledger-bar { height: 4px; margin: var(--sp-4) 0 var(--sp-2); background: var(--tc-line); }
-.ledger-bar span { display: block; width: 50%; height: 100%; background: var(--tc-green); }
+.ledger-bar span { display: block; width: 0; height: 100%; background: var(--tc-green); }
 .ledger-share { display: flex; justify-content: space-between; font-size: 14px; color: var(--tc-muted); }
 .ledger-scroll { overflow-x: auto; }
 .ledger table { width: 100%; min-width: 660px; margin-top: var(--sp-3); border-collapse: collapse; }
