@@ -6,7 +6,7 @@ const read = (p) => readFileSync(new URL(`../dist/${p}`, import.meta.url), 'utf8
 const html = read('careers.html'), js = read('assets/js/careers.js'), build = read('assets/js/structures.js');
 const careers = ['culinary', 'artist', 'scribe', 'inventor', 'apothecary'];
 
-const leaves = [...html.matchAll(/<article class="leaf" id="career-(\w+)">([\s\S]*?)<\/article>/g)];
+const leaves = [...html.matchAll(/<section class="leaf" id="career-(\w+)">([\s\S]*?)<\/section>/g)];
 assert.deepEqual(leaves.map((m) => m[1]), careers, 'five leaves in order');
 for (const [, id, leaf] of leaves) {
   assert.equal((leaf.match(/<li><b>/g) || []).length, 4, `${id}: four first steps`);

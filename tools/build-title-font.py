@@ -10,7 +10,6 @@ seals, step numerals, the settings title), so it stays small. Re-run after chang
     pip install fonttools brotli
     python tools/build-title-font.py path/to/bakudaifont/tw/Bakudai-Bold.ttf
 """
-import glob
 import re
 import sys
 from pathlib import Path
@@ -26,6 +25,7 @@ FAMILY = "TeaCafe Shufa"
 EXTRA = "設定已茶咖暖居山居" + "藏書閣卷壹貳參肆伍陸"  # seals and chapter numerals
 EXTRA += "設備圖紙"  # careers page: the blueprints (structures.js)
 EXTRA += "已讀柒捌玖拾"  # rules page: seal text, and the tablet's rule numbers (CSS counter 壹 … 拾貳)
+EXTRA += "官方補充條目"  # Wiki: the title of the live entries (app.js)
 
 PATTERNS = [
     r"<h1[^>]*>(.*?)</h1>",
@@ -44,8 +44,8 @@ PATTERNS = [
 
 def title_text():
     text = EXTRA
-    for page in glob.glob(str(DIST / "*.html")):
-        html = Path(page).read_text(encoding="utf-8")
+    for page in DIST.rglob("*.html"):
+        html = page.read_text(encoding="utf-8")
         for pattern in PATTERNS:
             for hit in re.findall(pattern, html, re.S):
                 text += re.sub(r"<[^>]+>", "", hit)

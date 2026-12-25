@@ -1,0 +1,40 @@
+/* Command guide (/wiki/commands): the encyclopedia's open book (wiki-reader.css) with a command list on the right leaf.
+   The paper lies on the page backdrop, under the pointer's ink. */
+.commands-page .page-backdrop { background: var(--tc-paper) url("/assets/scenes/wiki-book/paper.webp"); background-blend-mode: multiply; }
+.commands-page .page .wiki-book { background: none; }
+.commands-page .wiki-toc > li { padding: 0; }
+
+.commands-page .wiki-book .content-panel h2 { margin: 0; padding: 0 0 var(--sp-3); font: 700 var(--fs-xl) / 1.4 var(--tc-display); scroll-margin-top: calc(var(--tc-topbar) + var(--sp-5)); }
+.commands-page .content-panel section + section { margin-top: var(--sp-7); }
+.wiki-page.commands-page .wiki-book .content-panel > * { max-width: none; }
+.commands-page .command-rows { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--tc-line); }
+.wiki-page.commands-page .wiki-book .command-row { position: relative; border-top: 1px solid var(--tc-line); line-height: 1.7; }
+.wiki-page.commands-page .wiki-book details { padding: 0; border: 0; scroll-margin-top: calc(var(--tc-topbar) + var(--sp-5)); }
+/* The whole row opens; the copy button lies beside it, over the summary's right padding. */
+.wiki-page.commands-page .wiki-book summary { display: grid; grid-template-columns: 9.2em minmax(0, 1fr); align-items: baseline; gap: var(--sp-1) var(--sp-4); width: auto; min-height: 60px; padding: var(--sp-4) calc(5em + var(--sp-5)) var(--sp-4) 0; background: none; color: var(--tc-body); font: 500 var(--fs-base) / 1.7 var(--tc-sans); cursor: pointer; list-style: none; }
+.wiki-page.commands-page .wiki-book summary::after { content: "＋"; position: absolute; top: var(--sp-4); right: 0; color: var(--tc-muted); font: 400 var(--fs-base) / 1.7 var(--tc-sans); }
+.wiki-page.commands-page .wiki-book details[open] summary::after { content: "－"; }
+.commands-page summary::-webkit-details-marker { display: none; }
+.wiki-page.commands-page .wiki-book summary code { justify-self: start; padding: 0; background: linear-gradient(var(--tc-ink) 0 0) 0 100% / 0 1px no-repeat; color: var(--tc-ink); font: 600 var(--fs-base) / 1.7 var(--tc-mono); transition: background-size .3s var(--tc-ease); }
+.wiki-page.commands-page .wiki-book details[open] summary code { background-size: 100% 1px; }
+@media (hover: hover) { .wiki-page.commands-page .wiki-book summary:hover code { background-size: 100% 1px; } }
+.commands-page summary small { grid-column: 2; color: var(--tc-muted); font-size: var(--fs-sm); }
+.commands-page .command-copy { position: absolute; top: 0; right: calc(var(--fs-base) + var(--sp-3)); min-width: 56px; min-height: calc(var(--fs-base) * 1.7 + 2 * var(--sp-4)); text-align: right; font-size: var(--fs-sm); }
+
+.commands-page .command-more { padding: 0 0 var(--sp-3) calc(9.2em + var(--sp-4)); font-size: var(--fs-base); }
+.wiki-page.commands-page .wiki-book .command-more p { margin: 0 0 var(--sp-3); font: 500 var(--fs-base) / 1.8 var(--tc-sans); }
+.wiki-page.commands-page .wiki-book .command-more p a.ink-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--tc-muted); text-decoration: none; white-space: normal; }
+.wiki-page.commands-page .wiki-book .command-more p:last-child { margin: 0; }
+.commands-page .command-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-1) var(--sp-5); margin: 0 0 var(--sp-2); }
+.commands-page .command-facts dt { color: var(--tc-muted); }
+.commands-page .command-facts dd { margin: 0; color: var(--tc-ink); overflow-wrap: anywhere; }
+
+.wiki-page.commands-page .wiki-book .command-status { margin: 0 0 var(--sp-5); color: var(--tc-muted); font: 400 var(--fs-lg) / 1.6 var(--tc-display); }
+
+/* One command after another on a narrow leaf: the use goes under the command. */
+@media (max-width: 1360px) {
+  .wiki-page.commands-page .wiki-book summary { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
+  .wiki-page.commands-page .wiki-book summary code { margin-right: calc(5em + var(--sp-5)); white-space: normal; overflow-wrap: anywhere; }
+  .commands-page summary small { grid-column: 1; }
+  .commands-page .command-more { padding-left: 0; }
+}

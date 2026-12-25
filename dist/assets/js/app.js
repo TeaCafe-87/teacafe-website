@@ -6,7 +6,7 @@ const page = pathPage.includes('.') ? pathPage : `${pathPage}.html`;
 // Site map: categories of [label, href]. Only finished pages are listed; a category without pages is not
 // shown (居民中心 joins with its first page). Four pages to a column, up to two columns (site.css). One entry per page: in-page sections are reached on the page itself.
 const DISCORD_INVITE = "https://discord.gg/FHCSjfD9Fq";
-const SUPPORT_EMAIL = "support@teacafe.xyz";
+const SUPPORT_EMAIL = "teacafe8767@gmail.com"; // also written out in legal.html: replace both (tests/legal.mjs checks)
 const SITE_NAV = [
   ["探索暖居", [["首頁", "/"], ["規則", "/rules"], ["關於我們", "/about"]]],
   ["遊戲百科", [["百科全書", "/wiki"], ["職業指南", "/careers"], ["月映茶行", "/market"]]],
@@ -56,10 +56,9 @@ if (header) {
 
 const footer = $("[data-footer]");
 if (footer) {
-  // 服務條款, 隱私權政策 and Cookie 設定 go before Discord once /legal exists.
   footer.innerHTML = `<footer class="site-footer">
     <a class="brand" href="#top" data-to-top aria-label="回到頁面頂端"><img class="brand-icon" src="/image/brand/teacafe-icon-192.png" alt=""><b>茶咖暖居</b></a>
-    <nav class="footer-links" aria-label="頁尾">${outLink("Discord")}<a class="ink-link" href="mailto:${SUPPORT_EMAIL}">${mark(SUPPORT_EMAIL)}</a></nav>
+    <nav class="footer-links" aria-label="頁尾">${[["服務條款", "/legal#terms"], ["隱私權政策", "/legal#privacy"], ["Cookie 政策", "/legal#cookies"]].map(pageLink).join("")}${outLink("Discord")}<a class="ink-link" href="mailto:${SUPPORT_EMAIL}">${mark(SUPPORT_EMAIL)}</a></nav>
   </footer>`;
   // The footer seal returns to the top of this page (the home page glides, see home-journey.js).
   footer.querySelector("[data-to-top]")?.addEventListener("click", (event) => {
@@ -391,7 +390,9 @@ function setServerAddress(address) {
   $$('[data-copy="SERVER_IP"][aria-label]').forEach((button) => button.setAttribute("aria-label", "複製伺服器位址 " + address));
 }
 // Only buttons copy: on the Wiki, [data-copy] marks text the copy editor may change.
-$$('button[data-copy]').forEach((button) => button.addEventListener("click", async () => {
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-copy]");
+  if (!button) return;
   const value = button.dataset.copy === "SERVER_IP" ? serverAddress : button.dataset.copy;
   try {
     await navigator.clipboard.writeText(value);
@@ -404,7 +405,7 @@ $$('button[data-copy]').forEach((button) => button.addEventListener("click", asy
     $("#toast").append(text);
     getSelection().selectAllChildren(text); // already selected: Ctrl+C or a long press copies it
   }
-}));
+});
 
 // Live status, refreshed every minute. The player scroll (卷一) unrolls with a head per player.
 function renderPlayerScroll(state, players = [], online = 0) {
@@ -685,5 +686,27 @@ if (ruleSections.length) {
 }
 
 const motionScript = document.createElement('script');
-motionScript.src = '/assets/js/motion.js?v=20261120';
+motionScript.src = '/assets/js/motion.js?v=20261226';
 document.body.append(motionScript);
+
+/* Cursor smoke on pages without a painting: the same wisp, drawn as thin ink on the paper. Pages with a
+   painting load ink-fluid.js themselves; a page with its own opaque ground places [data-page-ink] on it. */
+if (matchMedia("(hover: hover) and (pointer: fine)").matches && !document.body.classList.contains("moderation-page") && !document.querySelector('script[src*="ink-fluid.js"]')) {
+  const paper = document.querySelector("[data-page-ink]") || document.querySelector("main")?.appendChild(document.createElement("canvas"));
+  const script = document.createElement("script");
+  script.src = "/assets/js/ink-fluid.js?v=20261226";
+  script.onload = () => {
+    if (!paper) return;
+    let tint = [0, 0, 0, 0], read = 0;
+    const ink = () => {
+      if (performance.now() - read > 200) { // day and night fade: the colour is read again as it changes
+        read = performance.now();
+        tint = [...getComputedStyle(paper).color.match(/[\d.]+/g).slice(0, 3).map((v) => v / 255), .13];
+      }
+      return tint;
+    };
+    const smoke = window.TeaInkFluid.attach(paper, { ink });
+    addEventListener("scroll", () => smoke?.reset(), { passive: true, capture: true });
+  };
+  if (paper) { paper.classList.add("page-ink"); paper.setAttribute("aria-hidden", "true"); document.body.append(script); }
+}

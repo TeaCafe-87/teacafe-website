@@ -1,0 +1,38 @@
+/* Terms, privacy and cookies (/legal): three links on the left, one document at a time on the right.
+   Selectors start at .legal-page so they outrank the text-size rules in site.css. */
+.legal-page .page.page > .legal[data-legal] { display: grid; grid-template-columns: clamp(150px, 17vw, 260px) minmax(0, 1fr); align-items: start; max-width: calc(1240px + 2 * var(--tc-gutter)); min-height: 0; background: none; }
+.legal-page .page.page > .page-title .page-title-inner { max-width: calc(1240px + 2 * var(--tc-gutter)); }
+
+.legal-page .legal-nav { position: sticky; top: calc(var(--tc-topbar) + var(--sp-5)); display: grid; justify-items: start; padding-top: var(--sp-5); }
+.legal-page .legal-nav .ink-link { display: inline-flex; align-items: center; min-height: 48px; font: 400 var(--fs-base) / 1.4 var(--tc-display); }
+
+.legal-page .legal-doc { font-size: var(--fs-base); padding-top: var(--sp-6); border-top: 2px solid var(--tc-ink); scroll-margin-top: calc(var(--tc-topbar) + var(--sp-5)); }
+.legal-page .legal-doc[hidden] { display: none; }
+.legal-page .legal-doc:not([hidden]) + .legal-doc { margin-top: var(--sp-8); }
+.legal-page .legal-doc h2 { margin: 0; color: var(--tc-ink); font: 700 var(--fs-xl) / 1.4 var(--tc-display); letter-spacing: .02em; }
+.legal-page .legal-date { color: var(--tc-muted); font: 400 var(--fs-sm) / 1.6 var(--tc-sans); }
+.legal-page .legal-date time { font-family: var(--tc-mono); }
+.legal-page .legal-doc > * { max-width: 44em; }
+.legal-page .legal-doc header { margin-bottom: var(--sp-6); }
+.legal-page .legal-doc h3 { margin: var(--sp-7) 0 var(--sp-3); color: var(--tc-ink); font: 700 var(--fs-lg) / 1.6 var(--tc-display); }
+.legal-page .legal-doc :is(p, li, dt, dd) { margin: 0; color: var(--tc-body); font-size: var(--fs-base); line-height: 1.9; overflow-wrap: anywhere; }
+.legal-page .legal-doc .legal-date { margin-top: var(--sp-2); color: var(--tc-muted); font-size: var(--fs-sm); }
+.legal-page .legal-doc :is(p + p, p + :is(ul, ol, dl), li + li) { margin-top: var(--sp-3); }
+.legal-page .legal-doc :is(ul, ol) { margin-bottom: 0; padding-left: 1.6em; }
+.legal-page .legal-doc ol { list-style: decimal; }
+.legal-page .legal-doc ul { list-style: disc; }
+.legal-page .legal-doc li::marker { color: var(--tc-muted); }
+.legal-page .legal-doc dl { margin-bottom: 0; border-bottom: 1px solid var(--tc-line); }
+.legal-page .legal-doc dl div { display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr); gap: 0 var(--sp-5); padding: var(--sp-3) 0; border-top: 1px solid var(--tc-line); }
+.legal-page .legal-doc dt { color: var(--tc-ink); font-weight: 700; }
+
+@media (max-width: 760px) {
+  .legal-page .page.page > .legal[data-legal] { grid-template-columns: minmax(0, 1fr); }
+  .legal-page .legal-nav { position: static; display: flex; flex-wrap: wrap; gap: 0 var(--sp-5); padding: 0 0 var(--sp-5); }
+  .legal-page .legal-doc { padding-top: var(--sp-5); }
+  .legal-page .legal-doc h3 { margin-top: var(--sp-6); }
+  .legal-page .legal-doc dl div { grid-template-columns: minmax(0, 1fr); }
+}
+@media print { .legal-page .legal-doc[hidden] { display: block; } }
+/* The brush font has no 條, 款, 政 or 策 yet. Remove this once tools/build-title-font.py has been re-run. */
+.legal-page .page-title h1 { font-family: var(--tc-display); font-weight: 700; }

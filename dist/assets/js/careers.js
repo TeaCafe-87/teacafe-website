@@ -1,6 +1,6 @@
 /* Careers page (careers.css): a handscroll moved sideways by scrolling down. One brush line runs through all of it
  * and turns into each career's tools. The line is drawn from the points in FIGURES; a new career is one more
- * <article class="leaf"> in careers.html plus one more entry in FIGURES. Gestures: journey-nav.js. */
+ * <section class="leaf"> in careers.html plus one more entry in FIGURES. Gestures: journey-nav.js. */
 (() => {
   'use strict';
   const root = document.documentElement, main = document.querySelector('.careers');
@@ -71,7 +71,7 @@
 
   /* ---- layout ---- */
   const hand = $('[data-scroll]'), view = $('[data-view]'), strip = $('[data-strip]'), roller = $('[data-roller]'), ink = $('[data-ink]');
-  const leaves = [...strip.children], sections = [...main.children].filter((el) => el !== hand), stripNav = $('.strip-nav');
+  const leaves = [...strip.children], sections = [...main.children].filter((el) => el.matches('.after')), stripNav = $('.strip-nav');
   const last = leaves.length - 1;
   let G = null, hills = null, boil = 0, pen = 0, penTo = 0, raf = 0, shown = -1;
   const topOf = (el) => el.getBoundingClientRect().top + scrollY;
@@ -270,6 +270,16 @@
 
   const smoke = window.TeaInkFluid?.attach($('[data-smoke]'), { video: ink, active: () => Boolean(G) && !nav?.gliding() && pen === penTo });
   addEventListener('scroll', () => { if (!G) return; if (scrollY < leafY(last) + G.H * 1.1) wake(); smoke?.reset(); }, { passive: true });
+  // Below the scroll (and without it) the page is plain paper: the thin ink of the other plain pages.
+  let tint = [0, 0, 0, 0], read = 0;
+  const plain = window.TeaInkFluid?.attach($('.page-ink'), {
+    active: () => !G || scrollY > leafY(last) + 8,
+    ink() {
+      if (performance.now() - read > 200) { read = performance.now(); tint = [...getComputedStyle($('.page-ink')).color.match(/[\d.]+/g).slice(0, 3).map((v) => v / 255), .13]; }
+      return tint;
+    },
+  });
+  addEventListener('scroll', () => plain?.reset(), { passive: true });
   let width = innerWidth, height = innerHeight;
   function relayout() {   // keeps the leaf that was on screen
     const at = G ? clamp((scrollY - topOf(hand)) / G.step, 0, last) : null, inside = G && scrollY <= leafY(last) + 2;
@@ -288,7 +298,8 @@
   measure();
   const jump = () => { const y = location.hash ? yOf(decodeURIComponent(location.hash.slice(1))) : null; if (y !== null) scrollTo({ top: y, behavior: 'instant' }); return y !== null; };
   if (jump()) { pen = penTo; } else pen = 0;
-  addEventListener('load', jump, { once: true });
+  // The browser's own move to the hash can still be under way: settle after it.
+  addEventListener('load', () => { jump(); setTimeout(() => { const y = scrollY; if (G && y < leafY(last) && Math.abs(y - leafY(Math.round(y / G.step))) < G.step * .06) scrollTo({ top: leafY(Math.round(y / G.step)), behavior: 'instant' }); }, 250); }, { once: true });
   addEventListener('hashchange', jump);
   wake();
 })();

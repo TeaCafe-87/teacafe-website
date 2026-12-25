@@ -2,7 +2,7 @@
    runs through it, turning into the tools of each career. careers.js adds .is-scroll when the scroll fits the
    window; without it (no JavaScript, less motion, large text, very low windows) the leaves are plain sections. */
 /* the title font with this page's characters; site.css may name an older version */
-@font-face { font-family: "TeaCafe Shufa"; src: url(/assets/fonts/teacafe-shufa.woff2?v=20261226) format("woff2"); font-display: swap; }
+@font-face { font-family: "TeaCafe Shufa"; src: url(/assets/fonts/teacafe-shufa.woff2?v=20261233) format("woff2"); font-display: swap; }
 .careers { min-height: 0; overflow-x: clip; font-family: var(--tc-sans); color: var(--tc-body); }
 .careers :is(h1, h2) { margin: 0; font-family: var(--tc-brush); font-weight: 400; letter-spacing: .06em; line-height: 1.2; color: var(--tc-ink); }
 .careers h2 { font-size: min(var(--fs-scene), 17vw); }
@@ -18,7 +18,7 @@
 .careers h1 { font-size: min(var(--fs-page), 12.5vw); }
 .careers .leaf-title > p { margin-top: 1em; font: 400 var(--fs-lg) / 1.8 var(--tc-display); color: var(--tc-ink); }
 .leaf-fig { width: 100%; height: clamp(170px, 34vw, 280px); }
-article .leaf-fig { -webkit-mask: linear-gradient(#000 calc(100% - 36px), transparent); mask: linear-gradient(#000 calc(100% - 36px), transparent); }
+section.leaf .leaf-fig { -webkit-mask: linear-gradient(#000 calc(100% - 36px), transparent); mask: linear-gradient(#000 calc(100% - 36px), transparent); }
 .leaf-title .leaf-fig { height: clamp(80px, 15vw, 200px); }
 .picks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); justify-items: center; }
 .careers :is(.picks, .strip-nav, .leaf-tabs) .ink-link { display: inline-flex; align-items: center; min-height: 44px; font: 400 var(--fs-base) / 1.3 var(--tc-display); }
@@ -34,8 +34,8 @@ article .leaf-fig { -webkit-mask: linear-gradient(#000 calc(100% - 36px), transp
 .steps li::before { content: counter(step, cjk-decimal); position: absolute; left: 0; color: var(--tc-accent); font: 700 1.12em/1.5 var(--tc-display); }
 .steps b { display: block; color: var(--tc-ink); font: 700 1.12em/1.5 var(--tc-display); }
 @media (min-width: 700px) {   /* plain sections: the drawing beside the words */
-  .careers:not(.is-scroll) article.leaf { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 0 5vw; align-items: start; }
-  .careers:not(.is-scroll) article .leaf-fig { position: sticky; top: 24px; height: min(32vw, 70svh); }
+  .careers:not(.is-scroll) section.leaf { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 0 5vw; align-items: start; }
+  .careers:not(.is-scroll) section.leaf .leaf-fig { position: sticky; top: 24px; height: min(32vw, 70svh); }
 }
 
 /* ---------- the handscroll ---------- */
@@ -82,7 +82,7 @@ article .leaf-fig { -webkit-mask: linear-gradient(#000 calc(100% - 36px), transp
 .path p { margin-top: .3em; }
 .faq > div { margin-top: clamp(20px, 4svh, 40px); }
 .faq details { border-bottom: 1px solid var(--tc-line); }
-.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1em; min-height: 56px; cursor: pointer; list-style: none; font: 700 var(--fs-md) / 1.5 var(--tc-display); color: var(--tc-ink); word-break: keep-all; }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1em; min-height: 56px; cursor: pointer; list-style: none; font: 700 var(--fs-md) / 1.5 var(--tc-display); color: var(--tc-ink); word-break: keep-all; overflow-wrap: anywhere; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::after { content: ""; flex: none; width: 10px; height: 10px; margin-right: 4px; border: solid var(--tc-accent); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .25s ease; }
 .faq details[open] summary::after { rotate: 225deg; }
