@@ -125,7 +125,7 @@ document.addEventListener("keydown", unlockAudio, { once: true });
    With a mouse the menu opens on a category and closes shortly after the pointer leaves the sheet; the panels
    open and close by click. Touch and keyboard toggle everything by its button. A press outside or Esc closes.
    While something is open html[data-frame-open] tells the page scripts (journey-nav.js, rules-screen.js,
-   wiki-reader.js, scroll-scene.js) to leave wheel and keys alone. */
+   wiki-opening.js, scroll-scene.js) to leave wheel and keys alone. */
 const root = document.documentElement;
 const topbar = $(".topbar");
 const siteNav = $("#site-nav");
@@ -696,54 +696,6 @@ async function loadPassSummary() {
   } catch {}
 }
 loadPassSummary();
-
-const search = $("#wiki-search");
-if (search) search.addEventListener("input", (event) => {
-  const query = event.target.value.trim().toLowerCase();
-  $$(".wiki-card").forEach((card) => {
-    card.hidden = Boolean(query && !card.dataset.keywords.toLowerCase().includes(query) && !card.textContent.toLowerCase().includes(query));
-  });
-  $$(".wiki-live-entry,.site-custom-section").forEach((entry) => { entry.hidden = Boolean(query && !entry.dataset.keywords.includes(query)); });
-});
-
-if (page === "wiki.html") {
-  const panel = $(".content-panel");
-  let chapter = null;
-  if (panel) {
-    [...panel.childNodes].forEach((node) => {
-      if (node.nodeType === 1 && node.matches("h2")) {
-        chapter = document.createElement("section");
-        chapter.className = "chapter-screen snap-screen";
-        panel.append(chapter);
-      }
-      if (chapter) chapter.append(node);
-    });
-  }
-  const chapterHeadings = $$('.content-panel .chapter-screen > h2[id]');
-  const chapterLinks = $$('.wiki-page .sidebar-links a[href^="#"]');
-  if (chapterHeadings.length && chapterLinks.length) {
-    let activeId = '';
-    const updateWikiIndex = () => {
-      const readingLine = innerHeight * 0.34;
-      let current = chapterHeadings[0];
-      for (const heading of chapterHeadings) {
-        if (heading.getBoundingClientRect().top <= readingLine) current = heading;
-      }
-      if (current.id === activeId) return;
-      activeId = current.id;
-      for (const link of chapterLinks) {
-        const selected = link.getAttribute('href') === `#${activeId}`;
-        link.classList.toggle('scroll-active', selected);
-        if (selected) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      }
-    };
-    addEventListener('scroll', updateWikiIndex, { passive: true });
-    addEventListener('resize', updateWikiIndex, { passive: true });
-    chapterLinks.forEach(link => link.addEventListener('click', () => setTimeout(updateWikiIndex, 350)));
-    updateWikiIndex();
-  }
-}
 
 // Keep the rule index pressed on the section closest to the reading position.
 const ruleSections = $$('[data-rule-section]');

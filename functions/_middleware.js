@@ -1,6 +1,6 @@
 // Temporary password gate in front of the whole site (pages, assets and /api).
 // To remove it: delete this file and set dist/_routes.json back to { "include": ["/api/*"], "exclude": [] }.
-// _routes.json skips /assets/scenes/* so the 900 wiki frames don't each cost a Functions request.
+// _routes.json skips /assets/scenes/* so scene images and films don't each cost a Functions request.
 const PASSWORD = '970221';
 const COOKIE = 'tc_gate';
 

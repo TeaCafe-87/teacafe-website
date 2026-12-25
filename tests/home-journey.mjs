@@ -61,7 +61,7 @@ assert.match(js, /journey-night-/);
 assert.match(js, /Asia\/Taipei/);
 assert.match(js, /teacafe-theme/);
 // Content pages sit on a plain placeholder backdrop (day/night colour) until each gets its own ink
-// background; the Wiki has its Blender flight, the rules page its folding screen (rules-02).
+// background; the Wiki has its book (wiki-book), the rules page its folding screen (rules-02).
 for (const page of ['news', 'forum', 'gallery', 'supporters', 'market']) {
   const doc = read(`${page}.html`);
   assert.match(doc, /<main class="page[^"]*" data-journey>\n?<div class="page-backdrop" aria-hidden="true"><\/div>/, `${page}: placeholder backdrop`);
@@ -85,12 +85,8 @@ for (const page of ['news', 'forum', 'gallery', 'supporters', 'market']) {
   assert.equal((careers.match(/data-career-go=/g) || []).length, 5, 'careers: picker reaches all five');
 }
 {
-  const wiki = read('wiki.html');
-  assert.match(wiki, /<section class="scroll-scene" data-scroll-scene="\/data\/scenes\/wiki-01\.json"/, 'wiki: own scene');
-  for (const js of ['ink-fluid.js', 'scene-live.js', 'scroll-scene.js', 'scroll-motion.js', 'intro-gate.js']) assert.ok(wiki.includes(`/assets/js/${js}`), `wiki: ${js}`);
-  assert.ok(!wiki.includes('/assets/js/home-journey.js') && !wiki.includes('journey.mp4'), 'wiki: no shared film under its scene');
-  assert.match(wiki, /data-scene-world/);
-  assert.match(wiki, /data-scene-fluid/);
+  const wiki = read('wiki.html');   // its opening book is covered by wiki-reader.mjs
+  assert.ok(!wiki.includes('/assets/js/home-journey.js') && !wiki.includes('journey.mp4'), 'wiki: no shared film under its opening');
 }
 assert.match(html, /class="journey-backdrop" aria-hidden="true"/);
 assert.ok(html.includes('/assets/js/home-journey.js') && html.includes('/assets/css/home-journey.css'));

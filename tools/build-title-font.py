@@ -23,7 +23,7 @@ DIST = ROOT / "dist"
 OUT = DIST / "assets" / "fonts" / "teacafe-shufa.woff2"
 FAMILY = "TeaCafe Shufa"
 # Titles set in JavaScript rather than HTML, plus the seal-pass glyphs.
-EXTRA = "設定已茶咖暖居山居" + "藏書閣卷壹貳參肆伍陸"  # wiki reader title, dock glyph, chapter numerals
+EXTRA = "設定已茶咖暖居山居" + "藏書閣卷壹貳參肆伍陸"  # seals and chapter numerals
 EXTRA += "已讀柒捌玖拾"  # rules page: seal text, and the tablet's rule numbers (CSS counter 壹 … 拾貳)
 
 PATTERNS = [
@@ -51,6 +51,8 @@ def title_text():
 
 def main(source):
     chars = title_text()
+    if OUT.exists():  # never drop a glyph the site may still use
+        chars = "".join(sorted(set(chars) | {chr(c) for c in TTFont(OUT).getBestCmap()}))
     font = TTFont(source)
     missing = [c for c in chars if ord(c) not in font.getBestCmap() and ord(c) > 0x2E80]
     if missing:

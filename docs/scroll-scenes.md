@@ -1,13 +1,15 @@
 # 捲動場景與共用動態系統
 
-相關檔案：`dist/assets/js/scroll-scene.js`、`dist/assets/js/scroll-motion.js`、`dist/assets/css/scroll-scene.css`、`dist/assets/js/scene-live.js`、`dist/assets/js/ink-fluid.js`、`dist/data/scenes/*.json`、`dist/assets/scenes/<id>/`（素材）、`docs/scenes/<id>/`（Cowork 交接文件，不部署）、`tools/scenes/build_scene_data.py`、`tools/preview-static.py`、`tools/bench-server.py`、`tools/cdp-scenes.mjs`。
+相關檔案：`dist/assets/js/scroll-scene.js`、`dist/assets/js/scroll-motion.js`、`dist/assets/css/scroll-scene.css`、`dist/assets/js/scene-live.js`、`dist/assets/js/ink-fluid.js`、`dist/data/scenes/*.json`、`dist/assets/scenes/<id>/`（素材）、`docs/scenes/<id>/`（交接文件，不部署）、`tools/preview-static.py`。
+
+目前只有職業指南（careers-01）使用。百科原本的三幕 3D 場景（wiki-01～03）已移除，改為翻書開場，見 `docs/scenes/wiki-book/README.md`；下文提到 wiki-01～03 的地方是引擎功能的舊例子，素材與量測工具可從 Git 歷史取回。
 
 ## 一、場景（scroll-scene.js）
 
 一個章節 = 一份 JSON + 一段 HTML，不需修改引擎。
 
 ```html
-<section class="scroll-scene" data-scroll-scene="/data/scenes/wiki-01.json" style="--scene-length:560svh">
+<section class="scroll-scene" data-scroll-scene="/data/scenes/careers-01.json" style="--scene-length:560svh">
   <div class="scroll-scene-stage">
     <picture>…poster…</picture>
     <div class="scroll-scene-media"></div>
@@ -40,7 +42,7 @@ Cowork 的三幕是一段連續鏡頭：前一幕第 300 格＝下一幕第 1 �
 
 ### 新增一個場景
 1. Cowork 交付影格／MP4／遮罩到 `dist/assets/scenes/<id>/`，交接文件放 `docs/scenes/<id>/`（內含本機路徑，不要放在 `dist/`）。
-2. `python tools/scenes/build_scene_data.py <id>` 由 camera_path.json、masks_coverage.json、camera_analysis.json 產生 `dist/data/scenes/<id>.camera.json`。
+2. 需要即時世界層時，另備 `dist/data/scenes/<id>.camera.json`。
 3. 新增 `dist/data/scenes/<id>.json`（fps、frames、sources、beats、live、camera）。
 4. 在頁面放 HTML 區塊；接續上一幕時直接放在前一個 `</section>` 後面。
 
@@ -81,7 +83,6 @@ Cowork 的三幕是一段連續鏡頭：前一幕第 300 格＝下一幕第 1 �
 - Topbar：頁面頂端顯示；開始往下探索後收合；往上滾短暫顯示約 2.6 秒；滑鼠移到畫面最上緣、鍵盤焦點進入、`更多` 選單或設定／登入對話框開著、`pinTopbar()` 為真時都保持顯示。手機（粗指標）沿用既有 CSS，一直顯示。
 
 **場景停靠點（scene-journey.js）**：每一幕在 HTML 宣告 `data-scene-stops="0.4,0.73"`（該幕進度），加上頁首與頁尾就是全部停靠點。直式影片的構圖不同時，另寫 `data-scene-stops-portrait`。七大頁面之後的場景只需要寫這個屬性。
-- Wiki：開場 → 0.4 山谷介紹 → 0.73 新手資訊 → 第二幕 0.53 雲海分類 → 0.96 吊橋遠景（無文字；直式停在 0.8，洞口在直式影片第 268 格後出框）→ 第三幕 0.7 藏書閣入口 → Footer。
 - 頁面自己記住捲動位置（`history.scrollRestoration = 'manual'`，存在各歷史紀錄的 state），避免瀏覽器的還原和「關閉閱覽介面回到原位」互相打架。重新整理會回到原本的場景位置。
 
 **飛行（`TeaSceneJourney.fly`）**：`fly({ from: { scene, p }, to: { scene, p }, duration, veilAtEnd })`。
@@ -90,139 +91,15 @@ Cowork 的三幕是一段連續鏡頭：前一幕第 300 格＝下一幕第 1 �
 - Esc 可中止。減少動態效果、靜態場景時直接回傳 false，由呼叫端立即開介面。
 - 引擎另外修正：畫影格時永遠不逆著移動方向退回（取「畫面上那格」與「目標格」之間最新已載入的一格）。之前快速移動時會先畫到目標之後的粗略格、再退回較近的格，造成可見的回補。
 
-**Wiki 的用法**：只有「進入藏書閣」會飛行：路徑是第二幕進度 0.7 到第三幕最後一格（`wiki-03.json` 的 `library` beat 結束點 `to: 1`），從入口按下時只剩 0.7→1 這一段，約 1.9 秒（往洞內深入）。「搜尋」「目錄」、第二幕分類、`/`、Ctrl/⌘ K 直接開啟，場景停在原處。最後以深墨遮罩接到閱覽介面。已在閱覽介面內時只切換畫面，不重播。
-
-## 六、Wiki：探索模式與閱覽模式
-
-**探索模式**只放必要文字；**閱覽模式**（藏書閣）負責查資料。
-
-### 探索模式的版面規則
-- 不用卡片、外框、直立裝飾線。層級靠字級與字重；可讀性靠柔和光暈與舞台底部的紙色淡化。
-- 開場：主標題「玩法百科」，直書書法，放在湖面右側三分之一，墨色、不加白色光暈；筆刷揭示由上往下。不顯示視覺麵包屑（`h1`、`<title>`、description 照舊）。下方「向下捲動」與一條往下畫的細線。
-
-| 區塊 | 文字 | 位置（依影格構圖） |
-|---|---|---|
-| wiki-01 | 玩法百科（1–40） | 右側直書，湖面 |
-| wiki-01 | 簡介（70–170） | 左下，湖面與倒影 |
-| wiki-01 | 新手提示（180–255） | 右下，瀑布右側的湖面 |
-| wiki-02 | 六大分類（100–214） | 上方天空；3×2 編輯式清單（手機單欄） |
-| wiki-03 | 藏書閣＋進入藏書閣（174–300） | 正中，燈火石窟中央，淺色字 |
-
-- 拿掉「吊橋的另一頭」「吊橋入洞」與暫定文案；吊橋與進洞的 3D 片段保留，只是不再停下來讀字。第三幕捲動長度 540 → 380svh。
-- 文字仍在 HTML，管理後台可編輯（`site-copy-core.js` 的 `.scroll-scene-copy :is(h2, p, [data-copy])`）。要加一句說明：在該 beat 的元素裡加 `<p>`，不必改 JS 或 JSON。
-
-### 閱覽模式（wiki-reader.js / wiki-reader.css）
-- **同一份內容**：閱覽介面就是頁面原本的 `.content-layout`。沒有 JS 時照舊在場景下方直接閱讀。
-- **三種畫面，一次一種**：分類（該分類的條目清單＋分類備註）／條目（只顯示該條目，底部有上一條、回到分類、下一條）／搜尋結果。不再把整個分類的條目接成一長頁。
-- **分類瀏覽與搜尋篩選分開**：左側「百科分類」是瀏覽；搜尋結果上方的「篩選結果」只在結果跨兩個以上分類時出現，每個分類標出筆數，另有「重設篩選」「清除搜尋」。頂部不再有一排看起來像分類、其實只篩選搜尋的按鈕。
-- **搜尋**：`<form role="search">`，放大鏡是 submit 按鈕，點擊與 Enter 是同一個 submit。輸入時即時更新；空白送出顯示提示、不報錯；無結果時說明並提供清除。結果可用 ↓ ↑ Enter 操作。仍讀取當下 DOM（管理後台文案、/api/wiki 即時條目、總覽卡關鍵字都搜得到）。
-- **網址與歷史**：`#分類`、`#條目` 可分享、可直接開啟；閱覽中導覽只更新網址；瀏覽器上一頁＝關閉並回到進入前的場景位置，下一頁＝重新打開；重新整理會留在同一個條目，關閉後仍回到原場景位置。手動輸入 `#id` 時直接切換，不會關閉再打開。
-- **鍵盤與焦點**：開啟時其他區塊 `inert`、焦點移到標題／搜尋欄；Esc 先關圖片、再清除搜尋、再關閉。app.js 原本「任何 Esc 都打開設定」的行為，在頁面自己的 modal 面板開著或飛行中時不再觸發（原本會在關閉閱覽介面時同時跳出設定）。
-- 開著時：場景即時層與流體暫停、Topbar 固定顯示、浮動入口隱藏。浮動入口在 Footer 進入畫面時也會讓開，並避開手機安全區域。
-
-### 條目圖片
-在條目內任何段落之間放：
-```html
-<figure class="wiki-figure">
-  <img src="/image/wiki/teleport-menu.webp" alt="傳送選單畫面" width="1280" height="720">
-  <figcaption>按 Shift+F 開啟的傳送選單</figcaption>
-</figure>
-
-<div class="wiki-gallery">            <!-- 多張圖：縮圖排成格狀，點開看完整比例 -->
-  <figure class="wiki-figure"><img src="…" alt="…" width="…" height="…" data-full="大圖.webp"><figcaption>…</figcaption></figure>
-  …
-</div>
-```
-- 自動加上 `loading="lazy"`、`decoding="async"`；寫上 `width`／`height` 可避免版面跳動。永遠保持原始比例（`height: auto`）；圖集縮圖用 4:3 裁切，放大檢視顯示完整圖。
-- 點擊或 Enter 用原生 `<dialog>` 放大，有說明文字、上一張／下一張（方向鍵）、Esc 關閉。`data-full` 可指定較大的檔案。
-- 檔案載入失敗時隱藏圖片，改顯示「圖片暫時無法載入：」加上 alt 文字，不會留下空白框。
-- 圖說會被搜尋到。沒有正式圖片的條目不需要放任何東西。
-
-## 七、水墨流體與錦鯉
+## 六、水墨流體與錦鯉
 - 流體是首頁同一份 ink-fluid.js、同一組參數。場景頁另外處理：鏡頭在移動時不產生煙，並在開始移動時呼叫 `reset()`，讓已有的煙在 0.5 秒內淡掉。文字層在煙之上，不受影響。
 - 錦鯉（scene-live.js）重畫：鈍圓頭、胸鰭後最寬、細尾柄的外形；身體整條隨行進波擺動、轉彎時彎曲；半透明分叉尾鰭與圓形胸鰭；紅白／烏鯉的斑紋裁切在身體內；背線增加立體感；依深度混入水色並降低不透明度；湖底一層很淡的影子。數量、位置、游動邏輯與素材不變。
 
-## 八、本機預覽與測試
-
-```
-python tools/preview-static.py                     # http://127.0.0.1:4173/wiki.html（/api/* 不可用）
-node tools/cdp-scenes.mjs desktop                  # 三幕串接：定點截圖、交界、整段掃描（bench-shots/chain-*）
-node tools/cdp-scenes.mjs mobile
-MODE=perf node tools/cdp-scenes.mjs desktop        # 每幕單獨掃描（即時層開／關）
-MODE=motion node tools/cdp-scenes.mjs desktop      # 停止捲動時的動態（兩張相隔 0.5 s 的截圖）
-MODE=reader node tools/cdp-scenes.mjs desktop      # 分段滾動、Topbar、快速導覽、閱覽／搜尋／條目／圖片／歷史：37 項端對端（手機改 mobile）
-MODE=reduced node tools/cdp-scenes.mjs desktop     # 減少動態效果：靜態場景、原生捲動、立即開啟
-python tools/bench-server.py desktop frames revealcheck livecheck inkprobe
-python tools/bench-server.py mobile video-g8 revealcheck
-BENCH_FLAGS=--force-prefers-reduced-motion python tools/bench-server.py desktop staticcheck
-```
-
-## 九、實測結果（2026-11-22，v2 三幕素材）
-
-環境：Ryzen 7 260 + Radeon 780M、Chrome headless（本機伺服器，無網路延遲），這次約 100 Hz 刷新（10 ms＝每格準時，20 ms＝漏一格）。**全部是模擬，沒有實機手機與 Safari**；「手機」是 390×844@3 的直式視窗，仍是桌機 GPU。
-
-**每幕單獨，影格全部載入後，6 s 往下＋6 s 往上（cdp-scenes MODE=perf，多次執行的範圍）**
-
-| 場景 | 即時層 | 平均 / p95 | 超過 20 ms |
-|---|---|---|---|
-| 舊版 74e4187（只有 wiki-01） | 開 | 9.9 / 10.4 ms | 3 / 1205 |
-| wiki-01 | 開 | 10.5–10.7 / 19.3–19.8 ms | 28–30 / ~1130（2.5%） |
-| wiki-01 | 關 | 10.0–10.1 / 10.4–10.5 ms | 7 / ~1195 |
-| wiki-02 | 開 | 10.5–11.1 / 16.2–20.1 ms | 21–56 / ~1110（2–5%） |
-| wiki-02 | 關 | 10.2–10.4 / 10.6–16.2 ms | 12–26 |
-| wiki-03 | 開 | 10.3–10.5 / 11.1–18.1 ms | 20–34 / ~1150（2–3%） |
-| wiki-03 | 關 | 10.0–10.3 / 10.6–11.0 ms | 5–15 |
-
-**三幕連續（cdp-scenes，含邊捲邊載入下一幕）**
-
-| 情境 | 平均 / p95 | 超過 20 ms | 往回跳 | 最大一步 |
-|---|---|---|---|---|
-| 桌機 18 s 往下 900 格 | 11.7 / 20.2 ms | 120 / 1544（7.8%） | 0 | 6 格 |
-| 桌機 18 s 往上 | 11.4 / 20.1 ms | 105 / 1582 | 0 | 5 格 |
-| 桌機 4 s 快速往下 | 14.2 / 29.6 ms | 55 / 281 | 24 格 | 32 格 |
-| 手機 18 s 往下／往上 | 9.9 / 10.2–10.3 ms | 0–2 | 0 | 3–5 格 |
-| 手機 4 s 快速往下 | 9.9 / 10.4 ms | 1 | 0 | 18 格 |
-
-- 桌機快速掃過時，下一幕還只有粗略組，畫面會先顯示最近的粗略格再補上正確格，所以有往回 24 格的一步；正常速度捲動沒有。
-- 交界：四個方向（1→2、2→3 各前後 3 px）最上層的影格都正確，固定旗標正確交換。
-- 文字 beats：三幕各定點正反向都是預期的段落（wiki-01 另有 revealcheck 數值比對，桌機與手機皆通過）。
-- 停止捲動：錦鯉 2 秒移動 0.2–0.9 m、影格不變（livecheck）；瀑布 0.5 秒內約 3% 像素變化；燈火有閃爍（變化小，屬刻意的微弱效果）。
-- 手機 MP4（bench-server video-g8）：seek 平均 5.9 ms、p95 10.4 ms。
-- 流體第一次互動最長 13.8 ms。
-- Reduced motion：三幕全部靜態、不重疊、0 個影格／遮罩／MP4 請求。
-
-**修掉的效能問題**：最初串上三幕後，wiki-01 即使關掉即時層也有 78 個慢格（舊版 3 個）。以舊版 worktree 逐一換檔定位：素材、引擎、CSS 都不是原因；拿掉第二、三幕的 DOM 就恢復 → 是鄰幕在背景載入、解碼 300 張影格擠掉了畫面上那一幕的解碼快取。改成「一次只有固定中的那幕完整、其他只留粗略組」後恢復到 7 個。即時層的瀑布另外改為：亮度只在鏡頭停下時讀取、讀回用的 canvas 結果複製到 GPU canvas 再每幀繪製。
-
-**素材量與載入**：三幕合計約 101 MB（桌機影格 50.2 MB、手機 MP4 11.4 MB、桌機遮罩 23.6 MB、手機遮罩 16.1 MB），但一位訪客只會下載其中一種版本：桌機約 50 MB 影格＋依需要的遮罩（整段走一遍實測約 9 MB），手機約 11.4 MB MP4＋約 6.7 MB 遮罩。每幕都是接近視窗才抓、粗到細。
-- 注意：釋放後再回來會重新請求影格。本機是 HTTP 快取；Cloudflare Pages 預設要重新驗證（304），每張多一次往返。建議之後替場景素材加版本參數（例如 `{0000}.webp?v=v2-2026-11-19`）並在 `_headers` 給 `/assets/scenes/*` 長效快取（本次沒有改部署設定）。
-
-**第三輪（2026-11-24，分段滾動＋快速導覽後，同一台機器，約 100 Hz）**
-
-| 情境 | 結果 |
-|---|---|
-| 每幕單獨，即時層開（MODE=perf） | wiki-01 2 / 1865、wiki-02 3 / 1861、wiki-03 0 / 1954 格超過 20 ms（p95 6–12 ms） |
-| 三幕連續 桌機 18 s 往下／往上 | 2 / 2657、2 / 2700 超過 20 ms，往回跳 0 |
-| 三幕連續 桌機 4 s 快速往下 | 6 / 458，往回跳 0（上一輪 24 格；影格選擇改為不逆向） |
-| 三幕連續 手機 | 0 超過 20 ms，往回跳 0 |
-| 交界 1→2、2→3 前後 3 px | 最上層影格 299 → 0，正確 |
-| 開場按「搜尋」的快速導覽 | 桌機 5.3 s、手機 5.2 s；遮罩蓋住跳接；路徑上影格 0 次倒退；平均落後約 8 格（引擎 80 ms 平滑） |
-| 「進入藏書閣」 | 約 1.9 s 深入洞內後開啟 |
-| JS heap（飛行後） | 約 4 MB（影格解碼記憶體不在 JS heap，見上一輪的量測方式） |
-
-## 十、需要 Cowork 處理／確認
-
-1. **已知問題，建議重算**：wiki-02 第 90 格附近崖頂深藍色閃過約一秒；wiki-03 第 146–154 格畫面底部看得到洞口前石平台。網站端沒有遮蓋（不想用粗糙效果掩飾），這兩段目前也沒有放文字。
-2. **wiki-03 遮罩（選用）**：若要讓洞內微塵、燈光被柱子正確遮擋，需要一張「可見空氣」或深度遮罩；目前微塵只在可見燈籠周圍 1.5 m 內。
-3. **錦鯉若要再精緻**：網站端已重畫程序化外形（見第七節）；若要寫實質感，仍需透明背景的錦鯉動畫精靈或俯視材質。
-
-## 十一、已知限制
+## 七、已知限制
 
 - 沒有實體 iPhone／Android、沒有 Safari 測試。
-- 桌機開啟即時層後，每幕約有 2–5% 的影格漏一次刷新（舊版單幕 <1%）；邊捲邊載入下一幕時約 8%。
-- 錦鯉是程序化外形（已改良）；水面折射只用輕微晃動近似。
-- 快速導覽的時長固定（約 4.6 s），網路很慢時以「等起點影格最多 3 秒、否則直接開介面」降級；途中尚未載入的影格會停在最近一格，不會倒退。
-- `/api/*`（登入、Discord、伺服器狀態）在純靜態伺服器不可用；需要 Cloudflare Pages 本機環境（wrangler）才能驗證。
+- `/api/*` 在純靜態伺服器不可用；需要 Cloudflare Pages 本機環境（wrangler）才能驗證。
 
-## 七、規則頁
+## 八、規則頁
 
 規則頁不再是捲動場景，改用和室屏風（rules-02），說明見 `docs/scenes/rules-02/README.md`。舊版 rules-01 的交接文件和影片工具仍留在 `docs/scenes/rules-01/`、`tools/rules-video/`。
