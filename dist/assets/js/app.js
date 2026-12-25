@@ -562,13 +562,18 @@ $$('.auth-required').forEach((button) => button.addEventListener("click", async 
 }));
 
 // The topbar appears after the opening reveal. Pages without a scene (journey-nav.js handles those)
-// tuck it away on the way down and bring it back on the way up, near the top edge, on keyboard
-// focus, or from the thin line it leaves behind; it stays while a menu or panel is open.
+// tuck it away on the way down, and by itself a moment after it was shown, also at the page top.
+// Scrolling up, the top edge, keyboard focus or the thin line it leaves behind bring it back; it
+// stays while it is hovered or holds keyboard focus and while a menu, panel or dialog is open.
 if (topbar) {
+  const TUCK_AFTER = 2600;   // the same pause as peekTopbar() in journey-nav.js
+  let tuckTimer = 0;
+  let tuckSoon = () => {};   // journey-nav.js pages time their own bar
   const showTopbar = () => {
     if (document.querySelector('.site-intro') && !document.body.classList.contains('site-nav-reveal')) return;
     if (!topbar.classList.contains('topbar-hidden')) return;
     topbar.classList.remove('topbar-hidden');
+    tuckSoon();
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduced') return;
     topbar.classList.remove('nav-revealing');
     void topbar.offsetWidth;
@@ -579,20 +584,41 @@ if (topbar) {
   });
   window.teaRevealTopbar = showTopbar;
   const revealed = () => document.body.classList.contains('site-nav-reveal');
-  window.teaShowTopbar = () => { if (revealed()) topbar.classList.remove('topbar-hidden'); };
+  window.teaShowTopbar = () => {
+    if (!revealed()) return;
+    topbar.classList.remove('topbar-hidden');
+    tuckSoon();
+  };
   addEventListener('DOMContentLoaded', () => {
     if (window.TeaJourneyNav) return;
     let lastY = scrollY;
-    const engaged = () => topbar.matches(':hover, :focus-within') || document.querySelector('dialog[open], [data-frame-open]');
-    addEventListener('scroll', () => {
-      if (!revealed()) return;
-      const y = scrollY;
+    // The pointer's own height, not :hover (a bar sliding in under a still mouse, or a tap, reports it wrongly),
+    // and :focus-visible, not :focus-within: a click on a button must not pin the bar.
+    let pointerOver = false;
+    const engaged = () => pointerOver || topbar.matches(':has(:focus-visible)') || document.querySelector('dialog[open], [data-frame-open]');
+    tuckSoon = () => {
+      clearTimeout(tuckTimer);
+      tuckTimer = setTimeout(() => { if (engaged()) tuckSoon(); else topbar.classList.add('topbar-hidden'); }, TUCK_AFTER);
+    };
+    if (revealed()) tuckSoon();
+    // Captured on the document, so a page that scrolls inside a full-height box (the Wiki book) counts too.
+    let lastBox = root;
+    document.addEventListener('scroll', ({ target }) => {
+      const box = target === document ? root : target;
+      if (!revealed() || topbar.contains(box) || box.clientHeight < innerHeight * .6) return;
+      const y = box.scrollTop;
+      if (box !== lastBox) { lastBox = box; lastY = 0; }
       if (Math.abs(y - lastY) < 6) return;
       const tuck = y > lastY && y > 120 && !engaged();
       topbar.classList.toggle('topbar-hidden', tuck);
+      if (!tuck) tuckSoon();
       lastY = y;
+    }, { capture: true, passive: true });
+    addEventListener('pointermove', (event) => {
+      pointerOver = event.pointerType === 'mouse' && event.clientY < topbar.offsetHeight;
+      if (pointerOver && event.clientY < 48) window.teaShowTopbar();
     }, { passive: true });
-    addEventListener('pointermove', (event) => { if (event.pointerType === 'mouse' && event.clientY < 48) window.teaShowTopbar(); }, { passive: true });
+    root.addEventListener('mouseleave', () => { pointerOver = false; });
     topbar.addEventListener('focusin', window.teaShowTopbar);
     $('[data-topbar-peek]')?.addEventListener('click', window.teaShowTopbar);
   });

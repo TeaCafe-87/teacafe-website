@@ -84,7 +84,10 @@
     px(moon, { left: mx - L.left - size / 2, top: my - L.top - size / 2, width: size });
     // In the room the title hangs on the paper door beside the opening; then it moves to its reading place.
     const wall = door.x + door.w;
-    px(heading, portrait ? { left: G.pad, top: 72 + 14 } : { left: far ? Math.max(wall + (W - wall) * .33 - 39, Math.min(wall + 16, W - 78)) : W - G.pad - 78, top: 72 + 118 });
+    // Portrait: it hangs on the wall above the doorway, no bigger than the wall between the topbar and the beam.
+    const lintel = door.y - door.w * .065 - 72, title = Math.max(30, Math.min(44, (lintel - 6) / 1.1));
+    heading.style.setProperty('--rs-title', `${title}px`);
+    px(heading, portrait ? { left: far ? (W - heading.offsetWidth) / 2 : G.pad, top: 72 + Math.max(2, Math.min(14, (lintel - title * 1.1) / 2)) } : { left: far ? Math.max(wall + (W - wall) * .33 - 39, Math.min(wall + 16, W - 78)) : W - G.pad - 78, top: 72 + 118 });
 
     const eq = G.w / per, pw = portrait ? W * .088 : Math.min(W * .062, 96), ph = V * (portrait ? .27 : .36), rad = Math.PI / 180;
     const floor = stage.querySelector('.rules-shadow'); px(floor, { left: W / 2 - pw * 5.4, width: pw * 10.8, top: V * .87 - ph * .06, height: ph * .2 });

@@ -467,6 +467,8 @@ body { background: var(--tc-paper); color: var(--tc-ink); font-family: var(--tc-
    overflow-wrap is the last resort); body copy avoids a lone character on its last line. */
 :is(h1, h2, h3, h4, dt, .crumb, .ink-btn, .mc-button) { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
 :is(p, li, dd, summary, figcaption) { text-wrap: pretty; }
+/* Titles people type are whole sentences: keep-all would push them to a new line at their first space. */
+:is(.notice-row h3, .post-title, .post-content h2) { word-break: normal; text-wrap: pretty; }
 /* Titles are artwork: no accidental selection or long-press callout. */
 :is(h1, h2, .scene-title, .scene-mark, .ink-seal, .cta-seal, .j-no) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .page-title h1 { font-family: var(--tc-brush); font-weight: 400; letter-spacing: .06em; }
@@ -499,7 +501,7 @@ body { background: var(--tc-paper); color: var(--tc-ink); font-family: var(--tc-
   min-height: 0; background: transparent; color: var(--tc-ink); border: 0;
 }
 .page:not(.home-page-main) > .page-title .page-title-inner, .forum-main .page-title-inner {
-  width: 100%; max-width: var(--tc-max); margin-inline: auto;
+  width: 100%; max-width: calc(var(--tc-max) + 2 * var(--tc-gutter)); margin-inline: auto; /* the same frame as the content below */
   padding: calc(var(--tc-topbar) + var(--sp-8)) var(--tc-gutter) var(--sp-6);
 }
 .page-title h1 { margin: var(--sp-3) 0; color: var(--tc-ink); font-family: var(--tc-display); font-weight: 700; line-height: 1.2; letter-spacing: .04em; }
@@ -613,7 +615,9 @@ html[data-motion='reduced'] .page-backdrop .journey-video { display: none; }
 .admin-featured-pick summary { cursor: pointer; font-weight: 700; margin: 16px 0 6px; }
 .admin-feature-switches { display: grid; gap: 10px; margin-top: 14px; }
 .admin-feature-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #4b5049; border-radius: 10px; background: #20251f; }
-.admin-feature-row b { min-width: 120px; }
+.admin-feature-row b { min-width: min(120px, 100%); }
+.admin-feature-row b { color: #f2ede0; }
+.admin-feature-row > :is(b, span) { max-width: 100%; overflow-wrap: anywhere; }
 .admin-feature-row input { flex: 1 1 220px; min-width: 0; padding: 8px 10px; }
 .admin-feature-row .prm-switch { border-color: #666; background: #555; }
 .admin-feature-row .prm-switch[aria-checked="true"] { background: #74a957; border-color: #74a957; }
@@ -863,4 +867,21 @@ body.theme-night .career-guide .job:not([aria-pressed="true"]) { color: var(--tc
 :is(.post-action, .post-reaction):hover { background: var(--tc-surface); color: var(--tc-ink); }
 :is(.post-action, .post-reaction)[aria-pressed="true"] { color: var(--tc-accent); }
 :is(.post-action, .post-reaction) .icon { width: 17px; height: 17px; }
+:is(.post-media-shell, .post-media-stage) { background: var(--tc-surface); } /* an image lower than the frame shows paper around it, not black bars */
+.gallery-page .community-shell { width: min(100%, calc(760px + 2 * var(--tc-gutter))); padding-inline: var(--tc-gutter); }
+.moderation-page .community-shell { width: min(1100px, 100% - 2 * var(--tc-gutter)); padding-inline: 0; }
+.admin-members > label { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 620px) {   /* all five reactions on one row; a comment's text gets its own row under the name */
+  .post-reactions { gap: 2px; padding-inline: 12px; }
+  .post-reaction { padding-inline: 6px; }
+  .post-comment { flex-wrap: wrap; row-gap: 2px; }
+  .post-comment > strong { flex: 0 1 auto; }
+  .post-comment > span:not(.comment-delete-confirm) { order: 1; flex: 1 0 100%; }
+}
+/* Fingers need more room than a mouse. The switch keeps its shape and gets a larger press area. */
+@media (pointer: coarse) {
+  :is(.post-action, .post-reaction), .admin-featured-card .af-actions button { min-width: 44px; min-height: 44px; }
+  .admin-featured-pick summary { padding-block: 9px; }
+  .prm-switch::before { content: ""; position: absolute; inset: -10px -4px; }
+}
 

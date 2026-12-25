@@ -145,6 +145,10 @@ for (const file of readdirSync(new URL('../dist/assets/css/', import.meta.url)).
 }
 // Topbar menus list pages only; in-page sections (a job, the Wiki search) are reached on the page.
 assert.ok(!/\["[^"]+", "\/(?:careers|wiki)#/.test(musicScript), 'the topbar must not link to in-page sections');
+// The topbar tucks by itself after a pause, also at the page top; a click or tap on it must not pin it there.
+assert.match(musicScript, /tuckTimer = setTimeout\(\(\) => \{ if \(engaged\(\)\) tuckSoon\(\); else topbar\.classList\.add\('topbar-hidden'\)/);
+assert.match(musicScript, /if \(revealed\(\)\) tuckSoon\(\);/);
+assert.ok(!/engaged = \(\) => [^\n]*:(?:hover|focus-within)/.test(musicScript), 'hover and focus left by a click must not hold the topbar');
 // The Wiki catalogue and the forum topics share one side-menu component.
 const siteCss = readFileSync(new URL('../dist/assets/css/site.css', import.meta.url), 'utf8');
 assert.match(siteCss, /Section side menus/);
