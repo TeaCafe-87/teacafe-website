@@ -56,7 +56,7 @@ assert.match(journey, /if \(!filmSet \|\| !window\.TeaJourneyNav\) return;/, 'st
 assert.ok(read('index.html').indexOf('journey-nav.js') < read('index.html').indexOf('home-journey.js'), 'journey-nav.js loads before home-journey.js');
 
 // Titles: brush calligraphy font, shipped renamed under the OFL, and not selectable by accident.
-assert.match(ui, /@font-face \{ font-family: "TeaCafe Shufa"; src: url\(\/assets\/fonts\/teacafe-shufa\.woff2\)/);
+assert.match(ui, /@font-face \{ font-family: "TeaCafe Shufa"; src: url\(\/assets\/fonts\/teacafe-shufa\.woff2(?:\?v=\d+)?\)/);
 assert.ok(statSync(new URL('../dist/assets/fonts/teacafe-shufa.woff2', import.meta.url)).size < 200_000);
 assert.match(read('assets/fonts/LICENSE-teacafe-shufa.txt'), /Reserved Font Name Bakudai/);
 assert.match(ui, /user-select: none/);
