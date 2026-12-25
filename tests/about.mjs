@@ -28,6 +28,9 @@ for (const [, path] of html.matchAll(/data-skin="\/([^"]+)"/g)) {
 assert.ok(html.indexOf('journey-nav.js') > 0 && html.indexOf('journey-nav.js') < html.indexOf('/js/about.js'));
 assert.match(js, /TeaJourneyNav/);
 
+// Every painting the camera is sent to is in the page.
+for (const name of new Set([...js.matchAll(/\['(\w+)', \.\d/g)].map((m) => m[1]))) assert.ok(html.includes(`data-plate="${name}"`), `no painting called ${name}`);
+
 // Less motion gets plain sections, and the page can be found.
 assert.match(js, /prefers-reduced-motion: reduce/);
 assert.match(js, /dataset\.motion === 'reduced'/);
