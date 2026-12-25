@@ -52,6 +52,7 @@
   const link = (href, text) => { const node = el('a', 'ink-link', el('span', 'ink-mark', text)); node.href = href; return node; };
   const urlOf = post => `/${kind}/${encodeURIComponent(post.id)}`;
   const authorOf = item => item.author_name || item.author_username || '玩家';
+  const officialOf = item => item.is_official ? el('span', 'cm-official', '官方') : null;
   const dateOf = item => {
     const time = el('time', 'cm-date', new Date(item.created_at).toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' }).replaceAll('-', '.'));
     time.dateTime = item.created_at;
@@ -159,7 +160,7 @@
     const title = link(urlOf(post), post.title);
     return el('article', 'cm-row rise',
       el('div', 'cm-row-main', el('h2', '', title),
-        el('p', 'cm-meta', el('span', '', TOPICS[post.category]), el('span', '', authorOf(post)), dateOf(post),
+        el('p', 'cm-meta', el('span', '', TOPICS[post.category]), el('span', '', authorOf(post)), officialOf(post), dateOf(post),
           count('message', post.comment_count, '留言'), count('heart', post.like_count, '讚'))),
       coverOf(post));
   }
@@ -456,7 +457,7 @@
       document.querySelector('link[rel="canonical"]').href = 'https://teacafe.xyz' + urlOf(post);
       const title = el('h1', '', post.title);
       const body = post.body ? el('div', 'cm-text cm-body', post.body) : null;
-      const author = el('div', 'cm-author', avatarOf(post), el('div', '', el('b', '', authorOf(post)), dateOf(post), isForum ? link(`/forum?category=${post.category}`, TOPICS[post.category]) : null));
+      const author = el('div', 'cm-author', avatarOf(post), el('div', '', el('b', '', authorOf(post)), officialOf(post), dateOf(post), isForum ? link(`/forum?category=${post.category}`, TOPICS[post.category]) : null));
       items.className = `cm-items cm-post cm-post-${kind}`;
       if (isForum) {
         const files = post.media.length ? el('div', 'cm-files', ...post.media.map((media, index) => mediaNode(media, post, index))) : null;
