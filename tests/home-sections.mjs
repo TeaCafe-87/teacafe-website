@@ -64,7 +64,7 @@ assert.match(journey, /free\(dir\) \{/, 'home marks tall scenes as free scrollin
   const ctx = {
     scrollY: 900, innerHeight: 800, Math, Element: class {}, setTimeout() {}, clearTimeout() {},
     matchMedia: () => ({ matches: false }), performance: { now: () => now },
-    document: { documentElement: { dataset: {}, scrollHeight: 9000 }, body: { classList: { contains: () => false } }, querySelector: () => null, addEventListener() {} },
+    document: { documentElement: { dataset: {}, scrollHeight: 9000, addEventListener() {} }, body: { classList: { contains: () => false } }, querySelector: () => null, addEventListener() {} },
     addEventListener: (type, fn) => { listeners[type] = fn; },
     requestAnimationFrame: (fn) => frames.push(fn), cancelAnimationFrame: () => { frames.length = 0; },
     scrollTo: ({ top }) => { ctx.scrollY = top; },

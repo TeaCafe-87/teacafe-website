@@ -1,6 +1,6 @@
 /* TeaCafe journey navigation, shared by the home film and the scroll-scene pages.
  *
- *   TeaJourneyNav({ stops, page?, free?, paused?, heroY?, pinTopbar? }) -> { glide, go, peekTopbar, updateTopbar, gliding }
+ *   TeaJourneyNav({ stops, page?, free?, paused?, pinTopbar? }) -> { glide, go, peekTopbar, updateTopbar, gliding }
  *
  * One scroll gesture = the next stop. A wheel notch, a swipe or Arrow/Page/Space glides to the
  * next stop (stops() -> ascending scroll Y). The glide is a timed scroll, so whatever the page
@@ -14,10 +14,11 @@
  * intercepted (an open reader scrolls natively). Text fields, dialogs and the scrollbar always
  * work normally. Reduced motion: glides become instant jumps.
  *
- * Topbar: shown near the top (y < heroY()) and while hovered, focused, a menu is open or
- * pinTopbar() is true; elsewhere it tucks into a thin ink line at the top edge and peeks for a
- * moment on the way back up, when the pointer comes near the top, when the line is clicked or
- * tapped (touch has no hover), or when keyboard focus enters it.
+ * Topbar: shown for a moment when the page opens, then it tucks into a thin ink line at the top
+ * edge, on the first screen too (the same rule as app.js on pages without this file). It peeks again
+ * on the way back up, when the pointer comes near the top, when the line is clicked or tapped (touch
+ * has no hover), or when keyboard focus enters it, and stays while the pointer is on it, it holds
+ * keyboard focus, a menu is open or pinTopbar() is true.
  */
 (() => {
   'use strict';
@@ -31,7 +32,6 @@
 
   window.TeaJourneyNav = function TeaJourneyNav(opts) {
     const paused = opts.paused || (() => false);
-    const heroY = opts.heroY || (() => innerHeight * 0.55);
 
     function nextTarget(dir) {
       const paged = opts.page ? opts.page(dir) : null;
@@ -170,28 +170,33 @@
 
     /* ---- Topbar ---- */
     const topbar = document.querySelector('.topbar');
-    let peekUntil = 0, topbarTimer = 0;
+    let peekUntil = 0, topbarTimer = 0, pointerOver = false, lastY = scrollY;
     function peekTopbar() { peekUntil = performance.now() + 2600; updateTopbar(); }
     function updateTopbar() {
       if (!topbar || document.body.classList.contains('site-intro-pending')) return;
-      const inHero = scrollY < heroY();
       // The menu, a topbar panel, a dialog or a page panel (pinTopbar) keep it in place.
-      const engaged = topbar.matches(':hover, :focus-within')
+      const engaged = pointerOver || topbar.matches(':has(:focus-visible)')   // not :hover or :focus-within: a tap or click leaves both behind
         || document.querySelector('dialog[open], [data-frame-open]') || (opts.pinTopbar && opts.pinTopbar());
-      const show = inHero || engaged || performance.now() < peekUntil;
+      const show = engaged || performance.now() < peekUntil;
       topbar.classList.toggle('topbar-hidden', !show);
       clearTimeout(topbarTimer);
-      if (show && !inHero) topbarTimer = setTimeout(updateTopbar, Math.max(400, peekUntil - performance.now() + 50));
+      if (show) topbarTimer = setTimeout(updateTopbar, Math.max(400, peekUntil - performance.now() + 50));
     }
-    addEventListener('scroll', updateTopbar, { passive: true });
-    addEventListener('teacafe-intro-finished', () => setTimeout(updateTopbar, 900));
-    topbar?.addEventListener('mouseleave', () => setTimeout(updateTopbar, 600));
+    addEventListener('scroll', () => {
+      const up = scrollY < lastY;
+      lastY = scrollY;
+      if (!up) peekUntil = 0;
+      if (up && scrollY < innerHeight * 0.55) peekTopbar(); else updateTopbar();   // back at the first screen, also by native scrolling
+    }, { passive: true });
+    addEventListener('teacafe-intro-finished', peekTopbar);
     topbar?.addEventListener('focusout', () => setTimeout(updateTopbar, 600));
     topbar?.addEventListener('focusin', updateTopbar);
     addEventListener('teacafe-frame-closed', () => setTimeout(updateTopbar, 600));     // the menu or a panel closed
     document.addEventListener('close', () => setTimeout(updateTopbar, 600), true);     // a dialog closed
     // The pointer nearing the top edge, or a click/tap on the ink line, brings a hidden bar back.
+    root.addEventListener('mouseleave', () => { pointerOver = false; });
     addEventListener('pointermove', (event) => {
+      pointerOver = event.pointerType === 'mouse' && !!topbar && event.clientY < (topbar.classList.contains('topbar-hidden') ? 48 : topbar.offsetHeight);
       if (event.pointerType === 'mouse' && event.clientY < 48 && topbar?.classList.contains('topbar-hidden')) peekTopbar();
     }, { passive: true });
     document.querySelector('[data-topbar-peek]')?.addEventListener('click', peekTopbar);
