@@ -12,7 +12,7 @@ const SITE_NAV = [
   ["遊戲百科", [["百科全書", "/wiki"], ["職業指南", "/careers"], ["月映茶行", "/market"]]],
   ["玩家社群", [["公告", "/news"], ["玩家論壇", "/forum"], ["玩家相冊", "/gallery"], ["感謝支持", "/supporters"]]],
 ];
-const herePath = location.pathname.replace(/(\/index)?\.html$/, "").replace(/(.)\/$/, "$1") || "/";
+const herePath = location.pathname.replace(/^\/news\/.+/, "/news").replace(/(\/index)?\.html$/, "").replace(/(.)\/$/, "$1") || "/";
 // .ink-link + .ink-mark: the one selection effect, see the frame section of site.css.
 const mark = (content) => `<span class="ink-mark">${content}</span>`;
 const pageLink = ([label, href]) => `<a class="ink-link" href="${href}"${href === herePath ? ' aria-current="page"' : ""}>${mark(label)}</a>`;
@@ -618,64 +618,6 @@ if (topbar) {
     $('[data-topbar-peek]')?.addEventListener('click', window.teaShowTopbar);
   });
 }
-
-// A failed request offers a retry; an empty answer (also before D1 is connected) means no news yet.
-async function loadNews() {
-  const list = $("[data-news-list]");
-  if (!list) return;
-  list.setAttribute("aria-busy", "true");
-  try {
-    const api = await fetch('/api/news', { headers: { Accept: 'application/json' } });
-    if (!api.ok) throw new Error('news');
-    const data = await api.json();
-    const all = Array.isArray(data.items) ? data.items : [];
-    // Optional data-news-limit lets the home page show only the newest few; the news page sets none.
-    const limit = Number(list.dataset.newsLimit) > 0 ? Number(list.dataset.newsLimit) : all.length;
-    const items = all.slice(0, limit);
-    if (!items.length) {
-      const empty = document.createElement("article");
-      empty.className = "notice-row";
-      empty.innerHTML = "<time>公告</time><div><h3>目前還沒有公告</h3><p>有新消息時會更新在這裡，也會同步到 Discord。</p></div>";
-      list.replaceChildren(empty);
-      list.setAttribute("aria-busy", "false");
-      return;
-    }
-    list.replaceChildren(...items.map((item) => {
-      const article = document.createElement("article");
-      article.className = "notice-row";
-      const time = document.createElement("time");
-      const date = new Date(item.published_at);
-      time.dateTime = item.published_at || "";
-      time.textContent = Number.isNaN(date.getTime()) ? "公告" : date.toLocaleDateString("zh-TW", { year: "numeric", month: "2-digit", day: "2-digit" });
-      const copy = document.createElement("div");
-      const title = document.createElement("h3");
-      title.textContent = item.title || "公告";
-      const body = document.createElement("p");
-      body.textContent = item.body || "";
-      copy.append(title, body);
-      article.append(time, copy);
-      if (item.discord_url) {
-        const link = document.createElement("a");
-        link.className = "mc-button compact-button";
-        link.href = item.discord_url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Discord 原文";
-        article.append(link);
-      }
-      return article;
-    }));
-    list.setAttribute("aria-busy", "false");
-  } catch {
-    const article = document.createElement("article");
-    article.className = "notice-row";
-    article.innerHTML = "<time>公告</time><div><h3>暫時無法讀取公告</h3></div><button class='mc-button compact-button' type='button'>重試</button>";
-    $("button", article).addEventListener("click", (event) => { event.currentTarget.disabled = true; loadNews(); });
-    list.replaceChildren(article);
-    list.setAttribute("aria-busy", "false");
-  }
-}
-loadNews();
 
 async function loadWikiUpdates() {
   const host = $('[data-wiki-updates]');
