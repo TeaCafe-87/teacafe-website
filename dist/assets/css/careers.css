@@ -1,0 +1,118 @@
+/* Careers page (careers.js, structures.js). A handscroll: scrolling down moves it sideways, and one brush line
+   runs through it, turning into the tools of each career. careers.js adds .is-scroll when the scroll fits the
+   window; without it (no JavaScript, less motion, large text, very low windows) the leaves are plain sections. */
+/* the title font with this page's characters; site.css may name an older version */
+@font-face { font-family: "TeaCafe Shufa"; src: url(/assets/fonts/teacafe-shufa.woff2?v=20261233) format("woff2"); font-display: swap; }
+.careers { min-height: 0; overflow-x: clip; font-family: var(--tc-sans); color: var(--tc-body); }
+.careers :is(h1, h2) { margin: 0; font-family: var(--tc-brush); font-weight: 400; letter-spacing: .06em; line-height: 1.2; color: var(--tc-ink); }
+.careers h2 { font-size: min(var(--fs-scene), 17vw); }
+.careers h3 { margin: 0; font: 700 var(--fs-lg) / 1.5 var(--tc-display); letter-spacing: 0; color: var(--tc-ink); }
+.careers :is(h1, h2, h3, b, .leaf-lead, .ink-link) { word-break: keep-all; overflow-wrap: anywhere; }
+.careers p { margin: 0; font: 500 var(--fs-base) / 1.8 var(--tc-sans); }
+.careers code { padding: .1em .45em; border-radius: var(--r-sm); background: var(--tc-surface); color: var(--tc-ink); font: 600 .95em/1.5 var(--tc-mono); }
+.careers canvas { display: block; }
+
+/* ---------- one leaf ---------- */
+.leaf { position: relative; box-sizing: border-box; padding: 40px var(--tc-gutter); }
+.leaf-title { padding-top: calc(var(--tc-topbar) + 32px); }
+.careers h1 { font-size: min(var(--fs-page), 12.5vw); }
+.careers .leaf-title > p { margin-top: 1em; font: 400 var(--fs-lg) / 1.8 var(--tc-display); color: var(--tc-ink); }
+.leaf-fig { width: 100%; height: clamp(170px, 34vw, 280px); }
+section.leaf .leaf-fig { -webkit-mask: linear-gradient(#000 calc(100% - 36px), transparent); mask: linear-gradient(#000 calc(100% - 36px), transparent); }
+.leaf-title .leaf-fig { height: clamp(80px, 15vw, 200px); }
+.picks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); justify-items: center; }
+.careers :is(.picks, .strip-nav, .leaf-tabs) .ink-link { display: inline-flex; align-items: center; min-height: 44px; font: 400 var(--fs-base) / 1.3 var(--tc-display); }
+.careers .picks .ink-link { color: var(--tc-ink); font-size: min(var(--fs-md), 4.4vw); }
+.careers .strip-nav, .careers:not(.has-tabs) .leaf-tabs button { display: none; }
+.leaf-tabs { display: flex; flex-wrap: wrap; gap: 0 1.6em; margin: 4px 0 8px; }
+.careers .leaf-lead { margin-top: .2em; font: 400 var(--fs-md) / 1.6 var(--tc-display); color: var(--tc-ink); }
+.has-tabs:not(.is-scroll) .leaf-pane:not(.is-on) { display: none; }
+.leaf-pane { display: grid; align-content: start; margin: 0 0 20px; padding: 0; list-style: none; }
+.careers .leaf-pane > p { margin: .1em 0 .9em; line-height: 1.7; }
+.steps { gap: .55em; counter-reset: step; font: 500 var(--fs-base) / 1.6 var(--tc-sans); }
+.steps li { position: relative; padding-left: 2em; counter-increment: step; }
+.steps li::before { content: counter(step, cjk-decimal); position: absolute; left: 0; color: var(--tc-accent); font: 700 1.12em/1.5 var(--tc-display); }
+.steps b { display: block; color: var(--tc-ink); font: 700 1.12em/1.5 var(--tc-display); }
+@media (min-width: 700px) {   /* plain sections: the drawing beside the words */
+  .careers:not(.is-scroll) section.leaf { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 0 5vw; align-items: start; }
+  .careers:not(.is-scroll) section.leaf .leaf-fig { position: sticky; top: 24px; height: min(32vw, 70svh); }
+}
+
+/* ---------- the handscroll ---------- */
+.is-scroll .hand-scroll { height: calc(100svh + var(--travel, 0px)); }
+.is-scroll .scroll-view { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.scroll-view > canvas { display: none; }
+.is-scroll .scroll-view > canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.is-scroll .strip { position: absolute; inset: 0; display: flex; will-change: transform; touch-action: none; }
+.is-scroll .leaf { flex: none; width: var(--w, 100vw); height: 100%; padding: 0; }
+.is-scroll .leaf-fig { display: none; }
+.is-scroll .leaf-tabs { margin: 2px 0 6px; }
+.is-scroll .leaf-words { position: absolute; left: 55%; right: max(7vw, 60px); bottom: calc(100% - var(--base, 84%) + 26px); max-height: none; }
+.is-scroll .leaf-panes { display: grid; }
+.is-scroll .leaf-pane { grid-area: 1 / 1; margin: 0; transition: opacity .3s ease, visibility .3s; }
+.is-scroll .leaf-pane:not(.is-on) { opacity: 0; visibility: hidden; }
+.is-scroll h1 { position: absolute; right: max(10vw, 70px); top: 9svh; writing-mode: vertical-rl; white-space: nowrap; letter-spacing: .12em; font-size: min(var(--fs-page), 9.4svh); }
+.careers.is-scroll .leaf-title > p { position: absolute; left: 6vw; top: 17svh; margin: 0; }
+.is-scroll .picks { position: absolute; left: 6vw; width: 74vw; top: calc(var(--base, 84%) + 8px); }
+.careers.is-scroll .strip-nav { position: absolute; z-index: 3; left: 0; right: 0; bottom: max(6px, 1.6svh); display: flex; justify-content: center; gap: clamp(16px, 3vw, 48px); opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility .4s; }
+.is-scroll .strip-nav.is-on { opacity: 1; visibility: visible; }
+.roller { display: none; }
+.is-scroll .roller { position: absolute; z-index: 2; inset: 0 0 0 auto; display: block; width: clamp(14px, 2vw, 34px); pointer-events: none; box-shadow: -10px 0 24px rgb(43 35 20 / 14%);
+  background: linear-gradient(90deg, rgb(0 0 0 / 14%), transparent 12%), linear-gradient(90deg, var(--tc-surface), var(--tc-paper) 38%, var(--tc-surface) 76%, color-mix(in srgb, var(--tc-surface) 45%, #7d6846)); }
+.is-tall.is-scroll .leaf-words { left: var(--tc-gutter); right: max(30px, 8vw); top: calc(var(--base) + 14px); bottom: auto; }
+.careers.is-tall.is-scroll .leaf-lead { margin: 0; }
+.is-tall.is-scroll .leaf-tabs { gap: 0 1.3em; margin: 0; }
+.is-tall.is-scroll .steps { gap: .35em; line-height: 1.5; }
+.is-tall.is-scroll h1 { top: calc(var(--tc-topbar) + 12px); right: max(11vw, 46px); font-size: min(var(--fs-page), 7svh); }
+.careers.is-tall.is-scroll .leaf-title > p { left: var(--tc-gutter); top: calc(var(--tc-topbar) + 22px); }
+.is-tall.is-scroll .picks { width: 82vw; top: calc(74% + 8px); }
+.is-tall.is-scroll .strip-nav { gap: min(4.6vw, 40px); }
+.careers.is-tall .strip-nav .ink-link { font-size: min(var(--fs-base), 4.3vw); }
+
+/* ---------- after the scroll ---------- */
+.after { box-sizing: border-box; padding: clamp(64px, 11svh, 120px) var(--tc-gutter) 48px; max-width: var(--tc-max); margin-inline: auto; }
+.careers .after-lead { margin-top: .6em; max-width: 46em; }
+.path { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15em), 1fr)); gap: 0 clamp(24px, 3vw, 56px); margin: clamp(28px, 5svh, 56px) 0 0; padding: 0; list-style: none; }
+/* The same brush line, with a knot at each step. */
+.path li { position: relative; padding: 34px 0 26px; }
+.path li::before { content: ""; position: absolute; top: 6px; left: 0; right: calc(clamp(24px, 3vw, 56px) * -1); height: 9px; background: var(--tc-ink); opacity: .75; -webkit-mask: var(--ink-line) 0 0 / 100% 100% no-repeat; mask: var(--ink-line) 0 0 / 100% 100% no-repeat; }
+.path li:last-child::before { right: 0; }
+@media (max-width: 640px) { .path li::before { right: 0; } }
+.path li::after { content: ""; position: absolute; top: 4px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--tc-accent); }
+.path p { margin-top: .3em; }
+.faq > div { margin-top: clamp(20px, 4svh, 40px); }
+.faq details { border-bottom: 1px solid var(--tc-line); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1em; min-height: 56px; cursor: pointer; list-style: none; font: 700 var(--fs-md) / 1.5 var(--tc-display); color: var(--tc-ink); word-break: keep-all; overflow-wrap: anywhere; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; flex: none; width: 10px; height: 10px; margin-right: 4px; border: solid var(--tc-accent); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .25s ease; }
+.faq details[open] summary::after { rotate: 225deg; }
+.faq summary:focus-visible { outline: 2px solid var(--tc-accent); outline-offset: 2px; }
+.faq details p { max-width: 46em; padding: 0 0 20px; }
+
+/* ---------- blueprints ---------- */
+.build-pick { display: flex; flex-wrap: wrap; gap: 0 1.6em; margin: 12px 0 14px; }
+.careers #builder .ink-link { display: inline-flex; align-items: center; min-height: 44px; font: 400 var(--fs-base) / 1.3 var(--tc-display); }
+.build { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 56px); align-items: start; }
+.build-sheet { position: relative; border: 1.5px solid var(--tc-line); outline: 1px solid var(--tc-line); outline-offset: -7px;
+  --grid: color-mix(in srgb, var(--tc-ink) 5%, transparent); background: repeating-linear-gradient(0deg, transparent 0 31px, var(--grid) 31px 32px), repeating-linear-gradient(90deg, transparent 0 31px, var(--grid) 31px 32px); }
+.build-sheet canvas { width: 100%; height: clamp(300px, 58svh, 620px); cursor: grab; touch-action: pan-y; }
+.build-sheet canvas:active { cursor: grabbing; }
+.build-sheet canvas:focus-visible { outline: 2px solid var(--tc-accent); outline-offset: 3px; }
+.build-views { position: absolute; left: 10px; right: 10px; bottom: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 min(1.6em, 2.8vw); }
+.careers .build-views .ink-link { font-size: min(var(--fs-base), 4.5vw); }
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 22px); }
+.plans.is-small { grid-template-columns: repeat(2, minmax(0, 120px)); }
+.plan { text-align: center; }
+.plan-grid { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); border: solid var(--tc-line); border-width: 1px 0 0 1px; }
+.plan-grid > * { aspect-ratio: 1; min-width: 0; padding: 0; border: solid var(--tc-line); border-width: 0 1px 1px 0; background: none; color: var(--tc-ink); font: 500 var(--fs-base) / 1 var(--tc-display); }
+.plan-grid button { cursor: pointer; background: color-mix(in srgb, var(--c) 30%, transparent); }
+.plan-grid .is-core { box-shadow: inset 0 0 0 2px var(--tc-accent); }
+.plan-grid button:is(:hover, :focus-visible, .is-picked) { outline: 2px solid var(--tc-ink); outline-offset: -2px; }
+.careers .build-note { margin-top: 28px; font-size: var(--fs-sm); color: var(--tc-muted); }
+.careers .build-inspect { min-height: 3.4em; margin: 10px 0 6px; color: var(--tc-ink); }
+.parts { margin: 4px 0 14px; padding: 0; list-style: none; columns: 2 11em; column-gap: clamp(20px, 3vw, 48px); }
+.parts li { display: flex; align-items: baseline; gap: .6em; padding: 6px 0; break-inside: avoid; border-bottom: 1px solid var(--tc-line); font: 500 var(--fs-base) / 1.5 var(--tc-sans); }
+.parts i { flex: none; width: 1.7em; height: 1.7em; border-radius: 50%; border: 1px solid var(--tc-ink); background: color-mix(in srgb, var(--c) 40%, transparent); color: var(--tc-ink); font: 500 .86em/1.6 var(--tc-display); text-align: center; }
+.parts b { margin-left: auto; font-weight: 500; white-space: nowrap; }
+@media (max-width: 860px) { .build { grid-template-columns: minmax(0, 1fr); } .build-sheet canvas { height: clamp(260px, 44svh, 460px); } }
+@media (max-width: 480px) { .parts { columns: 1; } }
