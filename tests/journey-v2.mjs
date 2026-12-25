@@ -41,7 +41,7 @@ assert.match(js, /requestVideoFrameCallback/, 'overlay follows the presented fil
 assert.match(js, /prefers-reduced-motion/);
 assert.ok(!/\.play\(\)/.test(js), 'the overlay never plays the film');
 assert.match(js, /global\.TeaJourneyLive = \{ attach \}/);
-for (const fn of ['drawStars', 'drawFireflies', 'drawMist', 'drawShimmer', 'drawUnderArch']) assert.ok(js.includes(fn), `overlay lost ${fn}`);
+for (const fn of ['drawStars', 'drawFireflies', 'drawMist', 'drawShimmer', 'drawUnderArch', 'drawSplash']) assert.ok(js.includes(fn), `overlay lost ${fn}`);
 
 const html = read('journey-preview.html');
 assert.match(html, /name="robots" content="noindex"/);

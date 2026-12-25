@@ -81,9 +81,14 @@ html[data-theme-fade] .journey-grain { transition: opacity .8s ease; }
 
 .scene { position: relative; }
 .scene-copy { position: relative; box-sizing: border-box; width: 50%; padding: 0 clamp(32px, 5.5vw, 112px); container-type: inline-size; }
-.act--right .scene-copy { margin-left: 50%; }
-.act--left .scene-copy { margin-right: 50%; }
+.act--right .scene-copy { margin-left: 50%; padding-right: clamp(46px, 5.5vw, 112px); }   /* the scroll mark's side */
+.act--left .scene-copy { margin-right: 50%; padding-left: clamp(46px, 5.5vw, 112px); }
 .scene-copy > * { max-width: 36rem; }
+.scene-copy > .scene-title { max-width: 13em; }   /* room for the longest phrase on one line, one phrase per line */
+/* Copy breaks after punctuation or a <wbr>, never inside a phrase; a phrase too long for its line still wraps. */
+.scene-copy :is(p, h3) { word-break: keep-all; overflow-wrap: anywhere; }
+/* Enlarged text in half a screen: phrases no longer fit a line, so ordinary breaking reads better. */
+html:is([data-text-size="150"], [data-text-size="200"]) .scene-copy :is(p, h3) { word-break: normal; }
 
 .scene-mark {
   position: absolute; top: .4em; right: clamp(14px, 2.4vw, 40px);
@@ -102,14 +107,17 @@ html[data-theme-fade] .journey-grain { transition: opacity .8s ease; }
   letter-spacing: .06em; color: var(--j-ink); text-wrap: balance; word-break: keep-all;
 }
 .scene-title em { font-style: normal; color: var(--j-slate); white-space: nowrap; }
-.scene-lead { margin: 0 0 1.6em; font-size: clamp(15px, 1.4vw, 17px); line-height: 2; color: var(--j-ink-soft); }
+.scene-lead { margin: 0 0 clamp(14px, 2.8svh, 27px); font-size: clamp(15px, 1.4vw, 17px); line-height: 2; color: var(--j-ink-soft); }
 .scene-copy .text-link { font-weight: 600; color: var(--j-ink); text-decoration-color: var(--j-seal); }
+
+/* The two sentence titles stop growing where their longest phrase fills the line, whatever the text size. */
+#about .scene-title { font-size: clamp(22px, 8.2cqi, calc(60px * var(--text-scale, 1))); }
 
 /* ---------- 山門: live server inscription ---------- */
 .gate-stats { margin: 0; display: grid; }
-.gate-row { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; padding: 15px 2px; border-top: 1px solid var(--j-hair); }
+.gate-row { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; padding: clamp(8px, 1.7svh, 15px) 2px; border-top: 1px solid var(--j-hair); }
 .gate-row:last-child { border-bottom: 1px solid var(--j-hair); }
-.gate-row dt { font: 500 13px / 1.4 var(--tc-sans); letter-spacing: .14em; color: var(--j-ink-soft); }
+.gate-row dt { white-space: nowrap; font: 500 13px / 1.4 var(--tc-sans); letter-spacing: .14em; color: var(--j-ink-soft); }
 .gate-row dd { margin: 0; font: 600 clamp(17px, 1.7vw, 21px) / 1.4 var(--tc-sans); color: var(--j-ink); text-align: right; }
 .gate-row dd.gate-strong { font: 700 clamp(19px, 2vw, 25px) / 1.4 var(--tc-display); }
 body.ink-home .gate-row dd.server-uptime {
@@ -153,16 +161,15 @@ body.ink-home .scroll-paper .online-player-heads {
   padding: 12px 16px;
 }
 body.ink-home .scroll-paper .online-player-heads:empty { display: none; }
-.player-head { display: grid; justify-items: center; gap: 4px; margin: 0; }
+.player-head { margin: 0; }
 body.ink-home .player-head .online-player-head { width: 40px; height: 40px; border-radius: 3px; image-rendering: pixelated; border: 0; }
-.player-head figcaption { max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 11px/1.2 var(--tc-sans); color: var(--j-ink-soft); }
 .scroll-empty { display: none; box-sizing: border-box; width: calc(100cqw - 24px); margin: 0; padding: 22px 18px; font: 400 calc(17px * var(--text-scale, 1)) / 1.5 var(--tc-display); letter-spacing: .12em; color: var(--j-ink-soft); }
 .online-player-heads:empty + .scroll-empty { display: block; }
 @media (prefers-reduced-motion: reduce) { .player-scroll-body { transition: none; } }
 
 /* ---------- 過橋 / 行旅: ruled lists ---------- */
 .scene-list { list-style: none; margin: 0; padding: 0; display: grid; }
-.scene-list > li { padding: 16px 2px; border-top: 1px solid var(--j-hair); }
+.scene-list > li { padding: clamp(8px, 1.7svh, 16px) 2px; border-top: 1px solid var(--j-hair); }
 .scene-list > li:last-child { border-bottom: 1px solid var(--j-hair); }
 .scene-list h3 { margin: 0 0 6px; font: 700 clamp(20px, 1.9vw, 24px) / 1.45 var(--tc-display); letter-spacing: .06em; color: var(--j-ink); }
 .scene-list p { margin: 0; font-size: 15px; line-height: 1.9; color: var(--j-ink-soft); }
@@ -196,7 +203,7 @@ body.ink-home .player-head .online-player-head { width: 40px; height: 40px; bord
 .j-chip:focus-visible { outline: 3px solid var(--j-seal); outline-offset: 3px; }
 
 /* ---------- 雲深: closing invitation ---------- */
-body.ink-home .home-page-main #join-cta .scene-title { font-size: calc(clamp(26px, 9.6cqi, 70px) * var(--text-scale, 1)); letter-spacing: .08em; }
+body.ink-home .home-page-main #join-cta .scene-title { font-size: clamp(26px, 9.6cqi, calc(70px * var(--text-scale, 1))); letter-spacing: .08em; }
 #join-cta .ink-actions { justify-content: flex-start; }
 .cta-seal {
   display: inline-grid; place-items: center; margin-top: clamp(22px, 4svh, 40px);
@@ -230,11 +237,11 @@ body.ink-home.reveal-off .ink-fluid { display: none; }
   .scene-mark, .act--left .scene-mark { top: 26px; right: 10px; left: auto; font-size: 12px; letter-spacing: .34em; }
   .scene-copy > * { max-width: none; padding-right: 22px; }
 }
-@media (max-width: 900px) {
+@container (max-width: 480px) {
   .scene-list.cols-2 { grid-template-columns: 1fr; }
   .scene-list.cols-2 > li:nth-last-child(2) { border-bottom: 0; }
 }
-@media (max-width: 620px) {
+@media (max-width: 900px) {
   .gate-row dd { font-size: 16px; }
   .journey-steps > li { grid-template-columns: 42px 1fr; gap: 12px; }
   .journey-steps .j-no { width: 36px; height: 36px; font-size: 17px; }
