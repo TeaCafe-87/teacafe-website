@@ -9,6 +9,7 @@
  * last move it stops drawing. Mouse only; without WebGL2 or float targets nothing happens.
  *
  *   const fluid = TeaInkFluid.attach(canvas, { video, overlay?, held?, paint?, active? });   // or null
+ *   const fluid = TeaInkFluid.attach(canvas, { ink: () => [r, g, b, a] });   // plain paper: thin ink in this colour (0..1)
  *   fluid.reset();      // the picture is about to move: fade the smoke out within half a second
  *   fluid.destroy();
  *
@@ -74,6 +75,10 @@ float seg(){ vec2 k = vec2(uAspect, 1.), p = vUv * k, a = uA * k, ab = uB * k - 
       void main(){ vec4 k = texture(uInk, vUv); float a = smoothstep(.03, .45, k.a) * uFade, r = .006 * smoothstep(0., .03, length(k.xy));
         vec2 p = vUv + k.xy, x = vec2(r / uAspect, 0.), y = vec2(0., r);
         o = vec4(.2 * (at(p) + at(p + x) + at(p - x) + at(p + y) + at(p - y)) * a, a); }`,
+    // Plain paper has no picture to carry: the wisp itself is thin ink, fuller where the flow has folded it.
+    tint: `uniform sampler2D uInk; uniform vec4 uTint; uniform float uFade;
+      void main(){ vec4 k = texture(uInk, vUv); float a = smoothstep(.03, .6, k.a) * (.35 + .65 * smoothstep(0., .035, length(k.xy))) * uFade * uTint.a;
+        o = vec4(uTint.rgb * a, a); }`,
   };
 
   // width, radius: px; drag, hold: seconds; tuned by eye with the owner's trial page.
@@ -82,7 +87,7 @@ float seg(){ vec2 k = vec2(uAspect, 1.), p = vUv * k, a = uA * k, ab = uB * k - 
   const IDLE = 9000;    // ms after the last move until drawing stops
   const FADE = 500;     // ms for the smoke to go once the picture moves
   // Text, controls and cards: the mouse over these leaves no smoke.
-  const EXCLUDE = 'a, button, input, textarea, select, label, summary, [role="button"], [role="slider"], dialog, form, nav, article, figure, table, h1, h2, h3, h4, p, li, dl, code, .scene-cue, .topbar, .topbar-peek, .pop-panel, .site-footer, .toast, [data-featured-section]';
+  const EXCLUDE = 'a, button, input, textarea, select, label, summary, [role="button"], [role="slider"], dialog, form, nav, article, figure, table, h1, h2, h3, h4, p, li, dl, code, .scene-cue, .chart-wrap, .topbar, .topbar-peek, .pop-panel, .site-footer, .toast, [data-featured-section]';
 
   const mouse = matchMedia('(hover: hover) and (pointer: fine)');
   const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -91,7 +96,7 @@ float seg(){ vec2 k = vec2(uAspect, 1.), p = vUv * k, a = uA * k, ab = uB * k - 
   function attach(canvas, opts) {
     if (!mouse.matches) return null;
     const media = opts.video, isCanvas = media instanceof HTMLCanvasElement;
-    const mediaReady = () => (isCanvas ? media.width > 1 : media.readyState >= 2);
+    const mediaReady = () => (opts.ink ? true : isCanvas ? media.width > 1 : media.readyState >= 2);
 
     /* ---- WebGL, set up once motion is allowed ---- */
     let gl = null, dead = false, programs, tex;
@@ -257,7 +262,7 @@ float seg(){ vec2 k = vec2(uAspect, 1.), p = vUv * k, a = uA * k, ab = uB * k - 
       if (fade <= 0 || now - lastInput > IDLE) { stop(); return; }
 
       const { vel, pressure, curl, div, ink, simW, simH, w, h } = B, texel = [1 / simW, 1 / simH], aspect = w / h;
-      drawScene();
+      if (!opts.ink) drawScene();
       run('advect', vel.write, { uVel: vel.read.tex, uTexel: texel, uDt: dt, uDrag: K.drag }); vel.swap();
       const list = segments.splice(0), line = (s) => ({ uA: [s.ax / w, 1 - s.ay / h], uB: [s.bx / w, 1 - s.by / h], uAspect: aspect });
       for (const s of list) {
@@ -274,7 +279,8 @@ float seg(){ vec2 k = vec2(uAspect, 1.), p = vUv * k, a = uA * k, ab = uB * k - 
         run('smoke', ink.write, { ...(s ? line(s) : { uA: [9, 9], uB: [9, 9], uAspect: aspect }), uVel: vel.read.tex, uInk: ink.read.tex, uTexel: texel, uDt: i ? 0 : dt, uWidth: K.width / h, uOn: s ? 1 : 0, uHold: K.hold, uThin: K.thin });
         ink.swap();
       });
-      run('show', null, { uScene: B.scene.tex, uInk: ink.read.tex, uAspect: aspect, uFade: fade });
+      if (opts.ink) run('tint', null, { uInk: ink.read.tex, uTint: opts.ink(), uFade: fade });
+      else run('show', null, { uScene: B.scene.tex, uInk: ink.read.tex, uAspect: aspect, uFade: fade });
     }
 
     const onMotion = () => { if (reduced()) stop(); };

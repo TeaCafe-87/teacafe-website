@@ -30,10 +30,10 @@ html[data-text-size] body.ink-home .ink-hero .ink-title { font-size: min(19vw, c
   position: absolute; top: 58%; left: calc(100% + clamp(-1px, 1.6vw - 13px, 13px)); white-space: nowrap;
   display: inline-grid; place-items: center; padding: 8px 5px; border-radius: 5px; background: var(--j-seal);
   writing-mode: vertical-rl; letter-spacing: .2em;
-  font: 400 calc(clamp(12px, 1.1vw, 15px) * var(--text-scale, 1)) / 1.1 var(--tc-brush); color: #f6efe0;
+  font: 400 var(--fs-sm) / 1.1 var(--tc-brush); color: #f6efe0;
 }
 body.ink-home .ink-hero .ink-sub {
-  margin: 0; max-width: 34em; font-size: clamp(15px, 1.5vw, 19px); line-height: 1.9; font-weight: 500; color: var(--j-ink);
+  margin: 0; max-width: 34em; font-size: var(--fs-md); line-height: 1.9; font-weight: 500; color: var(--j-ink);
   word-break: keep-all; overflow-wrap: anywhere;
   text-shadow: 0 0 16px var(--j-glow), 0 0 3px var(--j-glow);
 }
@@ -48,8 +48,8 @@ body.ink-home .ink-hero .ink-sub {
   transition: transform .2s ease, background-color .2s ease;
 }
 .ink-pass-text { display: grid; align-content: center; gap: 4px; padding: 8px 16px 8px 18px; }
-.ink-pass-label { font: 500 12px / 1.2 var(--tc-sans); letter-spacing: .18em; color: var(--j-ink-soft); white-space: nowrap; }
-.ink-pass-addr { font: 600 clamp(16px, 1.5vw, 19px) / 1.1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .02em; white-space: nowrap; }
+.ink-pass-label { font: 500 var(--fs-sm) / 1.2 var(--tc-sans); letter-spacing: .12em; color: var(--j-ink-soft); white-space: nowrap; }
+.ink-pass-addr { font: 600 var(--fs-base) / 1.1 var(--tc-mono); letter-spacing: .02em; white-space: nowrap; }
 .ink-pass-seal {
   display: grid; place-items: center; width: calc(36px * var(--text-scale, 1) + 24px); padding-block: 6px; flex: none; border-left: 1.5px dashed color-mix(in srgb, var(--j-ink) 45%, transparent);
 }
