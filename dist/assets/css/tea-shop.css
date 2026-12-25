@@ -2,15 +2,16 @@
    tea-shop.js adds .is-scene when the scene fits; without it (no JavaScript, large text, very low
    windows) the wall is a plain section. The night look is a tint over the day drawing. */
 .market-page .page { max-width: none; width: 100%; padding: 0; }
-.market-page .page[data-journey] > .shop.shop { max-width: none; } /* wider than the site.css limit on .page sections */
+.market-page .page[data-journey] > .shop.shop { max-width: none; background: none; } /* over the width and paper fill site.css gives .page sections */
+.market-page .page[data-journey] > .shop.is-scene { background: #1a120b; }
 .shop { position: relative; margin-top: var(--tc-topbar); padding: var(--sp-7) var(--tc-gutter); }
 .shop:not(.is-scene) > :not(.shop-wall) { display: none; }
-.shop.is-scene { height: calc(100svh - var(--tc-topbar)); padding: 0; overflow: hidden; overflow: clip; background: #1a120b; }
+.shop.is-scene { height: calc(100svh - var(--tc-topbar)); padding: 0; overflow: hidden; overflow: clip; }
 .shop.is-scene:not(.is-open) { cursor: pointer; }
 
 /* ---------- The drawing ---------- */
 .shop-layer { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; pointer-events: none; }
-.shop-room { position: absolute; left: -150px; top: 200px; width: 1836px; height: 700px; background: url("/assets/scenes/market-01/interior.webp"); }
+.shop-room { position: absolute; left: -150px; top: 200px; width: 1836px; height: 700px; background: url("/assets/scenes/market-01/interior.webp"); box-shadow: 0 160px #dfb588; } /* the floor runs on below the drawing: tall screens see past its edge */
 .shop-dark { position: absolute; inset: 0 -100px; mix-blend-mode: multiply; background: radial-gradient(ellipse 60% 75% at 50% 45%, #8a5a30, #3a2110); }
 .shop-front { position: absolute; inset: 0; background: url("/assets/scenes/market-01/facade.webp"); }
 .is-portrait .shop-front { left: 318px; width: 900px; background-image: url("/assets/scenes/market-01/facade-portrait.webp"); }
@@ -30,8 +31,9 @@
 .shop-shadow { position: absolute; left: 92px; top: 868px; height: 46px; border-radius: 50%; background: #1c0f06; filter: blur(9px); }
 .shop-shadow + .shop-shadow { left: auto; right: 92px; }
 .is-open :is(.shop-layer:has(.shop-front), .shop-sign-layer) { visibility: hidden; }
-/* Night: lamplight in the middle, blue dusk at the edges. */
-.shop-night { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: 0; transition: opacity .8s ease; background: radial-gradient(ellipse 75% 80% at 50% 45%, #5e4c48, #2c3757 85%); }
+/* Night: lamplight in the middle, blue dusk at the edges. A plain tint: with a blend mode over the 3D doors
+   Chrome leaves a strip under the topbar unpainted. */
+.shop-night { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .8s ease; background: radial-gradient(ellipse 75% 80% at 50% 45%, rgb(44 27 22 / 74%), rgb(17 24 48 / 78%) 85%); }
 .theme-night .shop-night { opacity: 1; }
 /* Text on the drawing needs a little more contrast than on plain paper. */
 .is-scene .shop-wall { --tc-muted: #4f565e; }
@@ -83,7 +85,7 @@
 .ledger-scroll { overflow-x: auto; }
 .ledger table { width: 100%; min-width: 660px; margin-top: var(--sp-3); border-collapse: collapse; }
 .ledger :is(th, td) { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--tc-line); text-align: left; }
-.ledger th { font-weight: 400; color: var(--tc-muted); }
+.ledger th { white-space: nowrap; font-weight: 400; color: var(--tc-muted); }
 .ledger td { font-family: var(--tc-mono); font-variant-numeric: tabular-nums; }
 .ledger td.empty { padding: var(--sp-6) 0; font-family: var(--tc-sans); color: var(--tc-muted); }
 .ledger-foot { margin: var(--sp-5) 0 0; font-size: 14px; color: var(--tc-muted); }
