@@ -3,6 +3,10 @@
     pip install pillow numpy        (ffmpeg on the PATH)
     python3 tools/wiki-book/build.py <folder with wiki-flip.mp4, wiki-first-16x9.png, wiki-last-16x9.png, wiki-3-pages.png>
 
+The film is recut so nothing waits: the first leaf lifts while the cover is still landing, the run of leaves
+starts while the first one lands, and the run is cut to its two ends. In the source the left half of the book
+jumps from a flat cover to a thick stack; here the stack grows out of the cover as the leaves come over.
+
 The open book ends with curved pages. The page zooms into a flat rectangle, so the film gets FLAT extra
 frames in which the pages settle flat; wood the curve used to cover is painted in from just above it."""
 import subprocess
@@ -14,7 +18,14 @@ from PIL import Image
 
 OUT = Path(__file__).resolve().parents[2] / 'dist/assets/scenes/wiki-book'
 W, H, FPS = 1920, 1080, 60
-KEEP, FLAT = 350, 50                      # frames of the original film, then the settling
+FLAT = 50                                 # extra frames in which the pages settle
+COVER_IN, COVER_DOWN, LEAF_UP = 4, 71, 73 # source frames: the cover starts, has landed; the first leaf starts
+LIFT = 52                                 # cover frame at which the first leaf already lifts
+RUN_AT, LEAF_DOWN = 131, 143              # first-leaf frame at which the run starts; the leaf has landed
+RUN, RUN_OUT, TAIL, END = 145, 172, 280, 343  # the run: RUN..RUN_OUT, then TAIL..END
+BLEND = 3                                 # frames that soften the cut
+GROW, THICK = 156, .94                    # the left stack grows from GROW to RUN_OUT, to this share of its final height
+LAID = [(292, 683), (731, 683), (674, 955), (106, 955)]    # the first leaf, lying on the cover
 PAGE = [(305, 645), (1160, 647), (1216, 918), (120, 918)]  # the flat pages; BOOK in wiki-opening.js is the same quad
 COVER = 962                               # bottom edge of the page block
 # How far the painted edge lies below (+) or above (-) the flat one, across the spread (0..1).
@@ -74,6 +85,78 @@ def flatten(last):
         yield np.where(inside, book, last)
 
 
+def soften(a, r):
+    for axis in (0, 1):
+        pad = [(r + 1, r) if n == axis else (0, 0) for n in range(a.ndim)]
+        total = np.pad(a, pad, 'edge').cumsum(axis, dtype=np.float64)
+        n = total.shape[axis]
+        a = (total.take(range(2 * r + 1, n), axis) - total.take(range(n - 2 * r - 1), axis)) / (2 * r + 1)
+    return a.astype(np.float32)
+
+
+def recut(film, last):
+    """film: source frame number -> picture. Yields the shortened film up to the open book."""
+    at = lambda n: film[n].astype(np.float32)
+    x, y = np.arange(W), np.arange(H)[:, None]
+    spine = np.where(y < 643, 732, 732 - (y - 643) * 58 / 317)
+    left = np.clip(spine - x, 0, 1)[..., None]              # 1 on the left half
+    laid, bare = at(LEAF_DOWN), at(RUN - 1)             # the left page: as the leaf leaves it, as the run paints it
+
+    def outline(quad, bow):                                 # top and bottom of the left page in every column
+        (x0, y0), (x1, y1), (x2, y2), (x3, y3) = quad
+        top = np.interp(x, [x3, x0, x1], [y3, y0, y1])
+        foot = np.interp(x, [x3, x2], [y3, y2])
+        if bow:
+            top = top + np.where(x > x0, curve(TOP, (x - x0) / (x1 - x0)), 0)
+            foot = foot + curve(FOOT, (x - x3) / (x2 - x3))
+        return top, foot
+    (top0, foot0), (top1, foot1) = outline(LAID, False), outline(PAGE, True)
+
+    def stack(k):                                           # the left half with k of its final height
+        top, foot, board = top0 + (top1 - top0) * k, foot0 + (foot1 - foot0) * k, 958 + 12 * k
+        src = np.where(y < top, y - top + top1, np.where(y < foot, top1 + (y - top) / np.maximum(foot - top, 1) * (foot1 - top1),
+              np.where(y < board, foot1 + (y - foot) / np.maximum(board - foot, 1) * (970 - foot1), y - board + 970)))
+        src = np.where(y < top, np.where(y > top - 40, src, y), src)
+        return rows(last, np.where((x < 100) | (y < 600), y, src))
+
+    for n in range(COVER_IN, LIFT):
+        yield at(n)
+    for n in range(LEAF_UP, RUN_AT):                        # cover landing on the left, leaf lifting on the right
+        cover = LIFT + n - LEAF_UP
+        yield at(n) if cover >= COVER_DOWN else at(cover) * left + at(n) * (1 - left)
+    for n in range(RUN, RUN_OUT + BLEND):
+        t = np.clip((n - GROW) / (RUN_OUT - GROW), 0, 1)
+        k = THICK * t * t * (3 - 2 * t)
+        frame, first = at(n), RUN_AT + n - RUN
+        under = at(first) if first < LEAF_DOWN else laid
+        if k > 0:
+            fade = min(1, k * 5)
+            under = under * (1 - fade) + stack(k) * fade
+        # Where a leaf of the run covers the left page: everything above its outline, the lowest sharp change in the column.
+        change = (frame - bare).mean(2)
+        sharp = np.abs(change - soften(change, 12)) > 13
+        sharp &= (soften(sharp.astype(np.float32), 1) > .3) & (x < spine - 12) & (y < 946)
+        low = np.where(sharp.any(0), H - 1 - sharp[::-1].argmax(0), 0).astype(float)
+        low = np.median(np.lib.stride_tricks.sliding_window_view(np.pad(low, 7, 'edge'), 15), 1)
+        if low.max() > 895:                                 # once over, a leaf reaches from its free edge to the spine
+            near = low.argmax()
+            low[near:740] = low[near]
+        leaf = np.clip(low + 1.5 - y, 0, 1)[..., None]
+        shade = soften(np.where(leaf[..., 0] > 0, 0, change), 14) / np.maximum(soften((leaf[..., 0] == 0).astype(np.float32), 14), .05)
+        shade = 1 + (np.clip(shade, -60, 0) / 230 * (y > 600))[..., None] * [.85, 1, 1.2]   # warm, like the painted ones
+        if k > 0:                                           # the leaves ride on the growing stack
+            up = (foot0 - foot1) * k * np.clip((y - 560) / 395, 0, 1) * np.clip((spine - x) / 25, 0, 1)
+            frame, leaf = rows(frame, y + up), rows(np.broadcast_to(leaf, (H, W, 1)), y + up)
+        half = frame * leaf + under * shade * (1 - leaf)
+        frame = half * left + at(n) * (1 - left)
+        if n >= RUN_OUT:
+            t = (n - RUN_OUT + 1) / (BLEND + 1)
+            frame = frame * (1 - t) + at(TAIL + n - RUN_OUT) * t
+        yield frame
+    for n in range(TAIL + BLEND, END):
+        yield at(n)
+
+
 def main(source):
     OUT.mkdir(parents=True, exist_ok=True)
     first, last = (Image.open(source / f'wiki-{n}-16x9.png').convert('RGB') for n in ('first', 'last'))
@@ -91,15 +174,20 @@ def main(source):
     colour = 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p'
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', *raw, '-i', '-', '-vf', colour, '-c:v', 'libx264', '-preset', 'slow', '-crf', '24',
                             '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', str(OUT / 'flip.mp4')], stdin=subprocess.PIPE)
-    dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', str(source / 'wiki-flip.mp4'), '-frames:v', str(KEEP), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
-    size = W * H * 3
+    dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', str(source / 'wiki-flip.mp4'), '-frames:v', str(END), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+    film = {}
+    for n in range(END):
+        frame = dec.stdout.read(W * H * 3)
+        assert len(frame) == W * H * 3, f'the film has only {n} frames'
+        if n < RUN_OUT + BLEND or n >= TAIL:
+            film[n] = np.frombuffer(frame, 'uint8').reshape(H, W, 3)
+    last = np.asarray(last).astype(np.float32)
     count = 0
-    while frame := dec.stdout.read(size):
-        assert len(frame) == size
-        enc.stdin.write(frame)
+    for frame in recut(film, last):
+        enc.stdin.write(np.clip(frame + .5, 0, 255).astype('uint8').tobytes())
         count += 1
-    assert count == KEEP, f'the film has only {count} frames'
-    for frame in flatten(np.asarray(last).astype(np.float32)):
+    print(f'open after {count / FPS:.2f} s (ZOOM_AT in wiki-opening.js)')
+    for frame in flatten(last):
         enc.stdin.write(np.clip(frame + .5, 0, 255).astype('uint8').tobytes())
     enc.stdin.close()
     assert enc.wait() == 0 and dec.wait() == 0
