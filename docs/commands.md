@@ -10,3 +10,12 @@
 - 檔案是公開的，不要放管理員專用的指令。
 
 目前 11 條指令都出自百科全書 `dist/wiki.html` 的內文。
+
+## 開放前
+
+完整清單等插件原始碼（站長 2026-12-26 說下週提供）。在那之前頁面可以用網址打開，但不公開連結。清單補齊後一起做：
+
+1. `app.js` 的 `SITE_NAV`「遊戲百科」加上 `["指令指南", "/wiki/commands"]`。
+2. `dist/sitemap.xml` 加上 `/wiki/commands`。
+3. `commands.html` 的 `robots` 改回 `index,follow,max-image-preview:large`。
+4. 百科「功能選單」那一段可以加一句連到這頁；百科目錄不放其他頁面的連結（站長要求）。

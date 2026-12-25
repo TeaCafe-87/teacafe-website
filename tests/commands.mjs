@@ -30,8 +30,8 @@ assert.ok(!/innerHTML|insertAdjacentHTML/.test(js));
 assert.equal(new Set((html + js).match(/commands\.json\?v=\d+/g)).size, 1);
 assert.equal((html.match(/<h1/g) || []).length, 1);
 assert.ok(!/href="(?!https?:|\/|#)/.test(html), 'addresses work one folder down');
-assert.match(read('assets/js/app.js'), /\["指令指南", "\/wiki\/commands"\]/);
 assert.match(read('assets/js/app.js'), /closest\("button\[data-copy\]"\)/, 'buttons drawn later copy too');
-assert.match(read('sitemap.xml'), /teacafe\.xyz\/wiki\/commands</);
-assert.match(wiki, /href="\/wiki\/commands"/);
+// Not announced until the full list is in (docs/commands.md): menu, sitemap and search engines open together.
+const announced = [read('assets/js/app.js').includes('"/wiki/commands"'), read('sitemap.xml').includes('/wiki/commands<'), !html.includes('content="noindex"')];
+assert.equal(new Set(announced).size, 1, `menu, sitemap, indexing: ${announced}`);
 console.log('Command guide: data, addresses, links and page passed.');

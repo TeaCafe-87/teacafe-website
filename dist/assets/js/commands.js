@@ -74,6 +74,7 @@
       found += here;
     });
     if (found) show();
+    else if (!terms.length) show('目前還沒有指令');
     else show('找不到這個指令', '清除搜尋', () => { input.value = ''; search(); input.focus(); });
   }
 
