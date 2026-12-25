@@ -390,7 +390,9 @@ function setServerAddress(address) {
   $$('[data-copy="SERVER_IP"][aria-label]').forEach((button) => button.setAttribute("aria-label", "複製伺服器位址 " + address));
 }
 // Only buttons copy: on the Wiki, [data-copy] marks text the copy editor may change.
-$$('button[data-copy]').forEach((button) => button.addEventListener("click", async () => {
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-copy]");
+  if (!button) return;
   const value = button.dataset.copy === "SERVER_IP" ? serverAddress : button.dataset.copy;
   try {
     await navigator.clipboard.writeText(value);
@@ -403,7 +405,7 @@ $$('button[data-copy]').forEach((button) => button.addEventListener("click", asy
     $("#toast").append(text);
     getSelection().selectAllChildren(text); // already selected: Ctrl+C or a long press copies it
   }
-}));
+});
 
 // Live status, refreshed every minute. The player scroll (卷一) unrolls with a head per player.
 function renderPlayerScroll(state, players = [], online = 0) {

@@ -31,4 +31,5 @@ jobs:
           node tests/tea-shop.mjs
           node tests/about.mjs
           node tests/news.mjs
+          node tests/commands.mjs
           node tests/legal.mjs
