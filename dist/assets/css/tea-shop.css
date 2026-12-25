@@ -11,7 +11,7 @@
 
 /* ---------- The drawing ---------- */
 .shop-layer { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; pointer-events: none; }
-.shop-room { position: absolute; left: -150px; top: 200px; width: 1836px; height: 700px; background: url("/assets/scenes/market-01/interior.webp"); box-shadow: 0 160px #dfb588; } /* the floor runs on below the drawing: tall screens see past its edge */
+.shop-room { position: absolute; left: -150px; top: 200px; width: 1836px; height: 700px; background: url("/assets/scenes/market-01/interior.webp?v=2") 0 0 / 100% 100%; box-shadow: 0 160px #dfb588; } /* the floor runs on below the drawing: tall screens see past its edge */
 .shop-dark { position: absolute; inset: 0 -100px; mix-blend-mode: multiply; background: radial-gradient(ellipse 60% 75% at 50% 45%, #8a5a30, #3a2110); }
 .shop-front { position: absolute; inset: 0; background: url("/assets/scenes/market-01/facade.webp"); }
 .is-portrait .shop-front { left: 318px; width: 900px; background-image: url("/assets/scenes/market-01/facade-portrait.webp"); }
@@ -61,12 +61,18 @@
 .shop-recent .shop-none { display: block; font-family: var(--tc-sans); color: var(--tc-muted); }
 .shop-chart { display: flex; flex-direction: column; }
 .shop-chart header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--sp-4); }
+.chart-tools { display: flex; flex-wrap: wrap; gap: 0 var(--sp-2); }
+.shop [data-zoom] { width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--tc-ink); font: 400 20px/1 var(--tc-mono); cursor: pointer; }
+.shop [data-zoom]:disabled { color: var(--tc-muted); opacity: .45; cursor: default; }
 .shop .range-btn { position: relative; min-width: 44px; min-height: 44px; padding: 0 var(--sp-2); border: 0; background: none; color: var(--tc-muted); font: 500 14px/1 var(--tc-mono); cursor: pointer; }
 .shop .range-btn.active { color: var(--tc-ink); }
 .shop .range-btn.active::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 9px; height: 2px; background: var(--tc-accent); }
 .chart-wrap { position: relative; flex: 1; min-height: 110px; }
 .shop:not(.is-scene) .chart-wrap { flex: none; height: 320px; }
-.chart-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chart-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.chart-wrap canvas:active { cursor: grabbing; }
+.chart-latest { position: absolute; right: 72px; bottom: 28px; min-height: 36px; padding: 0 var(--sp-3); border: 1px solid var(--tc-line); border-radius: var(--r-md); background: var(--tc-paper); color: var(--tc-ink); font: 500 14px/1 var(--tc-sans); cursor: pointer; }
+.chart-latest[hidden] { display: none; }
 .chart-none { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--tc-muted); }
 .has-candles .chart-none { display: none; }
 .chart-tip { display: none; position: absolute; z-index: 2; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-md); background: var(--tc-ink); color: var(--tc-paper); font-size: 13px; pointer-events: none; }
@@ -99,12 +105,18 @@
 /* One column: price, then chart; the latest trades are in the ledger just below. */
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
   .shop-wall { grid-template: auto auto auto minmax(0, 1fr) / minmax(0, 1fr); }
-  .shop.is-scene { min-height: 590px; }
+  .shop.is-scene { min-height: 650px; }
   .shop-chart { grid-row: 4; }
   .shop-now { padding-top: var(--sp-2); }
   .shop-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-2); margin: 0; }
   .shop-latest { display: none; }
 }
-/* Low windows: a shorter list beside the chart, then none. */
-@media (max-height: 780px) { .is-scene .shop-recent li:nth-child(n + 4) { display: none; } }
-@media (max-height: 640px) { .is-scene .shop-latest { display: none; } }
+/* Beside the chart the list shows as many whole rows as fit: the rest wrap into a second column, out of sight. */
+@media (min-width: 761px) and (min-aspect-ratio: 801/1000) {
+  .is-scene .shop-now { display: flex; flex-direction: column; container-type: size; }
+  .is-scene .shop-price b { font-size: min(calc(clamp(40px, 7vh, 68px) * var(--text-scale, 1)), 25cqi); }
+  .is-scene .shop-latest { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .is-scene .shop-recent { flex: 1; min-height: 0; display: flex; flex-flow: column wrap; overflow: hidden; }
+  .is-scene .shop-recent li { width: 100%; }
+  @container (max-height: 300px) { .is-scene .shop-latest { display: none; } }
+}
