@@ -18,7 +18,7 @@
   var put = function (store, key, value) { try { window[store].setItem(key, value); } catch (e) { /* private mode */ } };
   var home = body.classList.contains('ink-home');
 
-  // Same rule as app.js, home-journey.js and scroll-scene.js: a saved choice wins, else Taipei 18:00-06:00.
+  // Same rule as app.js and home-journey.js: a saved choice wins, else Taipei 18:00-06:00.
   var pref = get('localStorage', 'teacafe-theme') || 'auto';
   var hour = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
   body.classList.toggle('theme-night', pref === 'night' || (pref === 'auto' && (hour >= 18 || hour < 6)));

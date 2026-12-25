@@ -1,8 +1,6 @@
 /* Careers page (careers.js, structures.js). A handscroll: scrolling down moves it sideways, and one brush line
    runs through it, turning into the tools of each career. careers.js adds .is-scroll when the scroll fits the
    window; without it (no JavaScript, less motion, large text, very low windows) the leaves are plain sections. */
-/* the title font with this page's characters; site.css may name an older version */
-@font-face { font-family: "TeaCafe Shufa"; src: url(/assets/fonts/teacafe-shufa.woff2?v=20261233) format("woff2"); font-display: swap; }
 .careers { min-height: 0; overflow-x: clip; font-family: var(--tc-sans); color: var(--tc-body); }
 .careers :is(h1, h2) { margin: 0; font-family: var(--tc-brush); font-weight: 400; letter-spacing: .06em; line-height: 1.2; color: var(--tc-ink); }
 .careers h2 { font-size: min(var(--fs-scene), 17vw); }
