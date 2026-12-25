@@ -9,7 +9,7 @@ const DISCORD_INVITE = "https://discord.gg/FHCSjfD9Fq";
 const SUPPORT_EMAIL = "support@teacafe.xyz";
 const SITE_NAV = [
   ["探索暖居", [["首頁", "/"], ["規則", "/rules"], ["關於我們", "/about"]]],
-  ["遊戲百科", [["百科全書", "/wiki"], ["職業指南", "/careers"], ["月映茶行", "/market"]]],
+  ["遊戲百科", [["百科全書", "/wiki"], ["指令指南", "/wiki/commands"], ["職業指南", "/careers"], ["月映茶行", "/market"]]],
   ["玩家社群", [["公告", "/news"], ["玩家論壇", "/forum"], ["玩家相冊", "/gallery"], ["感謝支持", "/supporters"]]],
 ];
 const herePath = location.pathname.replace(/^\/news\/.+/, "/news").replace(/(\/index)?\.html$/, "").replace(/(.)\/$/, "$1") || "/";
@@ -391,7 +391,9 @@ function setServerAddress(address) {
   $$('[data-copy="SERVER_IP"][aria-label]').forEach((button) => button.setAttribute("aria-label", "複製伺服器位址 " + address));
 }
 // Only buttons copy: on the Wiki, [data-copy] marks text the copy editor may change.
-$$('button[data-copy]').forEach((button) => button.addEventListener("click", async () => {
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-copy]");
+  if (!button) return;
   const value = button.dataset.copy === "SERVER_IP" ? serverAddress : button.dataset.copy;
   try {
     await navigator.clipboard.writeText(value);
@@ -404,7 +406,7 @@ $$('button[data-copy]').forEach((button) => button.addEventListener("click", asy
     $("#toast").append(text);
     getSelection().selectAllChildren(text); // already selected: Ctrl+C or a long press copies it
   }
-}));
+});
 
 // Live status, refreshed every minute. The player scroll (卷一) unrolls with a head per player.
 function renderPlayerScroll(state, players = [], online = 0) {
