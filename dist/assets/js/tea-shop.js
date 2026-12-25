@@ -100,7 +100,7 @@
   relayout();
   if (phase === 'open') return;
   const intro = new Promise((done) => { if (!window.teaIntro || window.teaIntro.done) done(); else addEventListener('teacafe-intro-finished', done, { once: true }); });
-  const pictures = ['doors', 'interior', view && stage.classList.contains('is-portrait') ? 'facade-portrait' : 'facade'].map((name) => { const img = new Image(); img.src = `/assets/scenes/market-01/${name}.webp`; return img.decode(); });
+  const pictures = ['doors.webp', 'interior.webp?v=2', view && stage.classList.contains('is-portrait') ? 'facade-portrait.webp' : 'facade.webp'].map((name) => { const img = new Image(); img.src = `/assets/scenes/market-01/${name}`; return img.decode(); });
   Promise.all([Promise.all(pictures), intro]).then(() => {
     const wait = () => { if (document.hidden) document.addEventListener('visibilitychange', wait, { once: true }); else if (phase === 'shut') idle = setTimeout(play, IDLE); };
     wait();
