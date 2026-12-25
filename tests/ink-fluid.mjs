@@ -45,4 +45,6 @@ assert.match(read('assets/js/rules-screen.js'), /active: \(\) => G && phase === 
 assert.match(read('assets/js/home-journey.js'), /held: \(\) => \(holding\(\) \? held : null\)/);
 assert.match(css, /\.journey-held\.is-leaving \{ opacity: 0; transition: opacity \.8s/);
 assert.ok(!html.includes('hero-ink'), 'the old hero-ink effect is replaced by the fluid');
+// app.js adds its own canvas only after parsing, or pages with a painting would run two.
+assert.match(read('assets/js/app.js'), /addEventListener\("DOMContentLoaded", \(\) => \{\n[^\n]*ink-fluid\.js[^\n]*return;/);
 console.log('Cursor smoke pipeline, sources, fallbacks and load order passed.');
