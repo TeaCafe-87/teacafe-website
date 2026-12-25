@@ -1,0 +1,23 @@
+{
+  "categories": [
+    { "id": "basic", "name": "基本" },
+    { "id": "travel", "name": "傳送" },
+    { "id": "home", "name": "家園" },
+    { "id": "progress", "name": "職業與任務" },
+    { "id": "economy", "name": "經濟" },
+    { "id": "social", "name": "社交與設定" }
+  ],
+  "commands": [
+    { "id": "menu", "command": "/menu", "category": "basic", "summary": "開啟主選單", "shortcut": "Shift + F", "note": "選單集中放置常用功能。部分功能只會在適用的世界和權限下出現。", "keywords": "菜單 功能選單", "wiki": { "title": "功能選單", "href": "/wiki#menu" } },
+    { "id": "kit", "command": "/kit", "category": "basic", "summary": "查看並領取禮包", "note": "選擇禮包前先留意背包空間，以及選單上的冷卻時間和領取條件。", "keywords": "物資 獎勵", "wiki": { "title": "新手禮包", "href": "/wiki#kit" } },
+    { "id": "kit-first", "command": "/kit first", "category": "basic", "summary": "查看首次加入禮包", "who": "新加入的玩家", "keywords": "新手禮包 物資", "wiki": { "title": "新手禮包", "href": "/wiki#kit" } },
+    { "id": "tb", "command": "/tb", "category": "basic", "summary": "開啟隨身背包", "shortcut": "Shift + Q", "note": "初始有 9 格，用背包升級石逐級擴充，最高 5 級、共 54 格。", "keywords": "包包 容量 升級石", "wiki": { "title": "隨身背包", "href": "/wiki#bag" } },
+    { "id": "spawn", "command": "/spawn", "category": "travel", "summary": "回到重生區", "keywords": "出生點 主城 回去", "wiki": { "title": "傳送與返回", "href": "/wiki#teleport" } },
+    { "id": "rtp", "command": "/rtp", "category": "travel", "summary": "傳送到隨機的生存區域", "note": "落地後先確認周圍地形，再開始挖掘或放置方塊。", "keywords": "隨機傳送 野外", "wiki": { "title": "傳送與返回", "href": "/wiki#teleport" } },
+    { "id": "back", "command": "/back", "category": "travel", "summary": "返回上次傳送前的位置", "cooldown": "5 秒", "note": "使用前先確定目的地安全。", "keywords": "回去 上一個位置", "wiki": { "title": "傳送與返回", "href": "/wiki#teleport" } },
+    { "id": "tpass", "command": "/tpass", "category": "progress", "summary": "查看當季任務、等級和獎勵", "note": "完成任務後，回到通行證介面確認經驗是否入帳，以及獎勵是否需要手動領取。", "keywords": "季節通行證 每日 每週 每月", "wiki": { "title": "季節通行證", "href": "/wiki#pass" } },
+    { "id": "dragon-claim", "command": "/dragon claim", "category": "progress", "summary": "領回暫存的龍戰獎勵", "note": "擊敗首領時背包沒有空位，獎勵可能先暫存。領取前先留出背包空間。", "keywords": "終界龍 首領", "wiki": { "title": "終界與龍戰", "href": "/wiki#end" } },
+    { "id": "toggle", "command": "/toggle", "category": "social", "summary": "調整通知、夜視或勿擾等個人功能", "note": "只影響自己的遊戲畫面和通知。", "keywords": "開關 設定", "wiki": { "title": "個人化設定", "href": "/wiki#personal" } },
+    { "id": "bgm", "command": "/bgm", "category": "social", "summary": "管理個人背景音樂", "note": "只影響自己，不會更改其他玩家的設定。", "keywords": "聲音 歌曲", "wiki": { "title": "個人化設定", "href": "/wiki#personal" } }
+  ]
+}
