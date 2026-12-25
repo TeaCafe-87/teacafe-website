@@ -34,7 +34,7 @@ html[data-text-size] body.ink-home .ink-hero .ink-title { font-size: min(19vw, c
 }
 body.ink-home .ink-hero .ink-sub {
   margin: 0; max-width: 34em; font-size: var(--fs-md); line-height: 1.9; font-weight: 500; color: var(--j-ink);
-  word-break: keep-all; overflow-wrap: anywhere;
+  word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance;
   text-shadow: 0 0 16px var(--j-glow), 0 0 3px var(--j-glow);
 }
 .ink-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; margin: 0; }

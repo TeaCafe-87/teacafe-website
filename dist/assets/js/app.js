@@ -691,7 +691,9 @@ document.body.append(motionScript);
 
 /* Cursor smoke on pages without a painting: the same wisp, drawn as thin ink on the paper. Pages with a
    painting load ink-fluid.js themselves; a page with its own opaque ground places [data-page-ink] on it. */
-if (matchMedia("(hover: hover) and (pointer: fine)").matches && !document.body.classList.contains("moderation-page") && !document.querySelector('script[src*="ink-fluid.js"]')) {
+// Decided once the page is parsed: the page's own ink-fluid.js tag comes after this file's.
+addEventListener("DOMContentLoaded", () => {
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches || document.body.classList.contains("moderation-page") || document.querySelector('script[src*="ink-fluid.js"]')) return;
   const paper = document.querySelector("[data-page-ink]") || document.querySelector("main")?.appendChild(document.createElement("canvas"));
   const script = document.createElement("script");
   script.src = "/assets/js/ink-fluid.js?v=20261226";
@@ -709,4 +711,4 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches && !document.body.c
     addEventListener("scroll", () => smoke?.reset(), { passive: true, capture: true });
   };
   if (paper) { paper.classList.add("page-ink"); paper.setAttribute("aria-hidden", "true"); document.body.append(script); }
-}
+});

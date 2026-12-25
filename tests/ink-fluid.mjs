@@ -48,4 +48,6 @@ assert.match(read('assets/css/scroll-scene.css'), /:is\(\.scroll-scene-poster, \
 // On scroll-scene pages the smoke lies over the film, so night must dim it with the film.
 assert.match(read('assets/css/scroll-scene.css'), /theme-night[^{]*\.scroll-scene-media[^{]*\.scroll-scene-fluid[^{]*\{ filter: brightness/, 'night dims the ink layer too');
 assert.ok(!html.includes('hero-ink'), 'the old hero-ink effect is replaced by the fluid');
+// app.js adds its own canvas only after parsing, or pages with a painting would run two.
+assert.match(read('assets/js/app.js'), /addEventListener\("DOMContentLoaded", \(\) => \{\n[^\n]*ink-fluid\.js[^\n]*return;/);
 console.log('Cursor smoke pipeline, sources, fallbacks and load order passed.');
