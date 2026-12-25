@@ -1,5 +1,5 @@
-/* About page (about.css): one painting, one camera, moved by scrolling. The page scrolls normally; only a
- * timeline too long for the window holds the page still while it walks sideways, one pixel per pixel.
+/* About page (about.css): one painting, one camera, moved by scrolling. One gesture goes to the next section, as on
+ * the home page (journey-nav.js); a timeline too long for the window is walked sideways, one stop per gesture.
  * Everything that depends on the painting is in the first lines. */
 (() => {
   'use strict';
@@ -31,7 +31,9 @@
   function measure() {
     const W = root.clientWidth, V = main.querySelector('.about-view').clientHeight, scale = parseFloat(getComputedStyle(root).getPropertyValue('--text-scale')) || 1;
     const tall = W / V < .8, scene = !reduced() && innerHeight >= 520 && scale <= (tall || W <= 760 ? 1.25 : 1.5);
-    main.classList.toggle('is-scene', scene); main.classList.toggle('is-portrait', tall);
+    // A window too low for the scene (a phone on its side) still goes section by section, as plain sections.
+    const low = !scene && !reduced() && scale <= 1.25;
+    main.classList.toggle('is-low', low); main.classList.toggle('is-scene', scene); main.classList.toggle('is-portrait', tall);
     // Whole pixels per skin unit; two figures side by side on a phone.
     main.style.setProperty('--u', '');
     const unit = clamp(Math.floor(Math.min(V * (tall ? .24 : .4) / 33, W * (tall ? .4 : .2) / 17)), 4, 14);
@@ -39,7 +41,7 @@
     travel = scene ? Math.max(0, track.scrollWidth - pin.clientWidth) : 0;
     time.style.height = travel ? `calc(100svh + ${travel}px)` : '';
     time.toggleAttribute('data-walks', travel > 0);
-    G = { W, V, tall, scene, time: topOf(time), owners: topOf(owners), close: topOf(close) };
+    G = { W, V, tall, scene, glides: scene || low, time: topOf(time), owners: topOf(owners), close: topOf(close) };
     // The layer has as many pixels as the picture, so scaling it never blurs it twice.
     const d = devicePixelRatio || 1;
     valley.style.width = `${PICTURE.w / d}px`; valley.style.height = `${PICTURE.h / d}px`;
@@ -66,13 +68,27 @@
   }
 
   /* ---- timeline: dragging, a click and Tab all scroll the page, so there is one position ---- */
-  const show = (li, behavior) => scrollTo({ top: G.time + clamp(li.offsetLeft + li.offsetWidth / 2 - pin.clientWidth / 2, 0, travel), behavior });
+  const at = (li) => G.time + clamp(li.offsetLeft + li.offsetWidth / 2 - pin.clientWidth / 2, 0, travel);
+  const sections = [...main.children].filter((el) => el.matches('section'));
+  const stops = () => [0, ...(travel ? [...track.children].map(at) : [G.time]), G.owners, G.close, root.scrollHeight - innerHeight];
+  const nav = window.TeaJourneyNav?.({
+    stops,
+    paused: () => !G?.glides,
+    page(dir) {   // a section taller than the window is read to its end first
+      const box = sections.map((el) => el.getBoundingClientRect()).find((r) => r.top < innerHeight / 2 && r.bottom > innerHeight / 2);
+      if (!box || (travel && scrollY >= G.time - 8 && scrollY <= G.time + travel + 8)) return null;
+      const left = dir > 0 ? box.bottom - innerHeight : -box.top;
+      return left > 24 ? scrollY + dir * Math.min(left, innerHeight * .75) : null;
+    },
+  });
+  const settle = () => nav?.glide(stops().reduce((a, b) => (Math.abs(b - scrollY) < Math.abs(a - scrollY) ? b : a)));
   let from = null, moved = false;
   pin.addEventListener('pointerdown', (e) => { if (travel && e.button === 0 && e.pointerType === 'mouse') { from = [e.clientX, scrollY]; } moved = false; });
   addEventListener('pointermove', (e) => {
     if (!from) return;
     const dx = e.clientX - from[0];
     if (!moved && Math.abs(dx) < 6) return;
+    if (!moved) nav?.stop();
     moved = true; time.toggleAttribute('data-dragging', true);
     scrollTo({ top: clamp(from[1] - dx, G.time, G.time + travel), behavior: 'instant' });
   }, { passive: true });
@@ -83,42 +99,95 @@
     if (!touch) return;
     const dx = e.touches[0].clientX - touch[0], dy = e.touches[0].clientY - touch[1];
     if (touch[3] === null && Math.hypot(dx, dy) > 6) touch[3] = Math.abs(dx) > Math.abs(dy);
-    if (touch[3]) { moved = true; scrollTo({ top: clamp(touch[2] - dx, G.time, G.time + travel), behavior: 'instant' }); }
+    if (touch[3]) { nav?.stop(); moved = true; scrollTo({ top: clamp(touch[2] - dx, G.time, G.time + travel), behavior: 'instant' }); }
   }, { passive: true });
-  const drop = () => { from = null; time.removeAttribute('data-dragging'); };
+  pin.addEventListener('touchend', () => { if (touch?.[3]) settle(); touch = null; }, { passive: true });
+  const drop = () => { if (from && moved) settle(); from = null; time.removeAttribute('data-dragging'); };
   addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
   pin.addEventListener('dragstart', (e) => e.preventDefault());
-  track.addEventListener('click', (e) => { const li = e.target.closest('li'); if (li && travel && !moved) show(li, 'smooth'); moved = false; });
-  track.addEventListener('focusin', (e) => { if (travel && e.target.matches(':focus-visible')) show(e.target.closest('li'), 'instant'); });
+  track.addEventListener('click', (e) => { const li = e.target.closest('li'); if (li && travel && !moved) nav?.glide(at(li)); moved = false; });
+  track.addEventListener('focusin', (e) => { if (travel && e.target.matches(':focus-visible')) { nav?.stop(); scrollTo({ top: at(e.target.closest('li')), behavior: 'instant' }); } });
 
   /* ---- pictures: this theme first, the other one once the page is quiet ---- */
   const load = (img, name) => { if (!img.getAttribute('src')) img.src = img.dataset[name]; return img.decode().catch(() => {}); };
   const loadTheme = (other = false) => (night() !== other ? load(dark, 'night') : load(day, 'day'));
 
-  /* ---- dandelion seeds, by day ---- */
+  /* ---- what moves in the picture: mist, the stream, birds and dandelion seeds by day, fireflies by night ----
+   * Places are shares of the painting, so they stay put under the camera; seeds and birds cross the window. */
+  const STREAM = [[.835, .618], [.868, .632], [.905, .640], [.880, .668], [.915, .700], [.945, .690], [.975, .715], [.955, .745], [.985, .775], [.93, .66], [.965, .80], [.99, .74]];
+  const FLOAT = [.8835, .6625];                                                       // where the fishing line meets the water
+  const MIST = [[.36, .475, .30, .5], [.62, .490, .36, .8], [.88, .505, .34, .6], [.50, .455, .28, 1]]; // x, y, width, pace
   const sky = main.querySelector('[data-about-seeds]');
-  const seeds = Array.from({ length: 9 }, () => ({ x: Math.random(), y: Math.random() * .7, z: .55 + Math.random() * .45, a: Math.random() * 7 }));
-  let shown = 0, before = 0, drifting = false;
+  const some = (n, make) => Array.from({ length: n }, make), rand = (a, b) => a + Math.random() * (b - a);
+  const seeds = some(9, () => ({ x: Math.random(), y: Math.random() * .7, z: rand(.55, 1), a: rand(0, 7) }));
+  const birds = some(5, (_, i) => ({ x: -i * .035 - (i % 2) * .012, y: [0, .022, -.018, .046, -.034][i], a: rand(0, 6) }));
+  const flies = some(16, () => ({ x: rand(.04, .82), y: rand(.60, .86), a: rand(0, 7), s: rand(.6, 1.3) }));
+  let flock = .1, light = night() ? 0 : 1, clock = 0, before = 0, drifting = false, puff = null;
+  function mistPuff() { // one soft patch of the page's paper, stretched where it is needed
+    const paper = getComputedStyle(document.body).getPropertyValue('--tc-paper').trim();
+    if (puff?.paper === paper) return puff;
+    puff = document.createElement('canvas'); puff.paper = paper; puff.width = puff.height = 128;
+    const g = puff.getContext('2d'), glow = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    [[0, .85], [.4, .5], [.75, .12], [1, 0]].forEach(([at, a]) => glow.addColorStop(at, `rgb(255 255 255 / ${a})`));
+    g.fillStyle = glow; g.fillRect(0, 0, 128, 128); g.globalCompositeOperation = 'source-in'; g.fillStyle = paper; g.fillRect(0, 0, 128, 128);
+    return puff;
+  }
   function float(now) {
-    const g = sky.getContext('2d'), w = sky.clientWidth, h = sky.clientHeight, d = Math.min(2, devicePixelRatio || 1), dt = Math.min(.05, (now - before) / 1000); before = now;
+    const g = sky.getContext('2d'), w = sky.clientWidth, h = sky.clientHeight, d = Math.min(2, devicePixelRatio || 1), dt = clamp((now - before) / 1000, 0, .05); before = now;
     if (sky.width !== Math.round(w * d) || sky.height !== Math.round(h * d)) { sky.width = Math.round(w * d); sky.height = Math.round(h * d); }
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
-    shown += ((night() ? 0 : 1) - shown) * Math.min(1, dt * 3);
-    drifting = !document.hidden && !reduced() && !(night() && shown < .02);
+    light += ((night() ? 0 : 1) - light) * Math.min(1, dt * 3); clock += dt;
+    drifting = !document.hidden && !reduced();
     if (!drifting) { g.clearRect(0, 0, w, h); return; }
-    g.strokeStyle = g.fillStyle = '#6f6a5c'; g.lineWidth = .8; g.lineCap = 'round';
-    for (const p of seeds) {
-      p.a += dt * .6; p.x += dt * (.010 + .012 * p.z + .006 * Math.sin(p.a)); p.y += dt * (.004 + .010 * Math.sin(p.a * .7));
-      if (p.x > 1.04) { p.x = -.04; p.y = Math.random() * .7; }
-      const r = 11 * p.z;
-      g.save(); g.translate(p.x * w, p.y * h); g.rotate(.35 + .3 * Math.sin(p.a)); g.globalAlpha = shown * .62 * p.z;
-      g.beginPath(); g.moveTo(0, r * 1.25); g.lineTo(0, 0);
-      for (let k = -4; k <= 4; k++) { g.moveTo(0, 0); g.quadraticCurveTo(k * r * .1, -r * .5, k * r * .24, -r * (1 - Math.abs(k) * .09)); }
-      g.stroke(); g.beginPath(); g.ellipse(0, r * 1.4, r * .09, r * .24, 0, 0, 7); g.fill(); g.restore();
+    const [bx, by, bw, bh] = box, px = (x) => bx + x * bw, py = (y) => by + y * bh, dim = G.scene ? 1 : .45;
+    for (const [x, y, wide, pace] of MIST) {
+      const mw = wide * bw, mh = .085 * bh;
+      g.globalAlpha = dim * (.62 + .2 * Math.sin(clock * .21 * pace + x * 9));
+      g.drawImage(mistPuff(), px(x + .07 * Math.sin(clock * .085 * pace + x * 7)) - mw / 2, py(y) - mh / 2, mw, mh);
+    }
+    g.lineCap = 'round'; g.strokeStyle = night() ? '#a9c4e8' : '#fff'; g.lineWidth = Math.max(1, bw * .0007);
+    STREAM.forEach(([x, y], i) => {
+      const p = (clock * .22 + i * .37) % 1, half = bw * (.006 + (y - .6) * .035);
+      g.globalAlpha = dim * .8 * Math.sin(p * Math.PI); g.beginPath();
+      g.moveTo(px(x) - half + p * half, py(y)); g.quadraticCurveTo(px(x) + p * half, py(y) - half * .12, px(x) + half + p * half, py(y)); g.stroke();
+    });
+    for (const start of [0, .5]) {
+      const p = (clock * .28 + start) % 1;
+      g.globalAlpha = dim * .7 * (1 - p); g.beginPath(); g.ellipse(px(FLOAT[0]), py(FLOAT[1]), bw * .016 * p, bw * .0045 * p, 0, 0, 7); g.stroke();
+    }
+    g.strokeStyle = g.fillStyle = '#6f6a5c';
+    if (light > .02) {
+      flock += dt * .014; if (flock > 1.35) flock = -.6;                               // a pause before they come round again
+      const size = clamp(w * .0065, 5, 11);
+      g.lineWidth = 1.2;
+      for (const b of birds) {
+        b.a += dt * 5.2;
+        const x = (flock + b.x) * w, y = (.2 + b.y - .05 * Math.sin(flock * 3)) * h, flap = Math.sin(b.a) * size * .55;
+        g.globalAlpha = light * dim * .6; g.beginPath();
+        g.moveTo(x - size, y - flap); g.quadraticCurveTo(x - size * .4, y - size * .35, x, y); g.quadraticCurveTo(x + size * .4, y - size * .35, x + size, y - flap); g.stroke();
+      }
+      g.lineWidth = .8;
+      for (const p of seeds) {
+        p.a += dt * .6; p.x += dt * (.010 + .012 * p.z + .006 * Math.sin(p.a)); p.y += dt * (.004 + .010 * Math.sin(p.a * .7));
+        if (p.x > 1.04) { p.x = -.04; p.y = Math.random() * .7; }
+        const r = 11 * p.z;
+        g.save(); g.translate(p.x * w, p.y * h); g.rotate(.35 + .3 * Math.sin(p.a)); g.globalAlpha = light * .62 * p.z;
+        g.beginPath(); g.moveTo(0, r * 1.25); g.lineTo(0, 0);
+        for (let k = -4; k <= 4; k++) { g.moveTo(0, 0); g.quadraticCurveTo(k * r * .1, -r * .5, k * r * .24, -r * (1 - Math.abs(k) * .09)); }
+        g.stroke(); g.beginPath(); g.ellipse(0, r * 1.4, r * .09, r * .24, 0, 0, 7); g.fill(); g.restore();
+      }
+    }
+    if (light < .98) {
+      for (const f of flies) {
+        const x = px(f.x + .012 * Math.sin(clock * .5 * f.s + f.a)), y = py(f.y + .012 * Math.sin(clock * .7 * f.s + f.a * 2)), r = 9 * f.s;
+        const glow = g.createRadialGradient(x, y, 0, x, y, r);
+        glow.addColorStop(0, '#ffe9a8'); glow.addColorStop(.18, 'rgb(255 214 120 / 70%)'); glow.addColorStop(1, 'rgb(255 200 90 / 0%)');
+        g.globalAlpha = (1 - light) * dim * Math.max(0, Math.sin(clock * .9 * f.s + f.a * 3)); g.fillStyle = glow; g.fillRect(x - r, y - r, r * 2, r * 2);
+      }
     }
     requestAnimationFrame(float);
   }
-  function drift() { if (!drifting && !reduced()) { drifting = true; before = performance.now(); requestAnimationFrame(float); } }
+  function drift() { if (!drifting && !reduced() && !document.hidden) { drifting = true; before = performance.now(); requestAnimationFrame(float); } }
 
   /* ---- cursor smoke (ink-fluid.js) reads the painting as one picture ---- */
   const picture = document.createElement('canvas');
@@ -155,12 +224,16 @@
   function mount(el) {
     const arm = 'slim' in el.dataset ? 3 : 4;
     el.style.setProperty('--skin', `url("${el.dataset.skin}")`);
+    const limb = (side, x, base, over) => {
+      const g = group(`sk-arm sk-arm-${side}`, ...layers([arm, 12, 4], [x, 6, 0], base, over, .5));
+      g.style.transformOrigin = `calc(var(--u)*${x}) calc(var(--u)*2)`;
+      return g;
+    };
     // y = 0 is the neck: the head is above it, body and legs below.
     const head = group('sk-head', ...layers([8, 8, 8], [0, -4, 0], [0, 0], [32, 0], 1));
     const body = group('sk-body', head,
       ...layers([8, 12, 4], [0, 6, 0], [16, 16], [16, 32], .5),
-      ...layers([arm, 12, 4], [-4 - arm / 2, 6, 0], [40, 16], [40, 32], .5),
-      ...layers([arm, 12, 4], [4 + arm / 2, 6, 0], [32, 48], [48, 48], .5),
+      limb('right', -4 - arm / 2, [40, 16], [40, 32]), limb('left', 4 + arm / 2, [32, 48], [48, 48]),
       ...layers([4, 12, 4], [-2, 18, 0], [0, 16], [0, 32], .5),
       ...layers([4, 12, 4], [2, 18, 0], [16, 48], [0, 48], .5));
     el.replaceChildren(body);
@@ -186,11 +259,11 @@
     }, { passive: true });
     root.addEventListener('pointerleave', () => look(0, 0));
     new IntersectionObserver(([entry]) => {
-      seen = entry.isIntersecting; clearInterval(idle);
+      seen = entry.isIntersecting; clearInterval(idle); el.classList.toggle('is-waving', seen);
       if (!seen || !matchMedia('(hover: none)').matches) return;
       const spots = [[0, 0], [28, 4], [0, 0], [-24, -4]]; let i = 0;   // no mouse: look around now and then
       idle = setInterval(() => { if (!reduced()) look(...spots[++i % spots.length]); }, 2600);
-    }).observe(el);
+    }, { threshold: .4 }).observe(el);
     turnTo();
   }
   // <div class="skin" data-skin="/assets/skins/name.png" [data-slim] aria-hidden="true"></div> before a figcaption adds

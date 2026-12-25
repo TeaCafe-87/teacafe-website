@@ -21,9 +21,11 @@ html[data-theme-fade] .about-valley .is-night { transition: opacity .8s ease; }
 .about-page h2 { font-size: min(calc(clamp(42px, 4.4vw, 66px) * var(--text-scale, 1)), 19vw); line-height: 1.2; }
 .about-page .about-copy p { margin: 1em 0 0; font: 500 calc(18px * var(--text-scale, 1)) / 1.95 var(--tc-sans); color: var(--tc-ink); word-break: keep-all; overflow-wrap: anywhere; }
 .about > section { position: relative; box-sizing: border-box; padding: calc(var(--tc-topbar) + 40px) var(--tc-gutter) 56px; }
+/* A phone on its side: plain sections, one screen each. */
+.about.is-low > section { display: grid; align-content: center; min-height: 100svh; padding-block: calc(var(--tc-topbar) + 8px) 24px; }
 /* Paper mist behind the words: no edge, no box. */
-:is(.about-copy, .time-track li > div) { position: relative; isolation: isolate; }
-:is(.about-copy, .time-track li > div)::before { content: ""; position: absolute; z-index: -1; inset: -2.5em -3em; background: radial-gradient(closest-side, color-mix(in srgb, var(--tc-paper) 82%, transparent) 45%, transparent); pointer-events: none; }
+:is(.about-copy, .time-words) { position: relative; isolation: isolate; }
+:is(.about-copy, .time-words)::before { content: ""; position: absolute; z-index: -1; inset: -2.5em -3em; background: radial-gradient(closest-side, color-mix(in srgb, var(--tc-paper) 82%, transparent) 45%, transparent); pointer-events: none; }
 
 .about-close { text-align: center; }
 .about-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 28px; }
@@ -35,15 +37,21 @@ html[data-theme-fade] .about-valley .is-night { transition: opacity .8s ease; }
 .about-page .time-track time { display: block; font: 500 calc(17px * var(--text-scale, 1)) / 1.6 var(--tc-sans); color: var(--tc-body); }
 .about-page .time-track p { margin: .4em 0 0; max-width: 24em; white-space: normal; font: 500 calc(17px * var(--text-scale, 1)) / 1.8 var(--tc-sans); color: var(--tc-body); }
 .about-page .is-ahead h2 { color: var(--tc-muted); }
-.time-track li > div { width: max-content; max-width: 100%; }
+.about-page .time-track h2 { font-size: min(calc(clamp(28px, 2.5vw, 40px) * var(--text-scale, 1)), 12vw); }
+.time-stop { display: flex; flex-wrap: wrap; align-items: end; gap: 20px 28px; }
+.time-photo { display: grid; place-items: center; box-sizing: border-box; width: min(240px, 100%); aspect-ratio: 4 / 3; margin: 0; padding: 7px; overflow: hidden; background: color-mix(in srgb, var(--tc-paper) 70%, #fff); box-shadow: 0 3px 12px rgb(60 45 25 / 16%); color: var(--tc-muted); font: 500 calc(14px * var(--text-scale, 1)) / 1.6 var(--tc-sans); }
+.theme-night .time-photo { background: color-mix(in srgb, var(--tc-paper) 88%, #fff); }
+.time-photo img { width: 100%; height: 100%; object-fit: cover; }
 
 /* ---------- Owners ---------- */
 .owners { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px 12vw; margin-top: 40px; }
 .owner { position: relative; display: grid; justify-items: center; align-content: end; margin: 0; }
 .owner figcaption { text-align: center; }
-.owner b, .owner span { display: block; color: var(--tc-ink); }
+.owner b { display: block; color: var(--tc-ink); }
 .about-page .owner b { font: 700 calc(23px * var(--text-scale, 1)) / 1.4 var(--tc-display); }
-.about-page .owner span { font: 500 calc(17px * var(--text-scale, 1)) / 1.8 var(--tc-sans); }
+/* Their own words, said beside them. */
+.about-page .owner blockquote { max-width: 11em; margin: 0; padding: 0; border: 0; background: none; font: 500 calc(clamp(18px, 1.5vw, 23px) * var(--text-scale, 1)) / 1.7 var(--tc-display); color: var(--tc-ink); overflow-wrap: anywhere; }
+.about-page .owner blockquote::before { content: "「"; } .about-page .owner blockquote::after { content: "」"; }
 /* With the figure: the name over the head, the work beside it. */
 .owner.has-skin { grid-template-columns: auto auto; column-gap: 28px; }
 .owner.has-skin figcaption { align-self: center; text-align: left; }
@@ -58,34 +66,47 @@ html[data-theme-fade] .about-valley .is-night { transition: opacity .8s ease; }
 .sk-face { background: var(--skin) 0 0 / calc(var(--u) * 64) calc(var(--u) * 64) no-repeat; image-rendering: pixelated; -webkit-backface-visibility: hidden; backface-visibility: hidden; transform-style: flat; }
 .sk-top { filter: brightness(1.05); } .sk-right { filter: brightness(.82); } .sk-left, .sk-back { filter: brightness(.66); } .sk-bottom { filter: brightness(.5); }
 .skin::after { content: ""; position: absolute; left: 8%; right: 0; bottom: calc(var(--u) * -1.1); height: calc(var(--u) * 2.6); border-radius: 50%; background: radial-gradient(closest-side, rgb(30 26 20 / 42%), transparent); z-index: -1; }
+/* Arms hang from the shoulder: they sway a little, and the right one waves when the figure comes into view. */
+.sk-arm { position: absolute; left: 0; top: 0; transform-style: preserve-3d; animation: sk-sway 4.6s ease-in-out infinite alternate; }
+.sk-arm-left { animation-direction: alternate-reverse; }
+.is-waving .sk-arm-right { animation: sk-wave 2.4s ease-in-out .5s both; }
+@keyframes sk-sway { from { transform: rotateX(-7deg) rotateZ(-1deg); } to { transform: rotateX(7deg) rotateZ(1deg); } }
+@keyframes sk-wave { 0%, 100% { transform: rotateX(0) rotateZ(0); } 22%, 50%, 78% { transform: rotateZ(158deg); } 36%, 64% { transform: rotateZ(128deg); } }
+@media (prefers-reduced-motion: reduce) { .sk-arm { animation: none !important; } }
+html[data-motion="reduced"] .sk-arm { animation: none !important; }
 .theme-night .skin { filter: brightness(.5) saturate(.8); }
 html[data-theme-fade] .skin { transition: filter .8s ease; }
 
 /* ---------- The scene ---------- */
 .about.is-scene > section { min-height: 100svh; }
 .is-scene .about-open { padding-left: max(var(--tc-gutter), 54vw); }
-.is-scene .about-time { padding: 0; }
+.is-scene .about-time { --line: 42svh; padding: 0; }
 .is-scene .time-pin { position: sticky; top: 0; height: 100svh; min-height: 520px; overflow: clip; touch-action: pan-y; } /* clip, not hidden: the browser must not scroll it on Tab */
 .is-scene .about-time[data-walks] .time-pin { cursor: grab; }
 .is-scene .about-time[data-dragging] .time-pin { cursor: grabbing; user-select: none; }
 .is-scene .time-track { position: absolute; inset: 0 auto 0 0; display: flex; width: max-content; min-width: 100%; will-change: transform; }
 .is-scene .time-track li { position: relative; flex: 1 0 clamp(300px, 40vw, 720px); padding: 0; border: 0; }
-.is-scene .time-track li > div { position: absolute; white-space: nowrap; bottom: calc(100% - 38svh + 26px); left: 24%; }
+.is-scene .time-stop { position: absolute; flex-wrap: nowrap; bottom: calc(100% - var(--line) + 26px); left: 14%; width: 80%; }
+.is-scene .time-words { flex: 0 1 auto; min-width: 0; }
+.is-scene .time-photo { flex: none; }
 /* One brush line. Each stop carries a stretch that leaves at the height it came in, so they join. */
 .time-line { display: none; }
-.is-scene .time-line { display: block; position: absolute; left: 0; top: calc(38svh - 20px); width: 100%; height: 40px; overflow: visible; fill: none; stroke: var(--tc-ink); stroke-width: 2.4; stroke-linecap: round; }
+.is-scene .time-line { display: block; position: absolute; left: 0; top: calc(var(--line) - 20px); width: 100%; height: 40px; overflow: visible; fill: none; stroke: var(--tc-ink); stroke-width: 2.4; stroke-linecap: round; }
 .is-scene .is-ahead .time-line { -webkit-mask: linear-gradient(90deg, #000, transparent 88%); mask: linear-gradient(90deg, #000, transparent 88%); }
 .is-scene .time-track li:focus-visible h2 { text-decoration: underline var(--tc-accent) 3px; text-underline-offset: 8px; }
 .is-scene .about-owners { display: grid; grid-template-rows: auto 1fr; padding-bottom: 9svh; }
-.is-scene .owners-title { position: absolute; left: max(var(--tc-gutter), 9vw); top: 46svh; }
+.is-scene .owners-title { position: absolute; font-size: min(calc(clamp(42px, 4.4vw, 66px) * var(--text-scale, 1)), max(48px, 4.8vw)); left: max(var(--tc-gutter), 9vw); top: 46svh; }
 .is-scene .owners { grid-row: 2; align-items: end; margin: 0 0 0 14vw; }
 .is-scene .owners:not(:has(.has-skin)) { padding-bottom: 20svh; } /* names alone stand further up the grass */
 .is-scene .about-close .about-copy { width: fit-content; margin: 0 auto; }
 
 .is-scene.is-portrait .about-open { padding-inline: var(--tc-gutter); padding-top: calc(var(--tc-topbar) + 5svh); }
 .is-scene.is-portrait .time-track li { flex-basis: 82vw; }
-.is-scene.is-portrait .time-track li > div { left: 12%; }
+.is-scene.is-portrait .about-time { --line: 50svh; }
+.is-scene.is-portrait .time-stop { flex-direction: column-reverse; align-items: start; gap: 14px; left: 10%; }
+.is-scene.is-portrait .time-photo { width: min(26svh, 260px); }
 .is-scene.is-portrait .owners-title { left: var(--tc-gutter); top: calc(var(--tc-topbar) + 5svh); }
+.is-scene.is-portrait .about-owners { padding-bottom: 5svh; }
 .is-scene.is-portrait .owners { flex-wrap: nowrap; justify-content: space-evenly; gap: 12px; margin: 0; }
 .is-portrait .owner.has-skin { grid-template-columns: auto; }
 .is-portrait .owner.has-skin figcaption { margin-top: 14px; text-align: center; }
