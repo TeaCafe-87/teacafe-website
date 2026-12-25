@@ -23,5 +23,11 @@
   .careers-scene .career-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .careers-scene .career-body { grid-template-columns: 1fr; gap: 12px; }
 }
+/* Portrait: the opening lines sit over the lake, beside the upright title, not on the stall below.
+   shortcut: the largest text sizes do not fit there and keep the old place. */
+@media (max-width: 900px) and (orientation: portrait) {
+  html:not([data-text-size="150"], [data-text-size="200"]) .careers-scene:not(.is-static) .scroll-scene-copy > p[data-beat="title"] {
+    max-width: calc(100% - 8vw - clamp(44px, 13vw, 64px) * 1.25 * var(--text-scale, 1)); margin-bottom: 23svh; line-height: 1.75; }
+}
 /* No film yet (data-scene-blank): the wash only exists to lift copy off the picture. */
 .careers-scene[data-scene-blank] :is(.career-picker, .career-act)::before { content: none; }
