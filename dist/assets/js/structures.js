@@ -8,7 +8,7 @@ function material(t,d,y,s){if(t==='THERMAL_FOUNDRY'||t==='ASSEMBLY_ARRAY'){if(y=
 const structures=[['備料台','CULINARY_PREP',['SMITHING_TABLE','STONE_PRESSURE_PLATE'],'用基礎核心模塊右鍵上方的石製壓力板。'],['基礎煉藥台','BREW',['LODESTONE','BREWING_STAND'],'用核心模塊啟用上方釀造台。'],['研磨機','GRINDER',['HOPPER','GRINDSTONE'],'右鍵開啟研磨介面，中央放原料，再點開始研磨。'],...['THERMAL_FOUNDRY','ASSEMBLY_ARRAY','PROCESSING_TOWER','STONE_PRESS','ADVANCED_SOLIDIFIER'].map((t,i)=>[['大型熱能爐組','固定配方組裝陣列','多工處理塔','石材加壓機','高級固化機'][i],t,null,'搭完後，持基礎核心模塊右鍵「正面・中層・中央」的核心方塊。'])];
 function stairState(b){if(!b.m.endsWith('_STAIRS'))return null;const facing=b.y===0?'south':b.x<0?'east':b.x>0?'west':b.z===0?'south':'north';const corner=b.m==='WAXED_CUT_COPPER_STAIRS'&&b.z===0&&b.x!==0;return {facing,shape:corner?(b.x<0?'outer_right':'outer_left'):'straight'}}
 function blockModelKey(b){const t=stairState(b);if(t)return b.m+'|'+t.facing+'|'+t.shape;if(b.m==='PISTON')return 'PISTON|'+(b.y===2?'down':b.x<0?'east':'west');if(b.m==='HOPPER')return 'HOPPER|down';if(b.m==='CRAFTER')return 'CRAFTER|north_up';if(b.m==='GRINDSTONE')return 'GRINDSTONE|floor_north';if(b.m==='BLAST_FURNACE')return 'BLAST_FURNACE|north';return b.m}
-function directionText(b){const t=stairState(b);if(t)return '下半階梯・高側朝'+({north:'正面',south:'背面',east:'右方',west:'左方'}[t.facing])+(t.shape!=='straight'?'・外轉角':'');switch(b.m){case 'PISTON':return '活塞木面朝'+(b.y===2?'下方':b.x<0?'右方（中心）':'左方（中心）')+'・未伸出';case 'HOPPER':return '大口朝上・細管朝下';case 'CRAFTER':return '輸出孔朝正面・九宮格朝上';case 'GRINDSTONE':return '地面式・支腳朝下・朝正面';case 'BLAST_FURNACE':return '爐口朝正面・頂面朝上';case 'STONE_PRESSURE_PLATE':return '水平放置・貼下方鍛造台頂面';case 'BREWING_STAND':return '直立放置・底座朝下';case 'CAULDRON':return '鍋口朝上';case 'SMITHING_TABLE':return '工具工作面朝上・無朝向屬性';default:return '無朝向屬性・依格位放置'}}
+function directionText(b){const t=stairState(b);if(t)return '下半階梯・高側朝'+({north:'正面',south:'背面',east:'右方',west:'左方'}[t.facing])+(t.shape!=='straight'?'・外轉角':'');switch(b.m){case 'PISTON':return '活塞木面朝'+(b.y===2?'下方':b.x<0?'右方（中心）':'左方（中心）')+'・未伸出';case 'HOPPER':return '大口朝上・細管朝下';case 'CRAFTER':return '輸出孔朝正面・九宮格朝上';case 'GRINDSTONE':return '地面式・支腳朝下・朝正面';case 'BLAST_FURNACE':return '爐口朝正面・頂面朝上';case 'STONE_PRESSURE_PLATE':return '水平放置・貼下方鍛造台頂面';case 'BREWING_STAND':return '直立放置・底座朝下';case 'CAULDRON':return '鍋口朝上';case 'SMITHING_TABLE':return '工具工作面朝上';default:return ''}}
 function rot(v,axis,degrees,origin=[8,8,8]){const a=degrees*Math.PI/180,c=Math.cos(a),s=Math.sin(a),q=v.map((n,i)=>n-origin[i]);const [i,j]=axis==='x'?[1,2]:axis==='y'?[2,0]:[0,1];const first=q[i];q[i]=first*c-q[j]*s;q[j]=first*s+q[j]*c;return q.map((n,i)=>n+origin[i])}
 
 const host = document.querySelector('[data-builder]');
@@ -31,8 +31,8 @@ const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || do
 let blocks = [], model, view = 'done', yaw = -.6, pitch = .5, turnTo = null, faces = [], selected = null, keys = [], raf = 0, last = 0, onScreen = false;
 
 const levels = () => (model[2] ? 2 : 3);
-const place = (b) => (model[2] ? '' : `${['前排', '中排', '後排'][b.z]}${b.x === 0 ? '中央' : b.x < 0 ? '左側' : '右側'}，`);
-const facts = (b) => `${materials[b.m][0]}：${LAYERS[b.y]}${place(b) ? '' : '，'}${place(b)}${directionText(b)}${b.core ? '，核心模塊點這裡' : ''}`;
+const place = (b) => (model[2] ? '' : `${['前排', '中排', '後排'][b.z]}${b.x === 0 ? '中央' : b.x < 0 ? '左側' : '右側'}`);
+const facts = (b) => `${materials[b.m][0]}：${[LAYERS[b.y] + place(b), directionText(b), b.core && '核心模塊點這裡'].filter(Boolean).join('，')}`;
 
 function show(i) {
   model = structures[i]; selected = null; blocks = [];

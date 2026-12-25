@@ -24,6 +24,7 @@ OUT = DIST / "assets" / "fonts" / "teacafe-shufa.woff2"
 FAMILY = "TeaCafe Shufa"
 # Titles set in JavaScript rather than HTML, plus the seal-pass glyphs.
 EXTRA = "設定已茶咖暖居山居" + "藏書閣卷壹貳參肆伍陸"  # seals and chapter numerals
+EXTRA += "設備圖紙"  # careers page: the blueprints (structures.js)
 EXTRA += "已讀柒捌玖拾"  # rules page: seal text, and the tablet's rule numbers (CSS counter 壹 … 拾貳)
 
 PATTERNS = [

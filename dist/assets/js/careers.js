@@ -91,7 +91,7 @@
     main.classList.toggle('is-scroll', fits);
     main.style.setProperty('--base', `${base}px`);
     if (!fits) { G = null; hand.style.removeProperty('--travel'); drawFigures(); return; }
-    const step = Math.round(innerHeight * 1.35);
+    const step = Math.floor(innerHeight * 1.3);   // within journey-nav's short glide
     hand.style.setProperty('--travel', `${step * last}px`);
     const k = tall ? Math.min(W * .92 / 700, (base - 16) / 400) : Math.min(W * .5 / 700, (base - 40) / 400);
     const place = [(tall ? W * .48 : W * .29) - 500 * k, base - 430 * k, k];
@@ -167,23 +167,30 @@
     }
     if (scrollY > topOf(hand) + step * last + H) return;    // the scroll is out of sight
     const g = size(ink, W, H);
-    g.fillStyle = token('--tc-paper'); g.fillRect(0, 0, W, H);
-    if (night()) {
-      const r = Math.min(W, H) * .055, x = W * (tall ? .3 : .47) - at * W * .06, y = H * (tall ? .16 : .14), glow = g.createRadialGradient(x, y, r * .6, x, y, r * 4);
-      glow.addColorStop(0, 'rgb(214 224 246 / 26%)'); glow.addColorStop(1, 'rgb(170 190 230 / 0%)');
-      g.fillStyle = glow; g.fillRect(x - r * 4, y - r * 4, r * 8, r * 8);
-      g.fillStyle = '#f1e8cf'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
-    }
     hills ||= paintHills();
     g.globalAlpha = tall ? 1 - .75 * clamp(at) : 1;
     g.drawImage(hills, -at * W * DRIFT, 0);
     g.globalAlpha = 1;
-    if (!tall) for (let n = Math.max(1, i); n <= i + 1; n++) {   // mist behind the words, so no hill runs through them
-      const x = (n - at) * W, mist = g.createLinearGradient(x + W * .42, 0, x + W * 1.1, 0), paper = token('--tc-paper');
-      mist.addColorStop(0, paper + '00'); mist.addColorStop(.2, paper + 'dc');
-      mist.addColorStop(.8, paper + 'dc'); mist.addColorStop(1, paper + '00');
-      g.fillStyle = mist; g.fillRect(x + W * .42, 0, W * .68, H);
+    if (!tall) {                                            // mist behind the words, so no hill runs through them
+      g.globalCompositeOperation = 'destination-out';
+      for (let n = Math.max(1, i); n <= i + 1; n++) {
+        const x = (n - at) * W + W * .42, mist = g.createLinearGradient(x, 0, x + W * .68, 0);
+        for (const [stop, a] of [[0, 0], [.2, .86], [.8, .86], [1, 0]]) mist.addColorStop(stop, `rgb(0 0 0 / ${a})`);
+        g.fillStyle = mist; g.fillRect(x, 0, W * .68, H);
+      }
     }
+    g.globalCompositeOperation = 'destination-over';        // the sky goes in behind
+    const moon = tall ? 1 - clamp(at * 1.6) : 1;             // tall: the words take its place
+    if (night() && moon) {
+      g.globalAlpha = moon;
+      const r = Math.min(W, H) * .055, x = W * (tall ? .3 : .47) - at * W * .06, y = H * (tall ? .4 : .14), glow = g.createRadialGradient(x, y, r * .6, x, y, r * 4);
+      glow.addColorStop(0, 'rgb(214 224 246 / 26%)'); glow.addColorStop(1, 'rgb(170 190 230 / 0%)');
+      g.fillStyle = '#f1e8cf'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      g.fillStyle = glow; g.fillRect(x - r * 4, y - r * 4, r * 8, r * 8);
+      g.globalAlpha = 1;
+    }
+    g.fillStyle = token('--tc-paper'); g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'source-over';
     FIGURES.forEach((f, n) => {
       const a = ease(clamp((at - n) * 1.6 - .6)), dx = (n + 1 - at) * W;
       if (a && Math.abs(dx) < W * 1.2) wash(g, f.wash, [dx + place[0], place[1], place[2]], a);
