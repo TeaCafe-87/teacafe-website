@@ -26,7 +26,7 @@
 
   function measure() {
     const W = stage.clientWidth, scale = parseFloat(getComputedStyle(root).getPropertyValue('--text-scale')) || 1;
-    const fits = innerHeight >= 540 && scale <= 1.25;
+    const fits = innerHeight >= 540 && scale <= (W <= 760 || W < innerHeight * .8 ? 1 : 1.25); // enlarged text outgrows the one-column wall
     stage.classList.toggle('is-scene', fits);
     if (!fits) { view = null; stage.removeAttribute('style'); return; }
     const V = stage.clientHeight, portrait = W / V < .856;
