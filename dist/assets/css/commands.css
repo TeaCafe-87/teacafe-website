@@ -19,7 +19,7 @@
 .wiki-page.commands-page .wiki-book details[open] summary code { background-size: 100% 1px; }
 @media (hover: hover) { .wiki-page.commands-page .wiki-book summary:hover code { background-size: 100% 1px; } }
 .commands-page summary small { grid-column: 2; color: var(--tc-muted); font-size: var(--fs-sm); }
-.commands-page .command-copy { position: absolute; top: 0; right: calc(var(--fs-base) + var(--sp-3)); min-width: 56px; min-height: 60px; text-align: right; font-size: var(--fs-sm); }
+.commands-page .command-copy { position: absolute; top: 0; right: calc(var(--fs-base) + var(--sp-3)); min-width: 56px; min-height: calc(var(--fs-base) * 1.7 + 2 * var(--sp-4)); text-align: right; font-size: var(--fs-sm); }
 
 .commands-page .command-more { padding: 0 0 var(--sp-3) calc(9.2em + var(--sp-4)); font-size: var(--fs-base); }
 .wiki-page.commands-page .wiki-book .command-more p { margin: 0 0 var(--sp-3); font: 500 var(--fs-base) / 1.8 var(--tc-sans); }
@@ -33,7 +33,8 @@
 
 /* One command after another on a narrow leaf: the use goes under the command. */
 @media (max-width: 1360px) {
-  .wiki-page.commands-page .wiki-book summary { grid-template-columns: minmax(0, 1fr); }
+  .wiki-page.commands-page .wiki-book summary { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
+  .wiki-page.commands-page .wiki-book summary code { margin-right: calc(5em + var(--sp-5)); white-space: normal; overflow-wrap: anywhere; }
   .commands-page summary small { grid-column: 1; }
   .commands-page .command-more { padding-left: 0; }
 }
