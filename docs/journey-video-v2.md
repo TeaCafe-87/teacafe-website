@@ -16,7 +16,7 @@
 | `dist/assets/video/journey-*-start.jpg` | 第一格海報（影片載入前先顯示） |
 | `dist/assets/video/journey-live.json`、`journey-sprites.png` | 動態疊層的素材：飛鳥、小舟、瀑布路徑 |
 | `dist/assets/video/journey-grain.png` | 紙紋材質（靜態，疊在影片上） |
-| `dist/assets/js/journey-live.js` | 動態疊層：瀑布水絲、潭霧、小舟、飛鳥 |
+| `dist/assets/js/journey-live.js` | 動態疊層：瀑布水絲、落水的水花與波紋、小舟、飛鳥 |
 | `tools/journey-video-v2/` | 產生器原始碼 |
 
 ## 四幕與內容位置（捲動進度 p = 0～1）

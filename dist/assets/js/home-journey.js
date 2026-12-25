@@ -236,34 +236,35 @@
   /* ---- Home: one scroll gesture = the next scroll (卷) ----
    * A wheel notch, a swipe or Arrow/Page/Space glides to the next stop: the hero, then each scene
    * centred in its act's blank half, then the page end. The glide is a timed scroll, so the film
-   * plays the camera move between acts. A scene taller than the screen is paged through first.
+   * plays the camera move between acts. Only a change of scroll glides: a scene taller than the
+   * screen scrolls normally (free) from its first line to its last.
    * The scrollbar, anchor links and text fields keep working normally. */
   if (!filmSet || !window.TeaJourneyNav) return;
   const scenes = [...journey.querySelectorAll('.act .scene')];
+  const featured = document.querySelector('[data-featured-section]');
+  const blocks = () => (featured && !featured.hidden ? [...scenes, featured] : scenes);
   const docTop = (el) => el.getBoundingClientRect().top + scrollY;
   const maxY = () => document.documentElement.scrollHeight - innerHeight;
+  // Where a block rests: [first, last] scroll Y. The same place twice when all of it fits on the screen.
+  function rest(el) {
+    const vh = innerHeight, top = docTop(el), h = el.offsetHeight;
+    if (h <= vh * 0.94) { const y = clamp(Math.round(el === featured ? top : top + h / 2 - vh / 2), 0, maxY()); return [y, y]; }
+    // Taller: from its title just under the topbar (which peeks on the way up) to its last line.
+    const edge = el === featured ? 0 : vh * 0.08, bar = el === featured ? 0 : (document.querySelector('.topbar')?.offsetHeight || 0) + 14;
+    return [top - Math.max(edge, bar), top + h - vh + edge].map((y) => clamp(Math.round(y), 0, maxY()));
+  }
   function stops() {
-    const vh = innerHeight, list = [0];
-    for (const el of scenes) {
-      const top = docTop(el), h = el.offsetHeight;
-      list.push(h < vh * 0.8 ? top + h / 2 - vh / 2 : top - vh * 0.12);
-    }
-    const featured = document.querySelector('[data-featured-section]');
-    if (featured && !featured.hidden) list.push(docTop(featured));
-    list.push(maxY());
+    const list = [0, ...blocks().flatMap(rest), maxY()];
     return list.map((y) => clamp(Math.round(y), 0, maxY())).filter((y, i, a) => i === 0 || y > a[i - 1] + 8);
   }
   // Gestures, glides and the topbar: journey-nav.js (shared with the scroll-scene pages).
   const nav = window.TeaJourneyNav({
     stops,
-    page(dir) {   // a scene taller than the screen is paged through before moving on
-      const vh = innerHeight, y = scrollY;
-      const cur = scenes.find((el) => { const r = el.getBoundingClientRect(); return r.top < vh * 0.5 && r.bottom > vh * 0.5; });
+    free(dir) {   // inside a scene taller than the screen: how far it may scroll before the next one
+      const y = scrollY, cur = blocks().map(rest).find(([a, b]) => b > a && y >= a - 2 && y <= b + 2);
       if (!cur) return null;
-      const r = cur.getBoundingClientRect();
-      if (dir > 0 && r.bottom > vh + 24) return y + Math.min(r.bottom - vh + 48, vh * 0.75);
-      if (dir < 0 && r.top < -24) return y + Math.max(r.top - vh * 0.12, -vh * 0.75);
-      return null;
+      const limit = cur[dir > 0 ? 1 : 0];
+      return (limit - y) * dir > 2 ? limit : null;
     },
   });
   const { glide, peekTopbar } = nav;
@@ -279,9 +280,7 @@
     if (!target && id !== 'top') return;
     event.preventDefault();
     if (!target) { peekTopbar(); glide(0, { duration: LINK_MS }); return; }
-    const top = docTop(target), h = target.offsetHeight, vh = innerHeight;
-    const y = h < vh * 0.8 ? top + h / 2 - vh / 2 : top - vh * 0.12;
-    glide(y, { duration: LINK_MS });
+    glide(rest(target)[0], { duration: LINK_MS });
     history.replaceState(null, '', '#' + encodeURIComponent(id));
   }, true);
 

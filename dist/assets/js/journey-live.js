@@ -5,7 +5,7 @@
  * its own lives here, drawn on a canvas laid exactly over the <video>, always
  * moving forward in real time whichever way the page scrolls:
  *
- *   both themes  waterfall threads + plunge mist, drifting mist
+ *   both themes  waterfall threads, spray + rings at its foot, drifting mist
  *                bands, lake shimmer, the boat drifting with ripples, water
  *                running under the arch
  *   day          two flocks of birds (one in the opening sky, one above the
@@ -102,7 +102,8 @@
       const wf = live.waterfall;
       const fall = (pts, w, n) => ({
         path: polyline(pts), w,
-        threads: Array.from({ length: n }, () => ({ off: r() * 0.8 - 0.4, phase: r(), speed: 0.55 + r() * 0.5, len: 0.06 + r() * 0.1, a: 0.35 + r() * 0.45 })),
+        // The painted fall is white: the pale-ink threads (shade) are what make the water visibly run.
+        threads: Array.from({ length: n }, (_, i) => ({ shade: i % 5 < 3, off: r() * 0.84 - 0.42, phase: r(), speed: 0.42 + r() * 0.3, len: 0.12 + r() * 0.16, a: 0.45 + r() * 0.45, lw: 0.22 + r() * 0.42 })),
       });
       const wisps = (n, D, u0, u1, v0, v1, w0, w1, h0, h1, speed, occName) => Array.from({ length: n }, () => ({
         D, u0, span: u1 - u0, u: u0 + r() * (u1 - u0), v: v0 + r() * (v1 - v0),
@@ -115,8 +116,14 @@
         flap: 1.1 + r() * 0.9, phase: r() * TAU, bob: r() * TAU,
       }));
       G = {
-        fall: fall(wf.path, wf.width, 34),
+        fall: fall(wf.path, wf.width, 60),
         pool: wf.pool,
+        spray: Array.from({ length: 46 }, (_, i) => {
+          const side = r() * 2 - 1;                           // the further out it starts, the wider it flies
+          return { shade: i % 3 === 0, u: side, vx: side * (8 + r() * 20), up: 5 + Math.pow(r(), 2) * 21, size: 0.18 + r() * 0.3, phase: r(), speed: 1 + r() * 0.8 };
+        }),
+        rings: Array.from({ length: 9 }, (_, i) => ({ phase: i / 9, from: r() * TAU, arc: 0.5 + r() * 1.1, du: r() * 6 - 3, reach: 1 + r() * 0.7 })),
+        puffs: Array.from({ length: 8 }, (_, i) => ({ dir: i % 2 ? 1 : -1, reach: 8 + r() * 22, up: 5 + r() * 11, size: 7 + r() * 7, phase: i / 8, speed: 0.26 + r() * 0.12 })),
         flocks: [
           { birds: birdsFrom(live.birds, 0, 0, 6, null), umin: 600, span: 540, speed: 4.2 },
           { birds: birdsFrom(live.birds, 560, -40, 12, [0.86, 0.93]), umin: 1150, span: 600, speed: 5.5 },
@@ -278,30 +285,53 @@
       if (A < 0.02) return;
       const scale = top[2];
       const col = night() ? '214,226,248' : '255,254,248';
+      const shade = night() ? '40,60,98' : '92,132,156';
       const f = G.fall, wide = (s) => f.w[0] + (f.w[1] - f.w[0]) * s;
+      const drop = (q) => q * (0.5 + 0.5 * q);                // water gathers speed on the way down
+      ctx.lineCap = 'butt';
       for (const th of f.threads) {
-        const s0 = (th.phase + t * th.speed * 60 / f.path.len) % 1, s1 = Math.min(1, s0 + th.len);
-        const fade = Math.min(1, s0 / 0.08, (1 - s0) / 0.14); // no thread ever starts or stops at full strength
-        ctx.strokeStyle = `rgba(${col},${(th.a * A * fade * 0.6).toFixed(3)})`;
-        ctx.lineWidth = Math.max(0.6, 0.45 * scale);
-        ctx.beginPath();
-        for (let i = 0; i <= 4; i++) {                        // follow the bend of the fall
-          const s = s0 + (s1 - s0) * i / 4, q = f.path.at(s), P = proj(c, q[0] + th.off * wide(s), q[1], D);
-          if (i) ctx.lineTo(P[0], P[1]); else ctx.moveTo(P[0], P[1]);
+        const q = (th.phase + t * th.speed) % (1 + th.len), s0 = drop(Math.max(0, q - th.len)), s1 = drop(Math.min(1, q));
+        const fade = Math.min(1, q / 0.1, (1 + th.len - q) / 0.1); // no thread ever starts or stops at full strength
+        ctx.lineWidth = Math.max(0.5, th.lw * scale * (0.6 + 0.8 * s1));
+        let P = null;
+        for (let i = 0; i <= 5; i++) {                        // follow the bend of the fall, thin at both ends like a brush line
+          const s = s0 + (s1 - s0) * i / 5, pt = f.path.at(s), Q = proj(c, pt[0] + th.off * wide(s), pt[1], D);
+          if (P) {
+            ctx.strokeStyle = `rgba(${th.shade ? shade : col},${(th.a * A * fade * (th.shade ? 0.8 : 0.95) * [0.25, 0.7, 1, 0.8, 0.35][i - 1]).toFixed(3)})`;
+            ctx.beginPath(); ctx.moveTo(P[0], P[1]); ctx.lineTo(Q[0], Q[1]); ctx.stroke();
+          }
+          P = Q;
         }
-        ctx.stroke();
       }
+      ctx.lineCap = 'round';
+      drawSplash(c, t, D, A, scale, col, shade);
+    }
+
+    // Where the fall lands: rings running out over the water, spray thrown up, mist rolling to both sides.
+    function drawSplash(c, t, D, A, scale, col, shade) {
       const [pu, pv, rx, ry] = G.pool;
-      const C = proj(c, pu, pv - 2, D);
-      const breathe = 0.10 + 0.04 * Math.sin(t * 1.3) + 0.02 * Math.sin(t * 2.9);
-      const R = rx * scale * (1 + 0.06 * Math.sin(t * 0.9));
-      ctx.save();
-      ctx.translate(C[0], C[1]); ctx.scale(1, ry / rx);
-      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
-      g.addColorStop(0, `rgba(${col},${(breathe * A * 1.6).toFixed(3)})`);
-      g.addColorStop(1, `rgba(${col},0)`);
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
-      ctx.restore();
+      const C = proj(c, pu, pv, D), half = G.fall.w[1] / 2;
+      for (const w of G.rings) {                              // broken arcs, not closed circles
+        const k = (t * 0.3 + w.phase) % 1, R = (half + (rx * w.reach - half) * k) * scale;
+        ctx.strokeStyle = `rgba(${night() ? col : shade},${(0.55 * A * (1 - k) * Math.min(1, k / 0.15)).toFixed(3)})`;
+        ctx.lineWidth = Math.max(0.6, (0.5 - 0.25 * k) * scale);
+        ctx.beginPath(); ctx.ellipse(C[0] + w.du * scale, C[1], R, R * ry / rx, 0, w.from, w.from + w.arc); ctx.stroke();
+      }
+      for (const m of G.puffs) {
+        const k = (m.phase + t * m.speed) % 1, a = 0.6 * A * Math.sin(Math.PI * k) * (night() ? 0.5 : 1);
+        const P = proj(c, pu + m.dir * (half * 0.4 + m.reach * k), pv - 3 - m.up * k, D), R = m.size * (0.6 + 0.8 * k) * scale;
+        const g = ctx.createRadialGradient(P[0], P[1], 0, P[0], P[1], R);
+        g.addColorStop(0, `rgba(${col},${a.toFixed(3)})`);
+        g.addColorStop(1, `rgba(${col},0)`);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(P[0], P[1], R, 0, TAU); ctx.fill();
+      }
+      for (const d of G.spray) {                              // each drop: up, out, and back into the pool
+        const at = (k) => proj(c, pu + d.u * half * 0.8 + d.vx * k, pv - 1 - 4 * d.up * k * (1 - k), D);
+        const k = (d.phase + t * d.speed) % 1, P = at(k), Q = at(Math.max(0, k - 0.05));
+        ctx.strokeStyle = `rgba(${d.shade ? shade : col},${((d.shade ? 0.35 : 0.95) * A * Math.min(1, k / 0.08, (1 - k) / 0.35)).toFixed(3)})`;
+        ctx.lineWidth = Math.max(0.8, d.size * 1.6 * scale * (1 - 0.4 * k));
+        ctx.beginPath(); ctx.moveTo(Q[0], Q[1]); ctx.lineTo(P[0], P[1]); ctx.stroke();
+      }
     }
 
     function drawBirds(c, p, t) {

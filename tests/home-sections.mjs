@@ -1,5 +1,6 @@
 // Home page sections: structure, live-data wiring, scene stepping, titles and the seal pass.
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { readFileSync, statSync } from 'node:fs';
 const read = (p) => readFileSync(new URL(`../dist/${p}`, import.meta.url), 'utf8');
 const html = read('index.html'), css = read('assets/css/home-sections.css');
@@ -52,6 +53,31 @@ assert.match(nav, /addEventListener\('wheel'[\s\S]*?preventDefault[\s\S]*?\{ pas
 assert.match(nav, /addEventListener\('keydown'/);
 assert.match(nav, /dialog\[open\]/);
 assert.match(journey, /window\.TeaJourneyNav\(\{/, 'home steps through journey-nav.js');
+// Only a change of 卷 glides: text taller than the screen scrolls freely between its first and last line.
+assert.match(journey, /free\(dir\) \{/, 'home marks tall scenes as free scrolling');
+{
+  const listeners = {}, frames = [];
+  let now = 1000;
+  const ctx = {
+    scrollY: 900, innerHeight: 800, Math, Element: class {}, setTimeout() {}, clearTimeout() {},
+    matchMedia: () => ({ matches: false }), performance: { now: () => now },
+    document: { documentElement: { dataset: {}, scrollHeight: 9000 }, body: { classList: { contains: () => false } }, querySelector: () => null, addEventListener() {} },
+    addEventListener: (type, fn) => { listeners[type] = fn; },
+    requestAnimationFrame: (fn) => frames.push(fn), cancelAnimationFrame: () => { frames.length = 0; },
+    scrollTo: ({ top }) => { ctx.scrollY = top; },
+  };
+  ctx.window = ctx;
+  vm.runInNewContext(nav, ctx);
+  const run = () => { let i = 0; while (frames.length && i++ < 2000) { now += 16; frames.shift()(now); } };
+  const wheel = (deltaY) => { listeners.wheel({ deltaY, deltaMode: 0, preventDefault() {} }); run(); };
+  // One tall section from 900 to 1200, the next stop at 3000.
+  ctx.TeaJourneyNav({ stops: () => [0, 900, 1200, 3000], free: (dir) => { const y = ctx.scrollY, to = dir > 0 ? 1200 : 900; return y >= 898 && y <= 1202 && (to - y) * dir > 2 ? to : null; } });
+  wheel(100); assert.equal(ctx.scrollY, 1000, 'inside the text a notch is a notch');
+  wheel(1500); assert.equal(ctx.scrollY, 1200, 'a hard push stops at the last line');
+  wheel(100); assert.equal(ctx.scrollY, 1200, 'the push that reached the edge does not turn the page');
+  now += 400; wheel(100); assert.equal(ctx.scrollY, 3000, 'a new gesture does');
+  now += 400; wheel(-100); assert.equal(ctx.scrollY, 1200, 'coming back lands on the last line');
+}
 assert.match(journey, /if \(!filmSet \|\| !window\.TeaJourneyNav\) return;/, 'stepping is home-only');
 assert.ok(read('index.html').indexOf('journey-nav.js') < read('index.html').indexOf('home-journey.js'), 'journey-nav.js loads before home-journey.js');
 
