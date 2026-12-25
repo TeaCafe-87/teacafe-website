@@ -191,7 +191,7 @@
         zoom.append(media); zoom.addEventListener('click',()=>openLightbox(item.url,post.title)); stage.replaceChildren(zoom);
       } else stage.replaceChildren(media);
       counter.textContent=`${index+1} / ${items.length}`;
-      previous.hidden=next.hidden=items.length<2;
+      previous.hidden=next.hidden=counter.hidden=items.length<2;
     }
     previous.addEventListener('click',()=>{index=(index-1+items.length)%items.length;show()});
     next.addEventListener('click',()=>{index=(index+1)%items.length;show()});

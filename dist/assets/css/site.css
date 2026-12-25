@@ -868,7 +868,6 @@ body.theme-night .career-guide .job:not([aria-pressed="true"]) { color: var(--tc
 :is(.post-action, .post-reaction)[aria-pressed="true"] { color: var(--tc-accent); }
 :is(.post-action, .post-reaction) .icon { width: 17px; height: 17px; }
 :is(.post-media-shell, .post-media-stage) { background: var(--tc-surface); } /* an image lower than the frame shows paper around it, not black bars */
-.gallery-page .community-shell { width: min(100%, calc(760px + 2 * var(--tc-gutter))); padding-inline: var(--tc-gutter); }
 .moderation-page .community-shell { width: min(1100px, 100% - 2 * var(--tc-gutter)); padding-inline: 0; }
 .admin-members > label { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 620px) {   /* all five reactions on one row; a comment's text gets its own row under the name */
@@ -885,3 +884,33 @@ body.theme-night .career-guide .job:not([aria-pressed="true"]) { color: var(--tc
   .prm-switch::before { content: ""; position: absolute; inset: -10px -4px; }
 }
 
+
+/* ---------- Posts and lists on the shared type scale ---------- */
+.post-head { border-bottom: 0; }
+.post-avatar { border: 0; border-radius: var(--r-sm); background: var(--tc-surface); }
+.post-byline strong { font-size: var(--fs-base); }
+html[data-text-size] .post-byline small { color: var(--tc-muted); }
+.post-category { padding: 0; background: none; border: 0; color: var(--tc-muted); font-size: var(--fs-sm); font-weight: 500; }
+.post-content h2, .post-title { font-size: var(--fs-lg); }
+.post-media-count { padding: 4px 10px; border: 0; border-radius: var(--r-sm); font: 500 var(--fs-sm) / 1.4 var(--tc-mono); }
+.post-media-arrow { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgb(28 32 38 / 62%); font: 400 26px/1 var(--tc-sans); }
+.post-media-arrow:hover { background: rgb(28 32 38 / 88%); }
+.post-actions, .post-comments { border-top: 1px solid var(--tc-line); }
+.post-actions .post-action { font: 600 var(--fs-base) / 1.4 var(--tc-sans); }
+.post-reactions .post-reaction { font: 400 var(--fs-base) / 1.4 var(--tc-sans); font-variant-numeric: tabular-nums; }
+:is(.post-action, .post-reaction)[aria-pressed="true"] { background: var(--tc-surface); }
+.community-toolbar label { font-weight: 600; }
+.community-status { font-size: var(--fs-base); }
+.community-compose .compose-header h2 { font: 400 var(--fs-xl) / 1.3 var(--tc-brush); }
+.community-compose label { font-weight: 600; }
+.community-file-summary, .community-preview figcaption { font: 500 var(--fs-sm) / 1.5 var(--tc-sans); color: var(--tc-muted); }
+.community-layout > .community-shell { margin-top: 0; padding-top: 0; }
+/* The gallery fills the page's width, two or three pictures to a row. */
+body.gallery-page .page > .community-shell { max-width: var(--tc-max); width: 100%; padding: 0 var(--tc-gutter) var(--sp-9); }
+body.gallery-page .page > .community-shell .community-feed { grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); align-items: start; }
+.supporters-intro p { color: var(--tc-muted); }
+.supporter-card time { font-size: var(--fs-sm); color: var(--tc-muted); }
+.feature-paused-card { border-radius: var(--r-lg); }
+.feature-paused-card h2 { font: 400 var(--fs-xl) / 1.3 var(--tc-display); }
+.feature-paused-card p { font-size: var(--fs-base); }
+.feature-paused-card a { border-radius: var(--r-md); font-size: var(--fs-base); }

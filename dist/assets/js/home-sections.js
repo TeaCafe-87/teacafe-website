@@ -104,7 +104,7 @@
       pass.classList.remove('is-stamped');
       void pass.offsetWidth; // restart the stamp animation on repeat clicks
       pass.classList.add('is-stamped');
-      if (label) label.textContent = '已拓印・到「多人遊戲」貼上';
+      if (label) label.textContent = '已複製，到「多人遊戲」貼上';
       clearTimeout(timer);
       timer = setTimeout(() => { pass.classList.remove('is-stamped'); if (label) label.textContent = idle; }, 2600);
     });

@@ -700,7 +700,7 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches && !document.body.c
     const ink = () => {
       if (performance.now() - read > 200) { // day and night fade: the colour is read again as it changes
         read = performance.now();
-        tint = [...getComputedStyle(paper).color.match(/[\d.]+/g).slice(0, 3).map((v) => v / 255), .2];
+        tint = [...getComputedStyle(paper).color.match(/[\d.]+/g).slice(0, 3).map((v) => v / 255), .13];
       }
       return tint;
     };

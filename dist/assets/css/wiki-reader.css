@@ -170,3 +170,4 @@ html.wiki-opening-on .wiki-book { visibility: hidden; opacity: 0; z-index: 2; ov
 .wiki-opening .wiki-skip { color: #2b3138; font: 500 var(--fs-base)/1.4 var(--tc-sans); }
 .theme-night .wiki-opening .wiki-skip { color: #f3ead8; }
 @media (prefers-reduced-motion: reduce) { body.wiki-page, .wiki-book h3 { transition: none !important; } }
+@media (pointer: coarse) { .wiki-toc-entries .ink-link { display: inline-flex; align-items: center; min-height: 44px; } }
