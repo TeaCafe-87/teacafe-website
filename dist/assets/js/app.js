@@ -6,7 +6,7 @@ const page = pathPage.includes('.') ? pathPage : `${pathPage}.html`;
 // Site map: categories of [label, href]. Only finished pages are listed; a category without pages is not
 // shown (居民中心 joins with its first page). Four pages to a column, up to two columns (site.css). One entry per page: in-page sections are reached on the page itself.
 const DISCORD_INVITE = "https://discord.gg/FHCSjfD9Fq";
-const SUPPORT_EMAIL = "support@teacafe.xyz";
+const SUPPORT_EMAIL = "teacafe8767@gmail.com"; // also written out in legal.html: replace both (tests/legal.mjs checks)
 const SITE_NAV = [
   ["探索暖居", [["首頁", "/"], ["規則", "/rules"], ["關於我們", "/about"]]],
   ["遊戲百科", [["百科全書", "/wiki"], ["職業指南", "/careers"], ["月映茶行", "/market"]]],
@@ -56,10 +56,9 @@ if (header) {
 
 const footer = $("[data-footer]");
 if (footer) {
-  // 服務條款, 隱私權政策 and Cookie 設定 go before Discord once /legal exists.
   footer.innerHTML = `<footer class="site-footer">
     <a class="brand" href="#top" data-to-top aria-label="回到頁面頂端"><img class="brand-icon" src="/image/brand/teacafe-icon-192.png" alt=""><b>茶咖暖居</b></a>
-    <nav class="footer-links" aria-label="頁尾">${outLink("Discord")}<a class="ink-link" href="mailto:${SUPPORT_EMAIL}">${mark(SUPPORT_EMAIL)}</a></nav>
+    <nav class="footer-links" aria-label="頁尾">${[["服務條款", "/legal#terms"], ["隱私權政策", "/legal#privacy"], ["Cookie 政策", "/legal#cookies"]].map(pageLink).join("")}${outLink("Discord")}<a class="ink-link" href="mailto:${SUPPORT_EMAIL}">${mark(SUPPORT_EMAIL)}</a></nav>
   </footer>`;
   // The footer seal returns to the top of this page (the home page glides, see home-journey.js).
   footer.querySelector("[data-to-top]")?.addEventListener("click", (event) => {
