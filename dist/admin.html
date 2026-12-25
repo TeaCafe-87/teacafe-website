@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
   <link href="/assets/css/base.css?v=20261224" rel="stylesheet"/>
 <link href="/assets/css/site.css?v=20261232" rel="stylesheet"/>
-<link href="/assets/css/admin-copy.css?v=20261230" rel="stylesheet"/>
+<link href="/assets/css/admin-copy.css?v=20261231" rel="stylesheet"/>
   
   
 <meta property="og:image" content="https://teacafe.xyz/image/brand/teacafe-og.jpg"><meta property="og:image:alt" content="茶咖暖居伺服器圖示"><meta name="twitter:image" content="https://teacafe.xyz/image/brand/teacafe-og.jpg"><link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&amp;family=Noto+Serif+TC:wght@400;500;700;900&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/></head>
@@ -102,11 +102,13 @@
           <h2>網站內容</h2><p>公告和 Wiki 條目可先存草稿，確認後再公開；通行證同時只會有一個啟用中的季節。</p>
           <div class="admin-content-grid">
             <section class="admin-content-card" data-content-type="news"><h3>公告</h3><form data-content-form="news">
-              <input name="id" type="hidden"><label>標題<input name="title" maxlength="120" required></label>
-              <label>內容<textarea name="body" maxlength="10000" rows="5" required></textarea></label>
-              <label>Discord 原文連結（選填）<input name="discord_url" type="url" placeholder="https://"></label>
-              <label>發布時間<input name="published_at" type="datetime-local" required></label>
+              <input name="id" type="hidden"><label>分類<select name="category" required><option value="important">重要公告</option><option value="update">版本更新</option><option value="maintenance">維護通知</option><option value="event">活動</option><option value="issue">已知問題</option><option value="devlog">開發日誌</option></select></label>
+              <label>標題<input name="title" maxlength="120" required></label>
+              <label>內容<textarea name="body" maxlength="10000" rows="8" required></textarea><small>純文字；空一行就是新段落。圖片會放在游標所在的位置，方括號裡可以改成圖片說明。</small></label>
+              <div><button class="mc-button" data-news-image type="button">插入圖片</button><input data-news-image-file type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="選擇公告圖片" hidden></div>
+              <label>發布時間<input name="published_at" type="datetime-local" required><small>設成未來的時間，就會到時才公開。</small></label>
               <label>狀態<select name="status"><option value="draft">草稿</option><option value="published">公開</option><option value="hidden">隱藏</option></select></label>
+              <label class="admin-check"><input name="sync_discord" type="checkbox"> 同步到 Discord<small data-news-discord-note>儲存為「公開」時，把標題、摘要和連結發到 Discord 公告頻道。</small></label>
               <div class="admin-content-actions"><button class="mc-button green" type="submit">儲存公告</button><button class="mc-button" data-content-new type="button">建立新公告</button></div>
             </form><p data-content-status="news" role="status"></p><div data-content-list="news" class="admin-content-list"></div></section>
             <section class="admin-content-card" data-content-type="wiki"><h3>Wiki 條目</h3><form data-content-form="wiki">
@@ -134,7 +136,7 @@
   <dialog class="community-lightbox" data-moderation-lightbox><button class="community-lightbox-close" type="button" aria-label="關閉圖片">×</button><img class="community-lightbox-image" alt="待審圖片"></dialog>
   <script src="/assets/js/app.js?v=20261231"></script>
   <script defer src="/assets/js/admin.js?v=20261018-3-icon"></script>
-  <script defer src="/assets/js/admin-content.js?v=1"></script>
+  <script defer src="/assets/js/admin-content.js?v=2"></script>
   <script defer src="/assets/js/site-copy-core.js?v=1"></script>
   <script defer src="/assets/js/admin-site-copy.js?v=1"></script>
   <script defer src="/assets/js/admin-site-sections.js?v=20261224"></script>

@@ -11,7 +11,7 @@ import { onRequestGet as publicPass } from '../functions/api/pass/summary.js';
 import { onRequestGet as serverStatus } from '../functions/api/server/status.js';
 
 const db = new DatabaseSync(':memory:');
-for (const filename of ['0001_community.sql', '0002_content.sql', '0004_admin.sql', '0005_supporters.sql']) {
+for (const filename of ['0001_community.sql', '0002_content.sql', '0004_admin.sql', '0005_supporters.sql', '0010_news.sql']) {
   db.exec(readFileSync(new URL(`../migrations/${filename}`, import.meta.url), 'utf8'));
 }
 const DB = {
@@ -96,8 +96,8 @@ assert.deepEqual(await byId('search-00', 'gallery'), []);
 // Only official accounts can edit D1 content; published records appear publicly.
 const save = (type, item, session = admin) => contentSave({ request: request('/api/admin/content', session, 'POST', JSON.stringify({ type, item })), env });
 assert.equal((await save('news', { title: '禁止', body: '不應發布', status: 'published' }, player)).status, 403);
-assert.equal((await save('news', { title: '維護公告', body: '今晚維護', status: 'published', published_at: '2026-10-18T10:00:00Z' })).status, 200);
-assert.equal((await (await publicNews({ env })).json()).items[0].title, '維護公告');
+assert.equal((await save('news', { category: 'maintenance', title: '維護公告', body: '今晚維護', status: 'published', published_at: '2026-10-18T10:00:00Z' })).status, 200);
+assert.equal((await (await publicNews({ request: request('/api/news'), env })).json()).items[0].title, '維護公告');
 assert.equal((await save('wiki', { slug: 'new-guide', section: 'start', title: '新手提示', body: '完整說明', summary: '摘要', status: 'published' })).status, 200);
 assert.equal((await (await publicWiki({ env })).json()).entries[0].body, '完整說明');
 assert.equal((await save('pass', { title: '第一季', xp_per_level: 1000, max_level: 30, active: '1' })).status, 200);

@@ -64,3 +64,9 @@
 @media (max-width: 800px) { .copy-editor-layout { grid-template-columns: 1fr; } .copy-block-panel { position: static; max-height: 320px; } }
 @media (max-width: 540px) { .copy-compare, .section-change-preview { grid-template-columns: 1fr; } .copy-edit-head { flex-direction: column; } }
 .admin-copy-editor code { overflow-wrap: anywhere; }
+
+/* Announcement form */
+.admin-content-card label small { font-weight: 400; color: var(--tc-muted); font-size: var(--fs-xs); }
+.admin-content-card .admin-check { grid-template-columns: auto 1fr; align-items: center; column-gap: var(--sp-2); }
+.admin-content-card .admin-check input { width: auto; }
+.admin-content-card .admin-check small { grid-column: 1 / -1; }
