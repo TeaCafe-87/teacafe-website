@@ -34,5 +34,3 @@
   .legal-page .legal-doc dl div { grid-template-columns: minmax(0, 1fr); }
 }
 @media print { .legal-page .legal-doc[hidden] { display: block; } }
-/* The brush font has no 條, 款, 政 or 策 yet. Remove this once tools/build-title-font.py has been re-run. */
-.legal-page .page-title h1 { font-family: var(--tc-display); font-weight: 700; }
