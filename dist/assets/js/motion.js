@@ -95,7 +95,8 @@
     if (!link || link.hasAttribute('data-home-more') || event.defaultPrevented || reduceMotion()) return;
     const id = decodeURIComponent(link.hash.slice(1));
     const target = id && document.getElementById(id);
-    if (!target) return;
+    // A hidden target cannot be scrolled to: its page shows it on hashchange, which pushState would not fire.
+    if (!target || target.closest('[hidden]')) return;
     event.preventDefault();
     history.pushState(null, '', `#${encodeURIComponent(id)}`);
     target.scrollIntoView({ behavior: 'smooth', block: 'start' });

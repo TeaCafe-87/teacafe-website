@@ -686,7 +686,7 @@ if (ruleSections.length) {
 }
 
 const motionScript = document.createElement('script');
-motionScript.src = '/assets/js/motion.js?v=20261226';
+motionScript.src = '/assets/js/motion.js?v=20261227';
 document.body.append(motionScript);
 
 /* Cursor smoke on pages without a painting: the same wisp, drawn as thin ink on the paper. Pages with a
