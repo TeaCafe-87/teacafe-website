@@ -1,6 +1,6 @@
 /* Opening of the encyclopedia (docs/scenes/wiki-book/README.md): the book on the desk opens, its leaves run to
  * the middle, and we move into the page until the page is the page you read. Starts on the first scroll or
- * click, or after three idle seconds. A click during it, 略過動畫, or a link to an entry goes straight to the text.
+ * click, or by itself after a moment. A click during it, 略過動畫, or a link to an entry goes straight to the text.
  *
  * The film never moves the camera; the move is one perspective transform. The book's page (BOOK, in film pixels)
  * travels to the window's rectangle; the film and the real reading page both follow the same four corners.
@@ -10,10 +10,10 @@
   const root = document.documentElement, stage = document.querySelector('[data-wiki-opening]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion === 'reduced';
   if (!stage || location.hash.length > 1 || reduced || navigator.connection?.saveData) return;
-  const FILM = '/assets/scenes/wiki-book/flip.mp4', W0 = 1920, H0 = 1080;
+  const FILM = '/assets/scenes/wiki-book/flip.mp4?v=20261230', W0 = 1920, H0 = 1080;
   const BOOK = [[305, 645], [1160, 647], [1216, 918], [120, 918]], RIGHT = [[728, 646], [1160, 647], [1216, 918], [673, 918]];
   const LABEL = [[799, 664], [857, 664], [847, 792], [779, 792]];   // the paper label on the closed cover
-  const IDLE = 3000, ZOOM_AT = 5.8, ZOOM = 1900, STALL = 2500;      // ZOOM_AT: seconds of film before the pages settle flat
+  const IDLE = 400, ZOOM_AT = 3.2, ZOOM = 1700, STALL = 2500;      // ZOOM_AT: seconds of film before the pages settle flat
   const scene = stage.querySelector('.wiki-scene'), video = stage.querySelector('video');
   let book = null, phase = 'closed', e = 0, from = null, to = null, idle = 0;
   stage.hidden = false;
@@ -41,7 +41,7 @@
     // A tall window shows the whole closed book; the picture then ends above it and fades into the wall.
     const s = Math.max(W / W0, Math.min(H / H0, W / 640)), focus = W < s * 1500 ? (single ? 970 : 700) : W0 / 2;
     const x = Math.min(0, Math.max(W - W0 * s, W / 2 - focus * s)), y = H - H0 * s;
-    const page = single ? RIGHT : BOOK, h = Math.max(H, W * (single ? 4 / 3 : 2 / 3));
+    const page = single ? RIGHT : BOOK, h = single ? Math.max(H, W * 4 / 3) : H;
     from = page.map(([px, py]) => [x + px * s, y + py * s]); to = rect(W, h);
     stage.classList.toggle('is-tall', y > 1);
     stage.style.setProperty('--wall-x', `${Math.min(W - 60, Math.max(60, x + 960 * s))}px`);
