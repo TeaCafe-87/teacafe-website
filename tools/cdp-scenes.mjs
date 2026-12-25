@@ -249,14 +249,12 @@ async function reader() {
   await settled(); s = await st();
   ok('up: previous stop', Math.abs(s.y - stops[2]) <= 2, { y: s.y, stops });
   await key('ArrowDown', 'ArrowDown'); await settled();
-  // ---- quick journey via the dock (目錄) from act 2: flies on, frames never step back
+  // ---- the dock (目錄) from act 2: opens at once, the scenes stay where they are
   const y0 = (await st()).y;
-  await evaluate(`window.__fl = []; (function f(){ const sc = TeaScrollScene.scenes; __fl.push([performance.now(), scrollY, ...sc.map(x => __c.frameOf(x))]); if (!TeaWikiReader.state().open) requestAnimationFrame(f); })()`);
-  await evaluate(`document.querySelector('.wiki-dock [data-wiki-open="catalog"]').click()`);
-  const tFly = await until(`TeaWikiReader.state().open`, 15000);
+  const openMs = (sel) => evaluate(`const t = performance.now(); document.querySelector('${sel}').click(); while (!TeaWikiReader.state().open) await new Promise(requestAnimationFrame); return Math.round(performance.now() - t)`);
+  const tCat = await openMs('.wiki-dock [data-wiki-open="catalog"]');
   s = await st();
-  const fl = await evaluate(`const end = TeaSceneJourney.scrollAt({ scene: 2, p: 1 }); let back = 0, prevY = -1; for (const r of __fl) { if (r[1] < prevY - 1) back++; prevY = r[1]; } return { end: Math.round(end), back, n: __fl.length }`);
-  ok('目錄: camera flies on through the bridge into the cave, then the catalogue opens', s.open && s.view === 'chapter' && tFly > 1500 && tFly < 8000 && fl.back === 0 && Math.abs(s.y - fl.end) <= 2, { tFly, fl, s });
+  ok('目錄: the catalogue opens at once, without a flight', s.open && s.view === 'chapter' && tCat < 500 && !s.flying && Math.abs(s.y - y0) <= 2, { tCat, s });
   await pause(600);
   await shot('reader-chapter');
   ok('reader: topbar pinned, dock hidden, focus on the chapter title', !s.topbarHidden && (await evaluate(`return getComputedStyle(document.querySelector('.wiki-dock')).opacity === '0'`)) && s.focus === s.chapter, s);
@@ -310,10 +308,10 @@ async function reader() {
   ok('images: keep proportions, enlarge with caption, Esc closes only the viewer, failed file shows alt', img.open && img.cap === '測試說明' && Math.abs(img.ratio - 1.78) < 0.03 && img.broken === 1 && s.open, { img, open: s.open });
   // ---- closing returns to where exploring stopped; Back / Forward / reload
   await key('Escape', 'Escape'); await pause(900);
-  s = await st(); ok('Esc closes; scene position from before the flight restored', !s.open && s.vis === 'hidden' && Math.abs(s.y - y0) <= 2 && s.hash === '', { ...s, y0 });
+  s = await st(); ok('Esc closes; the scene position is unchanged', !s.open && s.vis === 'hidden' && Math.abs(s.y - y0) <= 2 && s.hash === '', { ...s, y0 });
   await key('/', 'Slash');
   await until(`TeaWikiReader.state().open`, 15000); await pause(500);
-  s = await st(); ok('"/" flies in and opens search with the field focused', s.open && s.view === 'search' && s.focus === 'wiki-search', s);
+  s = await st(); ok('"/" opens search with the field focused', s.open && s.view === 'search' && s.focus === 'wiki-search', s);
   await evaluate(`history.back()`); await pause(1200);
   s = await st(); ok('browser Back closes the reader at the old position', !s.open && Math.abs(s.y - y0) <= 2, { ...s, y0 });
   await evaluate(`history.forward()`); await pause(900);
@@ -336,22 +334,32 @@ async function reader() {
   s = await st(); ok('close returns to the cave entrance', !s.open && Math.abs(s.y - yCave) <= 2, { ...s, yCave });
   await step(1); await settled(); s = await st();
   ok('past the library: next gesture reaches the footer', Math.abs(s.y - stops[stops.length - 1]) <= 2 && (await evaluate(`return getComputedStyle(document.querySelector('.wiki-dock')).opacity === '0'`)), { y: s.y, stops });
-  // ---- 搜尋 from the very opening: ink veil over the jump to act 2 at 0.7, then the flight
+  // ---- a category in act 2, and 搜尋 from the very opening: at once, back to the same place
+  await evaluate(`scrollTo({ top: TeaSceneJourney.stops()[3], behavior: 'instant' })`); await settled(); await pause(500);
+  const tLink = await openMs('.scene-cat[href="#travel"]');
+  s = await st(); ok('a category in act 2 opens at once', s.open && s.shown.join() === 'travel' && tLink < 500, { tLink, s });
+  await evaluate(`document.querySelector('.wiki-reader-close').click()`); await pause(900);
   await evaluate(`scrollTo({ top: 0, behavior: 'instant' })`); await settled(); await pause(800);
+  const tSearch = await openMs('.wiki-dock [data-wiki-open="search"]');
+  s = await st(); ok('搜尋 from the opening: at once, field focused', s.open && s.view === 'search' && s.focus === 'wiki-search' && tSearch < 500 && s.y <= 2, { tSearch, s });
+  console.log('open-ms', JSON.stringify({ catalog: tCat, category: tLink, search: tSearch }));
+  await evaluate(`document.querySelector('.wiki-reader-close').click()`); await pause(900);
+  // ---- the engine's far flight (scene-journey.js): ink veil over the jump to act 2 at 0.7, then the flight
   await evaluate(`window.__fl = []; window.__veil = false; (function f(){ const sc = TeaScrollScene.scenes;
     __veil = __veil || document.querySelector('.scene-veil').classList.contains('is-on');
-    __fl.push([performance.now(), scrollY, ...sc.map(x => [x.renderer && (x.renderer.video ? Math.round(x.renderer.video.currentTime * 30) : x.renderer.drawn), Math.round(x.progress() * 299), x.section.hasAttribute('data-scene-pinned')])]);
+    __fl.push([performance.now(), scrollY, ...sc.map(x => [x.renderer && (x.renderer.video ? Math.round(x.renderer.video.currentTime * 30) : x.renderer.drawn), Math.round(x.progress() * 299), x.section.hasAttribute('data-scene-pinned')]), document.querySelector('.scene-veil').classList.contains('is-on')]);
     if (!TeaWikiReader.state().open) requestAnimationFrame(f); })()`);
   const tFar0 = Date.now();
-  await evaluate(`document.querySelector('.wiki-dock [data-wiki-open="search"]').click()`);
+  await evaluate(`void TeaWikiReader.enter({ view: 'search' }, { flight: true })`);
   const tFar = await until(`TeaWikiReader.state().open`, 20000);
   const far = await evaluate(`let back = 0, lagSum = 0, lagN = 0, lagMax = 0, prev = null;
-    for (const r of __fl) { const pin = r.slice(2).findIndex(x => x[2]); if (pin < 0) continue; const [drawn, want] = r[2 + pin];
+    for (const r of __fl) { if (r.at(-1)) { prev = null; continue; }   // under the veil the jump is still settling, nobody sees it
+      const pin = r.slice(2).findIndex(x => x[2]); if (pin < 0) continue; const [drawn, want] = r[2 + pin];
       if (drawn == null || drawn < 0) continue; const lag = Math.abs(want - drawn); lagSum += lag; lagN++; if (lag > lagMax) { lagMax = lag; window.__lagAt = [pin, drawn, want, Math.round(r[1]), __fl.indexOf(r), JSON.stringify(r.slice(2))]; }
       if (prev && prev[0] === pin && drawn < prev[1] - 1) back++; prev = [pin, drawn]; }
     return { veil: __veil, samples: __fl.length, back, lagAvg: +(lagSum / Math.max(1, lagN)).toFixed(1), lagMax, lagAt: window.__lagAt, mem: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null }`);
   s = await st();
-  ok('搜尋 from the opening: veil over the jump, flight, search focused; frames never step back', s.open && s.view === 'search' && s.focus === 'wiki-search' && far.veil && far.back === 0 && tFar > 2500 && tFar < 11000, { tFar, far });
+  ok('far flight: veil over the jump, search focused at the end; frames never step back', s.open && s.view === 'search' && s.focus === 'wiki-search' && far.veil && far.back === 0 && tFar > 2500 && tFar < 11000, { tFar, far });
   console.log('far-journey', JSON.stringify({ ms: tFar, ...far }));
   await evaluate(`document.querySelector('.wiki-reader-close').click()`); await pause(2000);
   s = await st(); ok('…closing returns to the opening', !s.open && s.y <= 2, s);

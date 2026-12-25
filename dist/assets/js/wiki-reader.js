@@ -13,8 +13,8 @@
  * Browsing categories lives in the side list; filtering lives with the results. They never share
  * a control.
  *
- * Entering: the dock (搜尋 / 目錄), the cave's 進入藏書閣 and the act-2 category links fly the
- * camera into the library first (scene-journey.js), then open; reduced motion opens at once.
+ * Entering: the dock (搜尋 / 目錄), the act-2 category links and the shortcuts open at once. Only the
+ * cave's 進入藏書閣 flies the camera into the library first (scene-journey.js; not with reduced motion).
  * Closing returns to the exact scroll position the visitor left, through Back / Forward / reload.
  *   /  or  Ctrl/⌘ K   search;  Esc closes the image, clears the field, then closes the reader
  * URLs: #<chapter id> or #<entry id> open the reader there directly (shareable).
@@ -335,15 +335,15 @@
     else show(next, false);
     focusView();
   }
-  // Fly into the library (scene-journey.js), then open. From act 2 at 0.7 to the last frame of act 3,
-  // where the 藏書閣 beat ends (data/scenes/wiki-03.json "library": to 1).
-  async function enter(next) {
+  // flight: fly into the library (scene-journey.js), then open. From act 2 at 0.7 to the last frame of
+  // act 3, where the 藏書閣 beat ends (data/scenes/wiki-03.json "library": to 1).
+  async function enter(next, { flight = false } = {}) {
     if (busy) return;
     if (open) { show(next); focusView(); return; }
     const J = window.TeaSceneJourney, from = scrollY;
     busy = true;
     try {
-      const flew = J && !reduced() ? await J.fly({ from: { scene: 1, p: 0.7 }, to: { scene: 2, p: 1 }, duration: 4600, minSpan: 1700, veilAtEnd: true }) : false;
+      const flew = flight && J && !reduced() ? await J.fly({ from: { scene: 1, p: 0.7 }, to: { scene: 2, p: 1 }, duration: 4600, minSpan: 1700, veilAtEnd: true }) : false;
       openReader(next, { back: from });
       if (flew) setTimeout(() => J.unveil(), 380);
     } finally { busy = false; }
@@ -383,12 +383,12 @@
   const foot = document.querySelector('[data-footer]');
   if (foot && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => root.toggleAttribute('data-footer-near', e.isIntersecting)).observe(foot);
 
-  // ---- events
+  // ---- events (capture: motion.js also answers "#" links, and may have loaded first)
   document.addEventListener('click', (e) => {
     const openBtn = e.target.closest('[data-wiki-open]');
     if (openBtn) {
       e.preventDefault();
-      enter(openBtn.dataset.wikiOpen === 'search' ? { view: 'search' } : { view: 'chapter', chapter: state.chapter });
+      enter(openBtn.dataset.wikiOpen === 'search' ? { view: 'search' } : { view: 'chapter', chapter: state.chapter }, { flight: openBtn.matches('.scene-enter') });
       return;
     }
     const facet = e.target.closest('.wiki-facet');
@@ -399,7 +399,7 @@
     e.preventDefault();
     if (open) { show(t); focusView(); }
     else enter(t);
-  });
+  }, true);
   back.addEventListener('click', () => {
     const prev = stack.pop();
     if (!prev) return;

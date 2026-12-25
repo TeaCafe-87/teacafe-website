@@ -16,6 +16,7 @@ export async function onRequestGet({ request, env }) {
   const cursor = url.searchParams.get('cursor');
   const category = url.searchParams.get('category');
   const query = (url.searchParams.get('q') || '').trim().slice(0, 80);
+  const id = url.searchParams.get('id');
   const user = await userOrError(request, env);
   const clauses = [];
   const values = [user ? String(user.id) : '', kind];
@@ -27,6 +28,7 @@ export async function onRequestGet({ request, env }) {
       values.push(createdAt, createdAt, cursor.slice(split + 1));
     } else { clauses.push('p.created_at < ?'); values.push(cursor); }
   }
+  if (id) { clauses.push('p.id = ?'); values.push(id); }
   if (kind === 'forum' && category && category !== 'all') { clauses.push('p.category = ?'); values.push(category); }
   if (query) {
     const pattern = `%${query.replace(/[!%_]/g, '!$&')}%`;

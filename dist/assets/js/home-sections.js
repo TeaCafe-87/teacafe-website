@@ -95,12 +95,12 @@
     section.hidden = false;
   })();
 
-  /* ---- Seal pass: copying the address "rubs" a seal (app.js does the copy + toast) ---- */
+  /* ---- Seal pass: once the address is copied (app.js: copy + toast), it "rubs" a seal ---- */
   for (const pass of document.querySelectorAll('[data-stamp]')) {
     const label = pass.querySelector('[data-stamp-label]');
     const idle = label ? label.textContent : '';
     let timer = 0;
-    pass.addEventListener('click', () => {
+    pass.addEventListener('teacafe-copied', () => {
       pass.classList.remove('is-stamped');
       void pass.offsetWidth; // restart the stamp animation on repeat clicks
       pass.classList.add('is-stamped');

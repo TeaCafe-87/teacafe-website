@@ -269,7 +269,8 @@
   const { glide, peekTopbar } = nav;
   window.teaGlideTo = (y, duration) => glide(y, { duration });
 
-  // In-page links (如何入住, the footer seal) glide slowly so the film plays the whole way there.
+  // In-page links (如何加入, the footer seal) go straight there; the slow film is for scrolling.
+  const LINK_MS = 900;
   document.addEventListener('click', (event) => {
     const link = event.target instanceof Element && event.target.closest('a[href^="#"]');
     if (!link || event.defaultPrevented || event.button !== 0) return;
@@ -277,10 +278,10 @@
     const target = id ? document.getElementById(id) : null;
     if (!target && id !== 'top') return;
     event.preventDefault();
-    if (!target) { peekTopbar(); glide(0); return; }
+    if (!target) { peekTopbar(); glide(0, { duration: LINK_MS }); return; }
     const top = docTop(target), h = target.offsetHeight, vh = innerHeight;
     const y = h < vh * 0.8 ? top + h / 2 - vh / 2 : top - vh * 0.12;
-    glide(y, { duration: clamp(2600 + Math.abs(y - scrollY) * 0.4, 3600, 8000) });
+    glide(y, { duration: LINK_MS });
     history.replaceState(null, '', '#' + encodeURIComponent(id));
   }, true);
 

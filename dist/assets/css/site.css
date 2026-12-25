@@ -566,7 +566,7 @@ html[data-motion='reduced'] .page-backdrop .journey-video { display: none; }
 .gallery-arrow:hover { background: #fff; color: var(--tc-ink); }
 .gallery-discussion { background: transparent; border-top: 1px solid var(--tc-line); }
 .toast {
-  display: flex; align-items: center; gap: 12px; padding: 9px 18px 9px 9px;
+  display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: max-content; max-width: calc(100vw - 24px); padding: 9px 18px 9px 9px;
   background: var(--tc-paper); color: var(--tc-ink); border: 1px solid var(--tc-line); border-radius: 6px;
   box-shadow: 0 14px 40px rgb(0 0 0 / 20%); font: 600 15px/1.4 var(--tc-sans); text-shadow: none; opacity: 0;
 }

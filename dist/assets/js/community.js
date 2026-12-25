@@ -76,6 +76,7 @@
   let posts = [];
   let activeCategory = new URL(location.href).searchParams.get('category') || 'all';
   let search = '';
+  let linkedPost = new URL(location.href).searchParams.get('post');   // shared links and the home wall open one post
   let objectUrls = [];
 
   const loginUrl = '/api/auth/login?return=' + encodeURIComponent(location.pathname + location.search);
@@ -323,13 +324,18 @@
     if(search)visible=visible.filter(post=>`${post.title} ${post.body}`.toLocaleLowerCase().includes(search));
     feed.replaceChildren(...visible.map(card));
     if(!visible.length)feed.append(el('div','community-empty',configured?'這裡還沒有貼文，等玩家分享第一篇。':'目前無法讀取貼文。'));
-    const focus=new URL(location.href).searchParams.get('post');
-    if(focus)document.getElementById(`post-${focus}`)?.scrollIntoView({block:'center'});
+  }
+  // The linked post may be older than the first page: fetch it by ID and put it first.
+  async function findLinked() {
+    const url=new URL('/api/community/posts',location.origin);url.searchParams.set('kind',kind);url.searchParams.set('id',linkedPost);
+    const data=await fetch(url,{headers:{Accept:'application/json'}}).then(response=>response.ok?response.json():null).catch(()=>null);
+    return {post:data?.posts?.[0],note:data?'找不到這篇貼文，可能已移除或尚未公開。':'這篇貼文暫時無法載入。'};
   }
   async function load(reset=false) {
     if(reset){cursor=null;posts=[];loadVersion++;}
     const version=loadVersion;
     status.textContent='讀取貼文中…';
+    more.disabled=true;
     try {
       const url=new URL('/api/community/posts',location.origin);url.searchParams.set('kind',kind);if(cursor)url.searchParams.set('cursor',cursor);if(search)url.searchParams.set('q',search);
       if(kind==='forum'&&activeCategory!=='all')url.searchParams.set('category',activeCategory);
@@ -337,10 +343,20 @@
       const data=response.ok?await response.json():{configured:false,posts:[]};
       if(version!==loadVersion)return;
       configured=Boolean(data.configured);
-      posts.push(...(Array.isArray(data.posts)?data.posts:[]));cursor=data.next_cursor||null;
-      status.textContent=!configured?'資料庫目前無法使用。':posts.length?'':'目前還沒有貼文。';
+      const page=Array.isArray(data.posts)?data.posts:[];
+      let note='';
+      if(configured&&linkedPost&&!page.some(post=>post.id===linkedPost)){
+        const found=await findLinked();
+        if(version!==loadVersion)return;
+        if(found.post)page.unshift(found.post);else note=found.note;
+      }
+      const known=new Set(posts.map(post=>post.id));
+      posts.push(...page.filter(post=>!known.has(post.id)));cursor=data.next_cursor||null;
+      status.textContent=!configured?'資料庫目前無法使用。':note||(posts.length?'':'目前還沒有貼文。');
       more.hidden=!cursor;redraw();
+      if(configured&&linkedPost){document.getElementById(`post-${linkedPost}`)?.scrollIntoView({block:'center'});linkedPost=null;}
     } catch {if(version!==loadVersion)return;status.textContent='貼文暫時無法載入。';feed.replaceChildren();}
+    finally {if(version===loadVersion)more.disabled=false;}
   }
   more.addEventListener('click',()=>load());
   let searchTimer;
