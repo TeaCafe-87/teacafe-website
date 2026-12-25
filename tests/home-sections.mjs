@@ -106,7 +106,7 @@ assert.ok(!/音量|背景音樂/.test(settingsPanel), 'sound is only in the volu
 assert.match(app, /if \(openBox\) \{[\s\S]*?setFrame\(null\);[\s\S]*?openByScript\(\$\("#settings-panel"\)\)/, 'Esc closes what is open before it opens the settings');
 for (const file of ['journey-nav', 'rules-screen', 'wiki-reader']) assert.ok(read(`assets/js/${file}.js`).includes('[data-frame-open]'), `${file}.js stays still behind an open menu`);
 assert.match(read('assets/js/intro-gate.js'), /teacafe-motion[\s\S]*dataset\.motion = 'reduced'[\s\S]*var reduced/, 'motion is applied before the first paint');
-assert.equal(app.match(/support@teacafe\.xyz/g).length, 1, 'the public address is defined once');
+assert.equal(app.match(/SUPPORT_EMAIL = "/g).length, 1, 'the public address is defined once');
 assert.ok(!/#settings(?!-)|nav-drawer-open|\.nav-scrim|\.topnav|\.mc-nav/.test(siteCss + baseCss), 'the old menu styles are gone');
 assert.equal((siteCss + baseCss).match(/@keyframes tea-nav-reveal/g).length, 1);
 for (const token of ['ink', 'body', 'paper', 'line', 'accent']) assert.ok(baseCss.includes(`@property --tc-${token} `), `${token} fades between day and night`);
