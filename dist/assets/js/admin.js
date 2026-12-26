@@ -291,7 +291,7 @@
 
   (async () => {
     const state = await window.TeaCafeAuth.ready;
-    if (!state.authenticated) { gate.innerHTML = '<a class="mc-button green" href="/api/auth/login?return=%2Fadmin">使用 Discord 登入</a>'; return; }
+    if (!state.authenticated) { gate.innerHTML = `<a class="mc-button green" href="${loginHref()}">使用 Discord 登入</a>`; return; }
     if (!state.is_official) { gate.textContent = '這個頁面只開放官方審核員使用。'; return; }
     gate.hidden = true; workspace.hidden = false; await Promise.all([loadQueue(), loadReports(), loadMembers(true), loadOrders(), loadSupporters()]);
     document.getElementById(location.hash.slice(1))?.scrollIntoView(); // the section was hidden when the browser looked for it

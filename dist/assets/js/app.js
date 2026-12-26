@@ -11,7 +11,7 @@ const SITE_NAV = [
   ["探索暖居", [["首頁", "/"], ["規則", "/rules"], ["關於我們", "/about"]]],
   ["遊戲百科", [["百科全書", "/wiki"], ["職業指南", "/careers"], ["月映茶行", "/market"]]],
   ["玩家社群", [["公告", "/news"], ["玩家論壇", "/forum"], ["玩家相冊", "/gallery"], ["感謝支持", "/supporters"]]],
-  ["居民中心", [["個人資料", "/resident/profile"], ["我的內容", "/resident/content"], ["通知", "/resident/notifications"], ["訂單", "/resident/orders"], ["季卡與贊助", "/plans"]]],
+  ["居民中心", [["個人資料", "/resident/profile"], ["我的內容", "/resident/content"], ["客服中心", "/resident/support"], ["通知", "/resident/notifications"], ["訂單", "/resident/orders"], ["季卡與贊助", "/plans"]]],
 ];
 const herePath = location.pathname.replace(/^\/(news|forum|gallery)\/.+/, "/$1").replace(/(\/index)?\.html$/, "").replace(/(.)\/$/, "$1") || "/";
 // .ink-link + .ink-mark: the one selection effect, see the frame section of site.css.

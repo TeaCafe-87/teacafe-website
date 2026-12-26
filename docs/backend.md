@@ -54,6 +54,16 @@
 - 通知保留 90 天，在新增通知和打開清單時清除。天數改變時要同時改 `/legal`。
 - 被檢舉而暫時隱藏的貼文，作者看到的是「待審核」，不能自己重送；自己的貼文任何狀態都能刪除，圖片一併從 R2 刪掉。
 
+### 客服中心（0013）
+
+在 `0012` 之後執行 `migrations/0013_tickets.sql`，它只新增 `tickets`、`ticket_messages`、`ticket_files`。執行前其他功能照常，客服頁顯示「這裡還沒有開放」。
+
+- 預設關閉，到 `/admin` 的「功能開關」打開「客服中心」。關閉時玩家看得到自己的舊客服單、可以結案，但不能開單或回覆；官方帳號不受限，可以先測試。打開後居民中心的選單才出現這一項；導覽列的連結一直都在。
+- 玩家在 `/resident/support`，管理員在 `/admin` 的「客服單」。每人同時只能有一張未結案，由 `idx_tickets_open` 保證，回覆已結案的客服單等於重開。
+- 沒有排程：打開清單、客服單或送出訊息時，`tidyTickets()` 會把管理員回覆後 7 天沒回應的結案，並刪除結案滿 30 天的附件（R2 的 `tickets/`）。天數改變時要同時改 `/legal`。
+- 每則最多 9 張圖片或 1 支影片，合計 20 MiB；每小時 20 則、每天開 5 張。加入未滿 3 天的人最多先發 3 則，管理員在客服單按「同意繼續發言」後解除。
+- 加密變數 `DISCORD_SUPPORT_WEBHOOK`（選填）：有新單時通知管理員頻道，只有編號、分類和後台連結。沒設定或傳送失敗都不影響開單。
+
 ### 季卡、贊助與訂單（0014）
 
 執行 `migrations/0014_store.sql`，它只新增 `orders` 和 `order_events`。執行前 `/plans` 照常顯示，訂單頁顯示「這裡還沒有開放」。
@@ -85,6 +95,9 @@
 | 個人資料 | `GET /api/resident/profile` | `site_members`、`player_links` | 只回傳本人的資料；沒有的欄位是 null |
 | 我的內容 | `GET/POST/DELETE /api/resident/posts` | `community_posts`、`community_media` | `status=pending\|published\|rejected` 篩選；`POST {id, title, body}` 重送已退回的貼文；`DELETE {id}` 刪除自己的貼文 |
 | 通知 | `GET/POST /api/resident/notifications` | `notifications` | `POST {id}` 或 `{all: true}` 標成已讀；未讀數由 `/api/auth/me` 的 `unread` 回傳 |
+| 客服單（玩家） | `GET/POST /api/resident/support` | `tickets`、`ticket_messages` | 只有本人的客服單；`id` 取單張和訊息；`POST` 用表單：`category, title, body, media` 開單，`ticket, body, media` 回覆，`ticket, close` 結案 |
+| 客服附件 | `GET /api/resident/support/:file` | `ticket_files`、R2 `tickets/` | 限本人和官方帳號，不快取 |
+| 客服單（後台） | `GET/POST /api/admin/tickets` | 同上 | 限官方帳號；`status` 篩選，`POST` 另有 `ticket, approve` |
 | 季卡與贊助 | `GET /api/plans` | `pass_seasons` | 公開；回傳價格和進行中的季節，官方帳號另有 `tester` |
 | 訂單 | `GET/POST /api/resident/orders`、`GET/POST /api/admin/orders` | `orders`、`order_events` | 玩家只看得到自己的正式訂單；`POST` 目前限官方建立測試訂單；後台 `POST {id}` 取消測試訂單 |
 | 讚 | `POST /api/community/likes` | `community_likes` | 使用者每篇最多一個讚 |

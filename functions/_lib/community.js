@@ -123,3 +123,30 @@ export async function findPublishedPost(env, id) {
 export function authorFields(user) {
   return [String(user.id), String(user.username || 'Discord User'), user.global_name ? String(user.global_name) : null, user.avatar_url ? String(user.avatar_url) : null];
 }
+
+export const mediaHeaders = (type, cache) => new Headers({ 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox", 'Cache-Control': cache });
+
+// One uploaded file from R2, whole or the range a video player asks for. The caller has checked who may see it.
+export async function streamObject(request, env, row, cache) {
+  const headers = mediaHeaders(row.mime_type, cache);
+  const rangeHeader = request.headers.get('Range');
+  let options = {};
+  if (rangeHeader) {
+    const match = /^bytes=(\d+)-(\d*)$/.exec(rangeHeader);
+    if (!match) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${row.byte_size}` } });
+    const start = Number(match[1]);
+    const end = match[2] ? Number(match[2]) : row.byte_size - 1;
+    if (start >= row.byte_size || end < start || end >= row.byte_size) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${row.byte_size}` } });
+    options = { range: { offset: start, length: end - start + 1 } };
+  }
+  const object = await env.GALLERY_MEDIA.get(row.object_key, options);
+  if (!object) return json({ error: 'media_not_found' }, 404);
+  headers.set('Accept-Ranges', 'bytes');
+  if (rangeHeader) {
+    const offset = object.range?.offset || 0;
+    const length = object.range?.length || row.byte_size;
+    headers.set('Content-Range', `bytes ${offset}-${offset + length - 1}/${row.byte_size}`);
+    headers.set('Content-Length', String(length));
+  } else headers.set('Content-Length', String(row.byte_size));
+  return new Response(object.body, { status: rangeHeader ? 206 : 200, headers });
+}

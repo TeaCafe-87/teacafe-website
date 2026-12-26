@@ -51,6 +51,7 @@ html[data-font-style="pixel"] :is(input,textarea,select){line-height:1.65}
 .community-lightbox-image{display:block;width:100%;height:100%;object-fit:contain;image-rendering:auto}
 .community-lightbox-close{position:absolute;right:8px;top:6px;width:36px;height:36px;border:2px solid #cbd6c1;background:#394536;color:#fff;font-size:28px;line-height:1}
 .moderation-page .community-shell{width:min(920px,100%)}
+.mc-button[hidden]{display:none!important}
 .moderation-actions{display:flex;gap:10px;flex-wrap:wrap;padding:0 18px 20px}
 .moderation-actions .reject{background:#82463a}
 .moderation-reports{margin:0;padding:0 18px 14px 36px;line-height:1.8;overflow-wrap:anywhere}
@@ -60,7 +61,7 @@ html[data-font-style="pixel"] :is(input,textarea,select){line-height:1.65}
 .moderation-compose h2,.moderation-queue h2{font-size:26px;margin:0 0 10px}
 .moderation-form{display:grid;gap:14px;margin-top:20px}
 .moderation-form label{display:grid;gap:7px;font-weight:800}
-.moderation-form :is(input,textarea){width:100%;padding:11px;border:3px solid #687264;background:#fafaf6;color:#1f271e}
+.moderation-form :is(input,textarea,select){width:100%;padding:11px;border:3px solid #687264;background:#fafaf6;color:#1f271e}
 .moderation-form textarea{resize:vertical}
 .moderation-form .mc-button{justify-self:start}
 .moderation-media{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;padding:12px 18px}
@@ -69,7 +70,7 @@ html[data-font-style="pixel"] :is(input,textarea,select){line-height:1.65}
 .admin-sections{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 28px}
 .admin-sections a{background:#4f6948;color:#fff;border:2px solid #20301e;padding:9px 13px;font-weight:800}
 .moderation-queue{margin-bottom:42px}
-.admin-members{border-top:4px solid #66705e;padding-top:28px}
+.admin-members{margin-bottom:42px;border-top:4px solid #66705e;padding-top:28px}
 .admin-members>label{display:grid;gap:7px;font-weight:800;max-width:520px;margin:18px 0}
 .admin-members input{padding:11px;border:3px solid #687264;background:#fff}
 .admin-member-list{display:grid;gap:10px}
@@ -206,7 +207,7 @@ body .page-title .community-create-error p{color:#362a1f}
 .admin-sections{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
 .admin-sections a{flex:none}
 /* One row at every width, so a section's address can clear it by a known height. */
-.admin-page [data-moderation-workspace]>section[id]{scroll-margin-top:calc(72px + 56px * var(--text-scale, 1))}
+.admin-page :is([data-moderation-workspace]>section[id],[data-ticket-view]){scroll-margin-top:calc(72px + 56px * var(--text-scale, 1))}
 /* The bar moves down while the site's own topbar is showing. */
 .admin-sections{transition:top .3s ease}
 .admin-page:has(.topbar:not(.topbar-hidden)) .admin-sections{top:var(--tc-topbar)}
@@ -460,7 +461,7 @@ html[data-motion="reduced"] .intro-play .site-intro * { animation: none !importa
   --type-h3: var(--fs-md);
 }
 body { background: var(--tc-paper); color: var(--tc-ink); font-family: var(--tc-sans); }
-@font-face { font-family: "TeaCafe Shufa"; src: url(/assets/fonts/teacafe-shufa.woff2?v=20261235) format("woff2"); font-display: swap; }
+@font-face { font-family: "TeaCafe Shufa"; src: url(/assets/fonts/teacafe-shufa.woff2?v=f799fa8a) format("woff2"); font-display: swap; }
 
 /* Line breaking: headings and short labels never split a phrase (CJK breaks only at punctuation,
    overflow-wrap is the last resort); body copy avoids a lone character on its last line. */
@@ -750,6 +751,7 @@ body.site-nav-reveal .topbar::after { animation: tea-nav-line-in 1.08s var(--tc-
   .nav-title[data-current] { color: var(--tc-ink); }
   .nav-open .nav-menu { opacity: 1; }
   .nav-menu .ink-link { padding: 13px 0; }
+  .site-nav :is(.ink-link, .nav-title) { font-size: min(var(--fs-base), 11vw - 7px); } /* the longest name in the largest text still fits a small phone */
   .nav-toggle { display: grid; }
   .topbar { gap: 0; }
   .top-tools { gap: 0; margin-left: auto; }

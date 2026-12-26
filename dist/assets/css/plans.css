@@ -18,7 +18,8 @@ body.plans-page.theme-night .pl-card { background-color: #0c1423; background-ima
 .plans-page .plans dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3) var(--sp-5); margin: 0; padding: var(--sp-4) 0; border-block: 1px solid var(--tc-line); font: 400 var(--fs-base) / 1.6 var(--tc-sans); }
 .plans-page .plans dt { color: var(--tc-muted); font-size: var(--fs-sm); }
 .plans-page .plans dd { margin: 0; color: var(--tc-ink); font-weight: 600; overflow-wrap: anywhere; }
-.plans-page .plans .pl-price { display: flex; align-items: baseline; gap: var(--sp-2); margin-top: var(--sp-5); color: var(--tc-ink); line-height: 1.1; }
+.plans-page .plans .pl-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2); margin-top: var(--sp-5); color: var(--tc-ink); line-height: 1.1; }
+.plans-page .pl-price span { white-space: nowrap; }
 .plans-page .pl-price b { font: 700 calc(clamp(48px, 5vw, 72px) * var(--ts)) / 1 var(--tc-sans); font-variant-numeric: lining-nums tabular-nums; }
 .plans-page .plans .pl-closed { margin-top: var(--sp-4); color: var(--tc-ink); font-weight: 600; }
 .plans-page .plans .pl-test { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); margin-top: var(--sp-4); }
