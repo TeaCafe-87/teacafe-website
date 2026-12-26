@@ -6,7 +6,7 @@ export async function onRequestGet({ params, request, env }) {
   if (!row) return json({ error: 'media_not_found' }, 404);
   if (row.status !== 'published') {
     const user = await userOrError(request, env);
-    if (!isOfficialUser(user, env) && (row.status !== 'pending' || String(user?.id) !== row.author_id)) return json({ error: 'media_not_found' }, 404);
+    if (!isOfficialUser(user, env) && String(user?.id) !== row.author_id) return json({ error: 'media_not_found' }, 404);
   }
   const headers = new Headers({ 'Content-Type': row.mime_type, 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox", 'Cache-Control': row.status === 'published' ? 'public, max-age=3600' : 'private, no-store' });
   if (row.thumb_key && new URL(request.url).searchParams.has('thumb')) {

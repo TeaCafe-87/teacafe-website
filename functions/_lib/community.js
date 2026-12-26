@@ -1,3 +1,4 @@
+import { notify } from './notify.js';
 import { getSessionUser } from './session.js';
 
 export const MAX_TOTAL_BYTES = 20 * 1024 * 1024;
@@ -69,15 +70,20 @@ export async function writer(request, env) {
   return { user, settled };
 }
 
-// An official's decision on a post also closes its reports.
+// An official's decision on a post also closes its reports, and its author is told.
 export async function decidePost(env, id, status, reason, guard) {
   const now = new Date().toISOString();
+  const post = await env.DB.prepare('SELECT kind,title,author_id,status FROM community_posts WHERE id=?').bind(id).first();
   const [result] = await env.DB.batch([
     env.DB.prepare(`UPDATE community_posts SET status=?,reject_reason=?,held_at=NULL,updated_at=? WHERE id=? AND ${guard}`).bind(status, status === 'hidden' ? reason : null, now, id),
     env.DB.prepare(`UPDATE community_reports SET resolved_at=? WHERE post_id=? AND resolved_at IS NULL
       AND EXISTS (SELECT 1 FROM community_posts WHERE id=? AND status=? AND updated_at=?)`).bind(now, id, id, status, now)
   ]);
-  return Boolean(result.meta?.changes);
+  if (!result.meta?.changes) return false;
+  const about = { member: post.author_id, title: post.title };
+  if (status === 'hidden') await notify(env, { ...about, type: 'rejected', detail: reason, href: `/resident/content?status=rejected#${id}` });
+  else if (post.status !== 'published') await notify(env, { ...about, type: 'approved', href: `/${post.kind}/${id}` });
+  return true;
 }
 
 // { post id: its media in order }. Without a thumbnail (older files) thumb_url is null.

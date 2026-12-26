@@ -1,0 +1,49 @@
+/* Resident centre (/resident/<page>, markup: resident.js). Rows, filters, notes and dialogs come from community.css
+   (.cm-page); here is the frame and what only these sections have. */
+.resident-page .page.page > .resident[data-resident] { display: grid; grid-template-columns: clamp(150px, 17vw, 260px) minmax(0, 1fr); align-items: start; max-width: calc(1240px + 2 * var(--tc-gutter)); min-height: 72svh; background: none; }
+.resident-page .rs-nav { position: sticky; top: calc(var(--tc-topbar) + var(--sp-5)); display: grid; justify-items: start; padding-top: var(--sp-5); }
+.resident-page .rs-nav .ink-link { display: inline-flex; align-items: center; min-height: 48px; font: 400 var(--fs-base) / 1.4 var(--tc-display); }
+.resident-page .rs-main { grid-column: 2; min-width: 0; padding-top: var(--sp-6); border-top: 2px solid var(--tc-ink); }
+.resident-page .rs-main > h2 { margin: 0 0 var(--sp-5); color: var(--tc-ink); font: 700 var(--fs-xl) / 1.4 var(--tc-display); letter-spacing: .02em; }
+.resident-page .is-signed-out .rs-main { grid-column: 1 / -1; padding-top: var(--sp-7); }
+.resident-page .cm-filter { padding-bottom: var(--sp-4); }
+.resident-page .cm-filter .ink-link { display: inline-flex; align-items: center; }
+.resident-page .rs-box > .cm-message + .mc-button { margin: 0; }
+
+.resident-page .rs-person { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-5); padding-bottom: var(--sp-6); }
+.resident-page .rs-person > div { flex: 1; min-width: min(8em, 100%); }
+.resident-page .rs-person b { display: block; color: var(--tc-ink); font: 600 var(--fs-lg) / 1.5 var(--tc-sans); overflow-wrap: anywhere; }
+.resident-page .rs-photo { flex: none; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: var(--tc-surface); }
+.resident-page .rs-facts { margin: 0; border-bottom: 1px solid var(--tc-line); }
+.resident-page .rs-facts > div { display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr); align-items: center; gap: var(--sp-1) var(--sp-5); padding: var(--sp-4) 0; border-top: 1px solid var(--tc-line); font: 400 var(--fs-base) / 1.8 var(--tc-sans); }
+.resident-page .rs-facts dt { color: var(--tc-ink); font-weight: 600; }
+.resident-page .rs-facts dd { margin: 0; color: var(--tc-body); overflow-wrap: anywhere; }
+.resident-page .rs-facts dd p { margin: 0 0 var(--sp-3); font: inherit; }
+.resident-page .rs-facts .cm-date { font-size: var(--fs-base); }
+.resident-page .rs-player { display: inline-flex; align-items: center; gap: var(--sp-3); }
+.resident-page .rs-head { width: 32px; vertical-align: middle; height: 32px; image-rendering: pixelated; }
+
+.resident-page .rs-post { display: flex; align-items: start; justify-content: space-between; gap: var(--sp-6); padding: var(--sp-5) 0; border-top: 1px solid var(--tc-line); scroll-margin-top: var(--tc-topbar); }
+.resident-page .rs-post:last-child { border-bottom: 1px solid var(--tc-line); }
+.resident-page .rs-post-main { flex: 1; min-width: 0; }
+.resident-page :is(.rs-post, .cm-row) h3 { margin: var(--sp-2) 0; color: var(--tc-ink); font: 600 var(--fs-md) / 1.6 var(--tc-sans); overflow-wrap: anywhere; word-break: normal; text-wrap: pretty; }
+.resident-page :is(.rs-post, .cm-row) h3 .ink-link { color: inherit; white-space: normal; }
+.resident-page .cm-row:not(.is-unread) h3 { font-weight: 400; }
+.resident-page .cm-row h3 { margin-top: 0; }
+.resident-page .rs-post .cm-frame { flex: none; width: 176px; height: 118px; }
+.resident-page .rs-status { color: var(--tc-ink); font-weight: 600; }
+.resident-page .rs-status.is-rejected { color: var(--tc-accent); }
+.resident-page .rs-status.is-published { color: var(--tc-green); }
+.resident-page .rs-reason { margin: 0 0 var(--sp-2); color: var(--tc-body); font: 400 var(--fs-base) / 1.7 var(--tc-sans); overflow-wrap: anywhere; }
+.resident-page :is(.rs-actions, .rs-start) { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-4); }
+.resident-page .rs-dot { flex: none; width: 10px; height: 10px; margin-right: var(--sp-2); border-radius: 50%; background: var(--tc-accent); }
+
+@media (max-width: 760px) {
+  .resident-page .page.page > .resident[data-resident] { grid-template-columns: minmax(0, 1fr); }
+  .resident-page .rs-nav { position: static; display: flex; flex-wrap: wrap; gap: 0 var(--sp-5); padding: 0 0 var(--sp-5); }
+  .resident-page .rs-nav[hidden] { display: none; }
+  .resident-page .rs-main { grid-column: 1; padding-top: var(--sp-5); }
+  .resident-page .rs-facts > div { grid-template-columns: minmax(0, 1fr); }
+  .resident-page .rs-post { gap: var(--sp-4); }
+  .resident-page .rs-post .cm-frame { width: 92px; height: 69px; }
+}

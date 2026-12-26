@@ -4,13 +4,14 @@ const pathPage = (location.pathname.split("/").pop() || "index.html").toLowerCas
 const page = pathPage.includes('.') ? pathPage : `${pathPage}.html`;
 
 // Site map: categories of [label, href]. Only finished pages are listed; a category without pages is not
-// shown (居民中心 joins with its first page). Four pages to a column, up to two columns (site.css). One entry per page: in-page sections are reached on the page itself.
+// shown. Four pages to a column, up to two columns (site.css). One entry per page: in-page sections are reached on the page itself.
 const DISCORD_INVITE = "https://discord.gg/FHCSjfD9Fq";
 const SUPPORT_EMAIL = "teacafe8767@gmail.com"; // also written out in legal.html: replace both (tests/legal.mjs checks)
 const SITE_NAV = [
   ["探索暖居", [["首頁", "/"], ["規則", "/rules"], ["關於我們", "/about"]]],
   ["遊戲百科", [["百科全書", "/wiki"], ["職業指南", "/careers"], ["月映茶行", "/market"]]],
   ["玩家社群", [["公告", "/news"], ["玩家論壇", "/forum"], ["玩家相冊", "/gallery"], ["感謝支持", "/supporters"]]],
+  ["居民中心", [["個人資料", "/resident/profile"], ["我的內容", "/resident/content"], ["通知", "/resident/notifications"]]],
 ];
 const herePath = location.pathname.replace(/^\/(news|forum|gallery)\/.+/, "/$1").replace(/(\/index)?\.html$/, "").replace(/(.)\/$/, "$1") || "/";
 // .ink-link + .ink-mark: the one selection effect, see the frame section of site.css.
@@ -521,16 +522,22 @@ async function logout() {
   await fetch("/api/auth/logout", { method: "POST" });
   location.reload();
 }
-// 我的: Discord login, or who is signed in, the admin link (officials only; the server checks every request) and logout.
+// 我的: Discord login, or who is signed in, their pages (a red dot while notices are unread), the admin link (officials only; the server checks every request) and logout.
 function renderAccountMenu() {
   const menu = $("[data-account-menu]");
   if (!menu) return;
+  const unread = authState.unread || 0;
+  const opener = $("[data-avatar]");
+  opener.toggleAttribute("data-unread", unread > 0);
+  opener.setAttribute("aria-label", unread ? `我的，${unread} 則未讀通知` : "我的");
   if (!authState.authenticated) {
     menu.innerHTML = `<div class="pop-row"><span>尚未登入</span><a class="pop-login" href="${loginHref()}">以 Discord 登入</a></div>`;
     return;
   }
   const user = authState.user || {};
   menu.innerHTML = `<div class="pop-row pop-user"><img alt="" hidden><b></b></div>
+    ${pageLink(["居民中心", "/resident/profile"])}
+    ${pageLink([unread ? `通知（${unread}）` : "通知", "/resident/notifications"])}
     ${authState.is_official ? `<a class="ink-link" href="/admin">${mark("管理後台")}</a>` : ""}
     <button type="button" class="ink-link">${mark("登出")}</button>`;
   $("b", menu).textContent = authName(user);

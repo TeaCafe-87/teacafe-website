@@ -8,7 +8,7 @@ import { onRequestGet as members } from '../functions/api/admin/members.js';
 import { onRequestGet as authorPosts } from '../functions/api/admin/posts.js';
 
 const db = new DatabaseSync(':memory:');
-for (const filename of ['0001_community.sql', '0002_content.sql', '0004_admin.sql', '0009_featured_and_flags.sql', '0011_forum_gallery.sql']) {
+for (const filename of ['0001_community.sql', '0002_content.sql', '0004_admin.sql', '0009_featured_and_flags.sql', '0011_forum_gallery.sql', '0012_resident.sql']) {
   db.exec(readFileSync(new URL(`../migrations/${filename}`, import.meta.url), 'utf8'));
 }
 const DB = {
