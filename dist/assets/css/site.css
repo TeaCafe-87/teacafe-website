@@ -132,7 +132,7 @@ html[data-text-size] :is(small,.crumb,.kicker,.community-topic-note,.compose-fee
 html[data-text-size] :is(.mc-button,.discord-button,.community-action,.community-toolbar input,.community-toolbar select){font-size:var(--type-body)}
 html[data-text-size] :is(.page-title h1,.home-hero-content h1){font-size:var(--type-h1)}
 html[data-text-size] .home-hero-content>h1{font-size:clamp(72px,min(calc(11vw * var(--text-scale)),22vw),calc(164px * var(--text-scale)))}
-html[data-text-size] :is(.content-panel h2,.rule-section h2,.section-head h2,.supporters-intro h2){font-size:var(--type-h2)}
+html[data-text-size] :is(.content-panel h2,.rule-section h2,.section-head h2){font-size:var(--type-h2)}
 html[data-text-size] :is(.content-panel h3,.post-title,.community-post h3,.block-card h3){font-size:var(--type-h3)}
 
 /* ===== site-refresh.css ===== */
@@ -165,8 +165,8 @@ body .sidebar .wiki-entries-head{margin-top:var(--sp-5)}
 body .community-topic-note{margin-top:var(--sp-4);border:0;padding:0 var(--sp-3);font-size:13px;line-height:1.6;color:var(--tc-muted)}
 
 /* Text links use the guide's quiet underlined treatment. */
-:is(.content-panel,.rule-content,.supporters-content) :is(p,li,small) a:not(.mc-button):not(.wiki-card){display:inline;border:0;border-bottom:1px solid currentColor;padding:0 0 4px;color:#3e5946;font-weight:700;text-decoration:none;transition:color .15s ease,border-color .15s ease}
-:is(.content-panel,.rule-content,.supporters-content) :is(p,li,small) a:not(.mc-button):not(.wiki-card):hover{color:#ae713c;border-color:#ae713c}
+:is(.content-panel,.rule-content) :is(p,li,small) a:not(.mc-button):not(.wiki-card){display:inline;border:0;border-bottom:1px solid currentColor;padding:0 0 4px;color:#3e5946;font-weight:700;text-decoration:none;transition:color .15s ease,border-color .15s ease}
+:is(.content-panel,.rule-content) :is(p,li,small) a:not(.mc-button):not(.wiki-card):hover{color:#ae713c;border-color:#ae713c}
 
 .wiki-faq{margin:34px 0;padding:20px;background:#e6e9dd;border:3px solid #6f7f69;box-shadow:inset 2px 2px #fff,inset -3px -3px #b7c4b2}
 .wiki-faq h3{margin:0 0 8px!important}
@@ -190,10 +190,6 @@ body .page-title .community-create-error p{color:#362a1f}
 .compose-feedback a{display:inline-block;margin-top:8px}
 .compose-feedback span{display:block}
 
-.supporters-empty{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:24px;background:#f0efe7;border:3px dashed #7c8b76}
-.supporters-empty img{width:72px;height:72px;object-fit:cover;image-rendering:pixelated}
-.supporters-empty p{margin:0}
-.supporter-icon{object-fit:cover;image-rendering:pixelated;background:#f7dfc3}
 .market-error{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;background:#eee0c2;border:3px solid #9d773f;color:#44382e}
 .market-error[hidden]{display:none}
 
@@ -539,7 +535,7 @@ html[data-motion='reduced'] .page-backdrop .journey-video { display: none; }
 
 /* Flat, hairline-ruled surfaces replace the bevelled Minecraft panels. */
 :is(.wiki-card, .block-card, .rule-feature-grid article, .forum-post-card, .community-post, .gallery-comment,
-    .wiki-faq, .wiki-live-entry, .pass-price, .supporters-empty,
+    .wiki-faq, .wiki-live-entry, .pass-price,
     .moderation-compose, .moderation-login, .admin-member, .admin-content-card, .admin-overview a) {
   background: var(--tc-paper); border: 1px solid var(--tc-line); border-radius: 0; box-shadow: none; transform: none;
 }
@@ -786,7 +782,7 @@ body.theme-night :is(.front-label) { color: var(--tc-green); }
 
 /* One frame: every content page uses the same side gutter and width as its title. */
 .integration-page { width: 100%; max-width: var(--tc-max); margin-inline: auto; padding: calc(var(--tc-topbar) + var(--sp-8)) var(--tc-gutter) var(--sp-9); }
-.supporters-content, .page:not(.home-page-main) > .section { width: 100%; max-width: var(--tc-max); margin-inline: auto; padding: 0 var(--tc-gutter) var(--sp-9); }
+.page:not(.home-page-main) > .section { width: 100%; max-width: var(--tc-max); margin-inline: auto; padding: 0 var(--tc-gutter) var(--sp-9); }
 .page-title .button-row { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-5); }
 
 /* Buttons: one height, small corners, no shadows. Secondary = surface fill. */
@@ -800,7 +796,7 @@ body.theme-night :is(.front-label) { color: var(--tc-green); }
 /* Cards. */
 /* (The builder panels are listed apart: an id inside :is() would lift every card's specificity.) */
 
-:root :is(.supporter-card, .supporters-empty, .login-wall, .forum-empty, .community-empty) {
+:root :is(.login-wall, .forum-empty, .community-empty) {
   background: var(--tc-surface); border: 0; border-radius: var(--r-lg); box-shadow: none; color: var(--tc-ink);
 }
 
@@ -811,9 +807,6 @@ body.theme-night :is(.front-label) { color: var(--tc-green); }
 /* Market. */
 /* Zero-minimum tracks: the trades table scrolls inside its card instead of widening the page. */
 
-/* Supporters, news, forum. */
-.supporter-icon { border: 0; border-radius: var(--r-md); background: none; }
-.supporters-intro p { color: var(--tc-muted); }
 
 .community-toolbar input { min-height: 44px; border: 1px solid var(--tc-line); border-radius: var(--r-md); background: var(--tc-paper); box-shadow: none; }
 .community-toolbar input:focus { border-color: var(--tc-ink); outline: 0; }
@@ -861,8 +854,6 @@ html[data-text-size] .post-byline small { color: var(--tc-muted); }
 /* The gallery fills the page's width, two or three pictures to a row. */
 body.gallery-page .page > .community-shell { max-width: var(--tc-max); width: 100%; padding: 0 var(--tc-gutter) var(--sp-9); }
 body.gallery-page .page > .community-shell .community-feed { grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); align-items: start; }
-.supporters-intro p { color: var(--tc-muted); }
-.supporter-card time { font-size: var(--fs-sm); color: var(--tc-muted); }
 .feature-paused-card { border-radius: var(--r-lg); }
 .feature-paused-card h2 { font: 400 var(--fs-xl) / 1.3 var(--tc-display); }
 .feature-paused-card p { font-size: var(--fs-base); }
