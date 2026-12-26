@@ -6,7 +6,7 @@
 
 1. 在 Cloudflare Pages 專案設定中，將 D1 綁定變數命名為 `DB`。
 2. 將 R2 bucket 綁定變數命名為 `GALLERY_MEDIA`。這個名稱沿用原有相冊設定，但同時儲存論壇媒體。
-3. 已有資料庫：在 Cloudflare D1 Studio 的 Query 頁面依序執行尚未套用的 `migrations/0004_admin.sql`、`migrations/0005_supporters.sql`、`migrations/0006_site_copy.sql`、`migrations/0007_site_sections.sql`、`migrations/0008_community_reactions.sql`、`migrations/0009_featured_and_flags.sql`、`migrations/0010_news.sql`、`migrations/0011_forum_gallery.sql`、`migrations/0012_resident.sql`。`0004` 會隱藏八篇舊的示範討論文，保留玩家貼文，並建立 `site_members`；`0009` 建立首頁精選牆 `featured_photos` 與功能開關 `site_features`，不動舊資料；`0010` 只替 `news_items` 增加欄位，每個資料庫執行一次。新資料庫依序執行 `0001_community.sql`、`0002_content.sql`、`0004_admin.sql` 至 `0010_news.sql`。舊的討論種子檔已移除。
+3. 已有資料庫：在 Cloudflare D1 Studio 的 Query 頁面依序執行尚未套用的 `migrations/0004_admin.sql`、`migrations/0005_supporters.sql`、`migrations/0006_site_copy.sql`、`migrations/0007_site_sections.sql`、`migrations/0008_community_reactions.sql`、`migrations/0009_featured_and_flags.sql`、`migrations/0010_news.sql`、`migrations/0011_forum_gallery.sql`、`migrations/0012_resident.sql`、`migrations/0014_store.sql`。`0004` 會隱藏八篇舊的示範討論文，保留玩家貼文，並建立 `site_members`；`0009` 建立首頁精選牆 `featured_photos` 與功能開關 `site_features`，不動舊資料；`0010` 只替 `news_items` 增加欄位，每個資料庫執行一次。新資料庫依序執行 `0001_community.sql`、`0002_content.sql`、`0004_admin.sql` 至 `0010_news.sql`。舊的討論種子檔已移除。
 4. 在 Pages 設定中提供 `DISCORD_CLIENT_ID`、`DISCORD_CLIENT_SECRET`、`DISCORD_REDIRECT_URI`、`SESSION_SECRET`，並於 Discord Developer Portal 登記回呼網址。
 5. 重新部署 Pages。先開啟 `/api/community/posts?kind=forum`，確認回傳 `configured: true`；再以 Discord 登入測試投稿，管理員到 `/admin` 審核。
 
@@ -54,6 +54,18 @@
 - 通知保留 90 天，在新增通知和打開清單時清除。天數改變時要同時改 `/legal`。
 - 被檢舉而暫時隱藏的貼文，作者看到的是「待審核」，不能自己重送；自己的貼文任何狀態都能刪除，圖片一併從 R2 刪掉。
 
+### 季卡、贊助與訂單（0014）
+
+執行 `migrations/0014_store.sql`，它只新增 `orders` 和 `order_events`。執行前 `/plans` 照常顯示，訂單頁顯示「這裡還沒有開放」。
+
+- 現在是雛形，沒有接金流。`POST /api/resident/orders` 只接受官方帳號，而且只會產生 `is_test=1` 的測試訂單：不收款、不發放、玩家的訂單頁看不到。官方在 `/plans` 按「測試結帳」建立，在 `/admin` 的「訂單」取消。
+- 季卡價格、條款版本和贊助金額上限在 `functions/_lib/orders.js`，由伺服器決定，不採用瀏覽器送來的季卡金額。
+- 每人每季只能有一筆有效的季卡訂單，由 `idx_orders_season` 限制；測試和正式分開計算。
+- 超商付款的 `pay_code` 和 `pay_deadline` 已預留；過期的訂單在下次讀取或新增訂單時變成已取消。
+- `order_events` 記下每次狀態變化。改 `orders.status` 時要在同一個 `batch` 新增一筆。
+
+開放購買前要做的事：選定金流商並驗證它的伺服器通知（只有這個通知能把訂單改成已付款）；帳號綁定與插件發放（0015）；把插件的季卡獎勵顯示在 `/plans`；確定贊助金額範圍；在 `/legal` 補支持方案條款、未成年購買和金流商，並更新 `TERMS_VERSION`；改寫規則第 6 條與服務條款第 4 條的「現實金錢交易」，說明是指玩家之間的交易。
+
 ### 發文驗證、留言刪除與表情回應
 
 在 `0007` 之後執行 `migrations/0008_community_reactions.sql`。這只新增 `community_reactions`，不更動舊貼文或留言。作者或官方管理員可刪除留言；表情回應每位登入者對每篇貼文、每種表情各可切換一次。
@@ -73,6 +85,8 @@
 | 個人資料 | `GET /api/resident/profile` | `site_members`、`player_links` | 只回傳本人的資料；沒有的欄位是 null |
 | 我的內容 | `GET/POST/DELETE /api/resident/posts` | `community_posts`、`community_media` | `status=pending\|published\|rejected` 篩選；`POST {id, title, body}` 重送已退回的貼文；`DELETE {id}` 刪除自己的貼文 |
 | 通知 | `GET/POST /api/resident/notifications` | `notifications` | `POST {id}` 或 `{all: true}` 標成已讀；未讀數由 `/api/auth/me` 的 `unread` 回傳 |
+| 季卡與贊助 | `GET /api/plans` | `pass_seasons` | 公開；回傳價格和進行中的季節，官方帳號另有 `tester` |
+| 訂單 | `GET/POST /api/resident/orders`、`GET/POST /api/admin/orders` | `orders`、`order_events` | 玩家只看得到自己的正式訂單；`POST` 目前限官方建立測試訂單；後台 `POST {id}` 取消測試訂單 |
 | 讚 | `POST /api/community/likes` | `community_likes` | 使用者每篇最多一個讚 |
 | 表情 | `GET/POST /api/community/reactions` | `community_reactions` | 每篇貼文的表情計數與本人反應 |
 | 分享 | `POST /api/community/shares` | `community_shares` | 記錄成功分享或複製連結 |
