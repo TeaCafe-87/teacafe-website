@@ -60,7 +60,7 @@
       return li;
     }));
   }
-  function renderTrades(rows){const body=el('trades');body.textContent='';if(!rows.length){body.innerHTML='<tr><td class="empty" colspan="6">目前還沒有成交紀錄</td></tr>';return}for(const x of rows){const tr=document.createElement('tr');const cells=[time(x.time),x.player,x.side==='BUY'?'買入':'賣出',fmt(x.shares)+' 股',fmt(x.price)+' 咖豆',fmt(x.settledAmount)+' 咖豆'];cells.forEach((v,i)=>{const td=document.createElement('td');if(i===2){const span=document.createElement('span');span.className='badge '+(x.side==='BUY'?'buy':'sell');span.textContent=v;td.append(span)}else td.textContent=v;tr.append(td)});body.append(tr)}}
+  function renderTrades(rows){const body=el('trades');body.textContent='';if(!rows.length){body.innerHTML='<tr><td class="empty" colspan="6">目前還沒有成交紀錄</td></tr>';return}for(const x of rows){const tr=document.createElement('tr');const cells=[time(x.time),x.player,x.side==='BUY'?'買入':'賣出',fmt(x.shares)+' 股',fmt(x.price)+' 咖豆',fmt(x.settledAmount)+' 咖豆'];cells.forEach((v,i)=>{const td=document.createElement('td');if(i===2){const span=document.createElement('span');span.className='badge '+(x.side==='BUY'?'buy':'sell');span.textContent=v;td.append(span)}else if(i===0){const seconds=document.createElement('span');seconds.className='seconds';seconds.textContent=v.slice(-3);td.append(v.slice(0,-3),seconds)}else td.textContent=v;tr.append(td)});body.append(tr)}}
   const draw = (data) => TeaChart.set(selectedCandles(data), frameNames[selectedFrame]);
   document.querySelectorAll('.range-btn').forEach((btn) => btn.addEventListener('click', () => {
     selectedFrame = btn.dataset.frame;
