@@ -129,7 +129,7 @@
         row.append(make('span', '', [order.is_test ? '測試' : '', ORDER[order.status], order.plan === 'season' ? `季卡：${order.season_title}` : '贊助', `NT$${order.amount}`,
           order.pay_method === 'card' ? '信用卡' : '超商付款', order.member_name, order.minecraft_name, new Date(order.created_at).toLocaleString('zh-TW'), order.id].filter(Boolean).join(' · ')));
         if (order.is_test && order.status === 'pending') {
-          const cancel = make('button', 'mc-button', '取消測試'); cancel.type = 'button';
+          const cancel = make('button', 'mc-button', '取消'); cancel.type = 'button';
           cancel.addEventListener('click', async () => {
             cancel.disabled = true;
             try {
