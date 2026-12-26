@@ -210,7 +210,10 @@ body .page-title .community-create-error p{color:#362a1f}
 .admin-sections{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
 .admin-sections a{flex:none}
 /* One row at every width, so a section's address can clear it by a known height. */
-.admin-page [data-moderation-workspace]>section[id]{scroll-margin-top:calc(44px + 56px * var(--text-scale, 1))}
+.admin-page [data-moderation-workspace]>section[id]{scroll-margin-top:calc(72px + 56px * var(--text-scale, 1))}
+/* The bar moves down while the site's own topbar is showing. */
+.admin-sections{transition:top .3s ease}
+.admin-page:has(.topbar:not(.topbar-hidden)) .admin-sections{top:var(--tc-topbar)}
 .admin-content{margin-top:38px;padding-top:30px;border-top:4px solid #66705e}
 .admin-content-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
 .admin-content-card{min-width:0;padding:18px;background:#f0efe6;border:3px solid #4a5446;box-shadow:inset 2px 2px #fff,inset -3px -3px #b7bdaf}

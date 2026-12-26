@@ -1,6 +1,6 @@
 // Forum and gallery: migration 0011, who may write, comment limits, reports, thumbnails, topics and rankings.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { onRequestGet as feed, onRequestPost as createPost, lastMonth } from '../functions/api/community/posts.js';
 import { onRequestPost as comment } from '../functions/api/community/comments.js';
@@ -177,4 +177,10 @@ let asked;
 await postRoute({ request: new Request(origin + '/forum/abc'), env: { ASSETS: { fetch: url => { asked = String(url); return new Response('page'); } } } });
 assert.equal(asked, origin + '/forum');
 assert.ok(!readFileSync(new URL('../dist/assets/js/community.js', import.meta.url), 'utf8').includes('innerHTML'));
+// Each page has a day and a night picture at its foot, and both are in the site.
+for (const [page, picture] of [['forum', 'pavilion'], ['gallery', 'corridor']]) for (const time of ['day', 'night']) {
+  const file = `/assets/scenes/community-01/${picture}-${time}.webp`;
+  assert.ok(readFileSync(new URL(`../dist/${page}.html`, import.meta.url), 'utf8').includes(file));
+  assert.ok(existsSync(new URL('../dist' + file, import.meta.url)));
+}
 console.log('forum and gallery: PASS');
