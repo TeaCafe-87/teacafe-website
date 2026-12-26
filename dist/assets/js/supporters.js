@@ -99,7 +99,7 @@
   const air = view.querySelector('[data-thanks-air]');
   const rand = (a, b) => a + Math.random() * (b - a);
   const leaf = (p = {}) => Object.assign(p, { x: rand(.52, 1), y: rand(.12, .45), z: rand(.6, 1), a: rand(0, 7), age: 0, tint: ['#a9793a', '#8f8a4a', '#6f8560'][Math.floor(rand(0, 3))] });
-  const lantern = (p = {}) => Object.assign(p, { x: rand(.3, .98), y: rand(.62, .7), z: rand(.35, 1), a: rand(0, 7), age: 0 });
+  const lantern = (p = {}) => Object.assign(p, { x: rand(.42, .98), y: rand(.62, .7), z: rand(.35, 1), a: rand(0, 7), age: 0 });
   const leaves = Array.from({ length: 12 }, () => Object.assign(leaf(), { y: rand(.12, .9), x: rand(.1, 1) }));
   const lanterns = Array.from({ length: 11 }, () => Object.assign(lantern(), { y: rand(.05, .68) }));
   let light = night() ? 0 : 1, before = 0, drifting = false;
