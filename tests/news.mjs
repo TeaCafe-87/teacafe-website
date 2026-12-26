@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { onRequestGet as adminList, onRequestPost as adminSave } from '../functions/api/admin/content.js';
 import { onRequestGet as publicNews } from '../functions/api/news.js';
@@ -172,5 +172,11 @@ const page = readFileSync(new URL('../dist/news.html', import.meta.url), 'utf8')
 const script = readFileSync(new URL('../dist/assets/js/news.js', import.meta.url), 'utf8');
 assert.ok(page.includes('data-news') && page.includes('/assets/js/news.js'));
 assert.ok(!script.includes('innerHTML'), 'announcement text is rendered as text only');
+
+// The notice board has a day and a night picture, and both are in the site.
+for (const time of ['day', 'night']) {
+  assert.ok(page.includes(`/assets/scenes/news-01/board-${time}.webp`));
+  assert.ok(existsSync(new URL(`../dist/assets/scenes/news-01/board-${time}.webp`, import.meta.url)));
+}
 
 console.log('news: PASS');
