@@ -65,8 +65,8 @@
     const approve = data.needs_approval ? button('mc-button', '同意繼續發言', () => act(approve, '已同意', { approve: '1' })) : null;
     view.replaceChildren(el('article', 'community-post',
       el('header', 'post-head', el('div', 'post-head-main', el('strong', '', ticket.member_name || ticket.member_username),
-        el('small', '', `@${ticket.member_username} · Discord ID ${ticket.member_id}`), el('h3', 'post-title', `#${ticket.id} ${ticket.title}`)),
-      el('span', 'post-category', `${CATEGORIES[ticket.category]} · ${STATUS[ticket.status]}`)),
+        el('small', '', `@${ticket.member_username} · Discord ID ${ticket.member_id}`), el('h3', 'post-title', `#${ticket.id} ${ticket.title}`),
+        el('small', '', `${CATEGORIES[ticket.category]} · ${STATUS[ticket.status]}`))),
       ...messages.map(messageOf),
       approve ? el('div', 'post-content', el('p', '', '這位玩家加入未滿 3 天，已經發了 3 則，需要你同意才能繼續。')) : null,
       el('div', 'post-content', form), el('div', 'moderation-actions', approve, close, button('mc-button', '關閉畫面', () => { view.hidden = true; view.replaceChildren(); }))));
