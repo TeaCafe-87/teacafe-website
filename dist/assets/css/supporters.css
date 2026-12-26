@@ -19,6 +19,8 @@ html[data-theme-fade] .thanks-view .is-night { transition: opacity .8s ease; }
 .supporters-page .thanks-open > p { margin: var(--sp-4) 0 0; color: var(--tc-ink); font: 500 var(--fs-md) / 1.8 var(--tc-sans); }
 .supporters-page .thanks-message { margin: var(--sp-6) 0 var(--sp-4); color: var(--tc-body); font: 400 var(--fs-lg) / 1.6 var(--tc-display); }
 
+.supporters-page .thanks-open > .thanks-plans { margin-top: var(--sp-6); }
+
 /* ---------- Plaques: each hangs on its own stretch of rope, so the rope joins up along a row ---------- */
 .thanks-plaques { --rope: #8a7048; --wood: #e3cfa6; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(calc(176px * var(--text-scale, 1)), 50%), 1fr)); margin: var(--sp-6) 0 0; padding: 0; list-style: none; }
 .theme-night .thanks-plaques { --rope: #8c7a5c; --wood: #54452f; }
