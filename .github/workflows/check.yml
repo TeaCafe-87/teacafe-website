@@ -34,3 +34,4 @@ jobs:
           node tests/careers.mjs
           node tests/commands.mjs
           node tests/legal.mjs
+          node tests/supporters.mjs
