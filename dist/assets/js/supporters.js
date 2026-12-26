@@ -82,7 +82,10 @@
       retry.type = 'button';
       retry.addEventListener('click', () => { retry.disabled = true; load(); });
       say('讀取失敗', retry);
-    } finally { newest.setAttribute('aria-busy', 'false'); }
+    } finally {
+      newest.setAttribute('aria-busy', 'false');
+      document.querySelector('[data-thanks-plans]').hidden = false;   // after the names, so they never push it down
+    }
   }
   load();
 
