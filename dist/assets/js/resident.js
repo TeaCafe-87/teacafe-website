@@ -112,7 +112,7 @@
       const head = Object.assign(el('img', 'rs-head'), { alt: '', width: 32, height: 32, src: `https://mc-heads.net/avatar/${encodeURIComponent(data.minecraft.uuid)}/64` });
       fact('Minecraft 帳號', el('span', 'rs-player', head, data.minecraft.name || ''));
     }
-    if (supportOpen && data.is_member !== false) fact('刪除帳號與資料', link('/resident/support?new=delete', '開客服單'));
+    if (supportOpen && data.is_member !== false) fact('刪除帳號與資料', Object.assign(el('a', 'text-link', '開客服單'), { href: '/resident/support?new=delete' }));
     else fact('刪除帳號與資料', '寄信到 ', Object.assign(el('a', 'text-link', SUPPORT_EMAIL), { href: 'mailto:' + SUPPORT_EMAIL }));
     box.replaceChildren(
       el('div', 'rs-person', photo, el('div', '', el('b', '', authName(auth.user)), el('span', 'cm-meta', '@' + auth.user.username)), button('mc-button secondary', '登出', logout)),
