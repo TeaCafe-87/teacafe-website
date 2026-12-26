@@ -117,7 +117,7 @@ html:is([data-text-size="150"], [data-text-size="200"]) .scene-copy :is(p, h3) {
 .gate-stats { margin: 0; display: grid; }
 .gate-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 18px; padding: clamp(8px, 1.7svh, 15px) 2px; border-top: 1px solid var(--j-hair); }
 .gate-row:last-child { border-bottom: 1px solid var(--j-hair); }
-.gate-row dt { white-space: nowrap; font: 500 var(--fs-sm) / 1.4 var(--tc-sans); letter-spacing: .14em; color: var(--j-ink-soft); }
+.gate-row dt { font: 500 var(--fs-sm) / 1.4 var(--tc-sans); letter-spacing: .14em; color: var(--j-ink-soft); }
 .gate-row dd { margin: 0 0 0 auto; font: 600 var(--fs-md) / 1.4 var(--tc-sans); color: var(--j-ink); text-align: right; }
 .gate-row dd.gate-strong { font: 700 var(--fs-lg) / 1.4 var(--tc-display); }
 body.ink-home .gate-row dd.server-uptime {

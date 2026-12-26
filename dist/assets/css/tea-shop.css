@@ -105,14 +105,16 @@
   .ledger table { min-width: 0; }
   .ledger :is(table, tbody) { display: block; }
   .ledger thead { display: none; }
-  .ledger tbody tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 2px 10px; padding: 12px 0; border-bottom: 1px solid var(--tc-line); }
-  .ledger tbody td { padding: 0; border: 0; }
-  .ledger td:nth-child(2):not(:last-child) { grid-area: 1 / 1 / 2 / 4; overflow-wrap: anywhere; }
-  .ledger td:nth-child(6) { grid-area: 1 / 4; text-align: right; }
-  .ledger td:is(:nth-child(1), :nth-child(3), :nth-child(4), :nth-child(5)):not(.empty) { grid-row: 2; font-size: var(--fs-sm); }
-  .ledger td:nth-child(5) { text-align: right; color: var(--tc-muted); }
+  .ledger tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 12px 0; border-bottom: 1px solid var(--tc-line); }
+  .ledger tbody tr::before { content: ""; order: 1; flex-basis: 100%; } /* the second line starts here */
+  .ledger tbody td { order: 2; padding: 0; border: 0; font-size: var(--fs-sm); }
+  .ledger td:is(:nth-child(2), :nth-child(6)) { order: 0; font-size: inherit; }
+  .ledger td:nth-child(2) { flex: 1 1 auto; overflow-wrap: anywhere; }
+  .ledger td:is(:nth-child(5), :nth-child(6)) { margin-left: auto; text-align: right; }
+  .ledger td:nth-child(5) { color: var(--tc-muted); }
   .ledger td:nth-child(5)::before { content: "每股 "; font-family: var(--tc-sans); }
-  .ledger td.empty { grid-column: 1 / -1; padding: var(--sp-5) 0; }
+  .ledger .seconds { display: none; }
+  .ledger tbody td.empty { padding: var(--sp-5) 0; font-size: inherit; }
 }
 .market-page .buy { color: var(--tc-green); }
 .market-page .sell { color: var(--tc-accent); }
