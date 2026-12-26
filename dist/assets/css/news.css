@@ -1,4 +1,4 @@
-/* News (/news, /news/<id>): plain paper, one date column shared by the open announcement and the rows.
+/* News (/news, /news/<id>): plain paper with a notice board at its foot, one date column shared by the open announcement and the rows.
    Selectors start at .news-page so they outrank the text-size rules in site.css. */
 .news-page { --news-date: clamp(150px, 17vw, 260px); --ts: var(--text-scale, 1); }
 .news-page .page.page > .news-section[data-news] { max-width: calc(1240px + 2 * var(--tc-gutter)); background: none; }
@@ -9,7 +9,17 @@
 .news-page .news-filter[hidden], .news-page .news-more[hidden] { display: none; }
 .news-page .news-filter .ink-link { min-height: 44px; font-size: var(--fs-base); }
 
-.news-page .news-items { min-height: 56vh; }
+/* The notice board stands at the foot of the page, never behind the list. The picture's paper is the page's own
+   colour (day and night), and its top fades out. */
+.news-page .page.page { display: flex; flex-direction: column; }
+.news-page .page.page > .news-section[data-news] { min-height: 0; padding-bottom: var(--sp-7); }
+.news-page .page.page > .news-scene[aria-hidden] { position: relative; width: 100%; max-width: none; min-height: 280px; max-height: 680px; margin: auto 0 0; aspect-ratio: 2560 / 773; -webkit-mask: linear-gradient(transparent, #000 15%); mask: linear-gradient(transparent, #000 15%); }
+.news-page .news-scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 100%; }
+.news-page .news-scene .is-night { opacity: 0; }
+.news-page.theme-night .news-scene .is-night { opacity: 1; }
+html[data-theme-fade] .news-page .news-scene .is-night { transition: opacity .8s ease; }
+
+.news-page .is-loading { min-height: 100vh; } /* keeps the picture out of sight until the list has its height */
 .news-page .news-items[aria-busy="true"] > .news-article, .news-page .news-items[aria-busy="true"] > .news-row { opacity: .55; }
 
 .news-page .news-date { font-family: var(--tc-mono); font-variant-numeric: tabular-nums; color: var(--tc-muted); font-size: var(--fs-sm); white-space: nowrap; }
