@@ -207,8 +207,11 @@ body .page-title .community-create-error p{color:#362a1f}
 .admin-section-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:12px}
 .admin-section-head h2{margin:0}
 .admin-section-head .mc-button{padding:8px 12px;font-size:14px}
-.admin-page :is(#review,#official,#members,#supporters){scroll-margin-top:20px}
-.admin-content{margin-top:38px;padding-top:30px;border-top:4px solid #66705e;scroll-margin-top:20px}
+.admin-sections{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.admin-sections a{flex:none}
+/* One row at every width, so a section's address can clear it by a known height. */
+.admin-page [data-moderation-workspace]>section[id]{scroll-margin-top:calc(44px + 56px * var(--text-scale, 1))}
+.admin-content{margin-top:38px;padding-top:30px;border-top:4px solid #66705e}
 .admin-content-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
 .admin-content-card{min-width:0;padding:18px;background:#f0efe6;border:3px solid #4a5446;box-shadow:inset 2px 2px #fff,inset -3px -3px #b7bdaf}
 .admin-content-card h3{margin:0 0 15px;font-size:23px}
