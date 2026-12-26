@@ -53,6 +53,7 @@ html[data-font-style="pixel"] :is(input,textarea,select){line-height:1.65}
 .moderation-page .community-shell{width:min(920px,100%)}
 .moderation-actions{display:flex;gap:10px;flex-wrap:wrap;padding:0 18px 20px}
 .moderation-actions .reject{background:#82463a}
+.moderation-reports{margin:0;padding:0 18px 14px 36px;line-height:1.8;overflow-wrap:anywhere}
 .moderation-status{margin:0 18px 15px;color:#5e6c5c}
 .moderation-login{padding:26px;background:#eef0e6;border:3px solid #657061}
 .moderation-compose{background:#f0efe6;border:4px solid #3b4237;box-shadow:inset 3px 3px #fff,inset -3px -3px #aaa99e;padding:24px;margin-bottom:36px}
@@ -859,8 +860,6 @@ html[data-text-size] .post-byline small { color: var(--tc-muted); }
 .community-file-summary, .community-preview figcaption { font: 500 var(--fs-sm) / 1.5 var(--tc-sans); color: var(--tc-muted); }
 .community-layout > .community-shell { margin-top: 0; padding-top: 0; }
 /* The gallery fills the page's width, two or three pictures to a row. */
-body.gallery-page .page > .community-shell { max-width: var(--tc-max); width: 100%; padding: 0 var(--tc-gutter) var(--sp-9); }
-body.gallery-page .page > .community-shell .community-feed { grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); align-items: start; }
 .supporters-intro p { color: var(--tc-muted); }
 .supporter-card time { font-size: var(--fs-sm); color: var(--tc-muted); }
 .feature-paused-card { border-radius: var(--r-lg); }

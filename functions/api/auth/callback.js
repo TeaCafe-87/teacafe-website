@@ -60,6 +60,14 @@ export async function onRequestGet({ request, env }) {
           avatar_url=excluded.avatar_url,last_login_at=excluded.last_login_at,login_count=site_members.login_count+1`)
         .bind(String(user.id),String(user.username),user.global_name||null,avatarUrl,now,now).run();
     } catch (error) { console.error('Could not record site member login', error); }
+    if (env.DISCORD_GUILD_ID) {
+      // 200: a member; 404: not in the server; anything else says nothing, so the last known answer stays.
+      try {
+        const guildRes = await fetch(`https://discord.com/api/v10/users/@me/guilds/${env.DISCORD_GUILD_ID}/member`, {headers:{Authorization:`Bearer ${token.access_token}`}});
+        const joined = guildRes.ok ? new Date((await guildRes.json()).joined_at || now).toISOString() : null;
+        if (guildRes.ok || guildRes.status === 404) await env.DB.prepare("UPDATE site_members SET guild_joined_at=? WHERE discord_id=?").bind(joined,String(user.id)).run();
+      } catch (error) { console.error('Could not check Discord membership', error); }
+    }
   }
   const sessionData = {id:user.id,username:user.username,global_name:user.global_name||null,avatar_url:avatarUrl,exp:Math.floor(Date.now()/1000)+604800};
   const payload = b64url(enc.encode(JSON.stringify(sessionData))); const signature = await sign(payload, env.SESSION_SECRET);

@@ -25,6 +25,14 @@ export function json(data, status = 200) {
   return Response.json(data, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 }
 
+// The five forum topics, each with the older names stored in the database or used in old links.
+const FORUM_TOPICS = {
+  general: ['general', 'official'], help: ['help'], guide: ['guide', 'professions', 'homes', 'pets', 'pass'],
+  trade: ['trade', 'economy'], suggestions: ['suggestions']
+};
+export const forumTopic = name => Object.keys(FORUM_TOPICS).find(topic => FORUM_TOPICS[topic].includes(name)) || null;
+export const forumTopicNames = topic => FORUM_TOPICS[topic];
+
 export async function userOrError(request, env) {
   const user = await getSessionUser(request, env);
   return user || null;
@@ -41,9 +49,53 @@ export function sameOrigin(request) {
   return !origin || origin === new URL(request.url).origin;
 }
 
+// Who may write: anyone signed in, or only members of the Discord server once DISCORD_GUILD_ID is set.
+// `since` starts the three-day wait for links and for reports that count.
+export async function membership(env, user) {
+  const row = await env.DB.prepare(`SELECT ${env.DISCORD_GUILD_ID ? 'guild_joined_at' : 'first_login_at'} since FROM site_members WHERE discord_id=?`).bind(String(user.id)).first();
+  const official = isOfficialUser(user, env);
+  return { member: official || !env.DISCORD_GUILD_ID || Boolean(row?.since), settled: official || Boolean(row?.since && row.since <= settledBefore()) };
+}
+export const settledBefore = () => new Date(Date.now() - 3 * 86400000).toISOString();
+
+// The checks every write shares. Returns { user, settled } or { error: Response }.
+export async function writer(request, env) {
+  if (!env.DB) return { error: json({ error: 'database_not_configured' }, 503) };
+  if (!sameOrigin(request)) return { error: json({ error: 'invalid_origin' }, 403) };
+  const user = await getSessionUser(request, env);
+  if (!user) return { error: json({ error: 'authentication_required' }, 401) };
+  const { member, settled } = await membership(env, user);
+  if (!member) return { error: json({ error: 'membership_required' }, 403) };
+  return { user, settled };
+}
+
+// An official's decision on a post also closes its reports.
+export async function decidePost(env, id, status, reason, guard) {
+  const now = new Date().toISOString();
+  const [result] = await env.DB.batch([
+    env.DB.prepare(`UPDATE community_posts SET status=?,reject_reason=?,held_at=NULL,updated_at=? WHERE id=? AND ${guard}`).bind(status, status === 'hidden' ? reason : null, now, id),
+    env.DB.prepare(`UPDATE community_reports SET resolved_at=? WHERE post_id=? AND resolved_at IS NULL
+      AND EXISTS (SELECT 1 FROM community_posts WHERE id=? AND status=? AND updated_at=?)`).bind(now, id, id, status, now)
+  ]);
+  return Boolean(result.meta?.changes);
+}
+
+// { post id: its media in order }. Without a thumbnail (older files) thumb_url is null.
+export async function mediaOf(env, ids) {
+  const byPost = Object.fromEntries(ids.map(id => [id, []]));
+  if (!ids.length) return byPost;
+  const rows = (await env.DB.prepare(`SELECT id,post_id,mime_type,byte_size,thumb_key,width,height FROM community_media WHERE post_id IN (${ids.map(() => '?').join(',')}) ORDER BY position`).bind(...ids).all()).results || [];
+  for (const row of rows) byPost[row.post_id].push(publicMedia(row));
+  return byPost;
+}
+export function publicMedia(row) {
+  const url = `/api/community/media/${encodeURIComponent(row.id)}`;
+  return { id: row.id, type: row.mime_type, size: row.byte_size, url, thumb_url: row.thumb_key ? `${url}?thumb=1` : null, width: row.width || null, height: row.height || null };
+}
+
 export function publicPost(row, media = []) {
   return {
-    id: row.id, kind: row.kind, category: row.category,
+    id: row.id, kind: row.kind, category: row.kind === 'forum' ? forumTopic(row.category) || 'general' : row.category,
     is_official: row.kind === 'forum' && row.category === 'official',
     title: row.title, body: row.body,
     author_id: row.author_id, author_username: row.author_username,
