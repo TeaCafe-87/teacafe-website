@@ -10,6 +10,7 @@ seals, step numerals, the settings title), so it stays small. Re-run after chang
     pip install fonttools brotli
     python tools/build-title-font.py path/to/bakudaifont/tw/Bakudai-Bold.ttf
 """
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -79,6 +80,10 @@ def main(source):
     OUT.parent.mkdir(parents=True, exist_ok=True)
     font.flavor = "woff2"
     font.save(OUT)
+    # Browsers cache the font by URL, so its ?v= in site.css follows the content.
+    version = hashlib.sha256(OUT.read_bytes()).hexdigest()[:8]
+    css = DIST / "assets" / "css" / "site.css"
+    css.write_bytes(re.sub(rb"(teacafe-shufa\.woff2\?v=)\w+", rb"\g<1>" + version.encode(), css.read_bytes()))
     print(f"{OUT.relative_to(ROOT)}: {len(chars)} characters, {OUT.stat().st_size} bytes")
 
 

@@ -69,7 +69,7 @@ html[data-font-style="pixel"] :is(input,textarea,select){line-height:1.65}
 .admin-sections{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 28px}
 .admin-sections a{background:#4f6948;color:#fff;border:2px solid #20301e;padding:9px 13px;font-weight:800}
 .moderation-queue{margin-bottom:42px}
-.admin-members{border-top:4px solid #66705e;padding-top:28px}
+.admin-members{margin-bottom:42px;border-top:4px solid #66705e;padding-top:28px}
 .admin-members>label{display:grid;gap:7px;font-weight:800;max-width:520px;margin:18px 0}
 .admin-members input{padding:11px;border:3px solid #687264;background:#fff}
 .admin-member-list{display:grid;gap:10px}
@@ -460,7 +460,7 @@ html[data-motion="reduced"] .intro-play .site-intro * { animation: none !importa
   --type-h3: var(--fs-md);
 }
 body { background: var(--tc-paper); color: var(--tc-ink); font-family: var(--tc-sans); }
-@font-face { font-family: "TeaCafe Shufa"; src: url(/assets/fonts/teacafe-shufa.woff2?v=20261235) format("woff2"); font-display: swap; }
+@font-face { font-family: "TeaCafe Shufa"; src: url(/assets/fonts/teacafe-shufa.woff2?v=f799fa8a) format("woff2"); font-display: swap; }
 
 /* Line breaking: headings and short labels never split a phrase (CJK breaks only at punctuation,
    overflow-wrap is the last resort); body copy avoids a lone character on its last line. */
