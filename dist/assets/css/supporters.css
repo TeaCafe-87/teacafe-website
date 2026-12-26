@@ -1,0 +1,60 @@
+/* Thank-you page: an old tree by the lake, the newest names on wooden plaques beside it, everyone
+   else in a plain list below. The plaques and the names are drawn here, never in the painting.
+   Selectors start at .supporters-page so they outrank the text-size rules in site.css. */
+/* The paper of this painting, so the topbar, the footer and the fade melt into it. */
+body.supporters-page { --tc-paper: #fdecda; }
+body.supporters-page.theme-night { --tc-paper: #181f2d; }
+.supporters-page .thanks { position: relative; z-index: 0; min-height: 0; }
+.supporters-page main.page.thanks > .thanks-view { position: fixed; z-index: -1; inset: 0; max-width: none; margin: 0; overflow: hidden; pointer-events: none; }
+.thanks-view > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.thanks-view img { object-fit: cover; object-position: 100% 25%; }
+.thanks-view img:not([src]) { visibility: hidden; }
+.thanks-view .is-night { opacity: 0; }
+.theme-night .thanks-view .is-night { opacity: 1; }
+html[data-theme-fade] .thanks-view .is-night { transition: opacity .8s ease; }
+
+.supporters-page .thanks-open { box-sizing: border-box; min-height: 100svh; padding: max(calc(var(--tc-topbar) + var(--sp-6)), 17svh) var(--tc-gutter) var(--sp-7); }
+.supporters-page .thanks-open > * { max-width: min(44vw, 760px); }
+.supporters-page h1 { margin: 0; color: var(--tc-ink); font: 400 min(var(--fs-page), 17svh) / 1.15 var(--tc-brush); letter-spacing: .06em; }
+.supporters-page .thanks-open > p { margin: var(--sp-4) 0 0; color: var(--tc-ink); font: 500 var(--fs-md) / 1.8 var(--tc-sans); }
+.supporters-page .thanks-message { margin: var(--sp-6) 0 var(--sp-4); color: var(--tc-body); font: 400 var(--fs-lg) / 1.6 var(--tc-display); }
+
+/* ---------- Plaques: each hangs on its own stretch of rope, so the rope joins up along a row ---------- */
+.thanks-plaques { --rope: #8a7048; --wood: #e3cfa6; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(calc(176px * var(--text-scale, 1)), 50%), 1fr)); margin: var(--sp-6) 0 0; padding: 0; list-style: none; }
+.theme-night .thanks-plaques { --rope: #8c7a5c; --wood: #54452f; }
+.thanks-plaques li { display: grid; padding-bottom: var(--sp-3); }
+.thanks-rope { display: block; width: 100%; height: 26px; margin-bottom: -7px; fill: none; stroke: var(--rope); stroke-width: 1.6; }
+.thanks-plaques button { position: relative; display: grid; place-items: center; box-sizing: border-box; min-height: 52px; margin: 0 var(--sp-2); padding: var(--sp-2); border: 1px solid color-mix(in srgb, var(--rope) 70%, transparent); border-radius: 3px 5px 4px 6px; background: repeating-linear-gradient(178deg, transparent 0 7px, rgb(110 80 40 / 9%) 7px 8px, transparent 8px 13px), var(--wood); color: var(--tc-ink); font: 700 var(--fs-base) / 1.35 var(--tc-display); overflow-wrap: anywhere; text-wrap: balance; cursor: pointer; }
+.thanks-plaques button:is(:hover, [aria-pressed="true"]) { border-color: var(--tc-ink); }
+.thanks-plaques button:focus-visible { outline: 3px solid var(--tc-accent); outline-offset: 2px; }
+/* The words of all plaques share one cell, so choosing another never moves the page. */
+.thanks-notes { display: grid; margin-top: var(--sp-3); padding-inline: var(--sp-2); }
+.thanks-notes > div { grid-area: 1 / 1; visibility: hidden; }
+.thanks-notes > .is-shown { visibility: visible; }
+.supporters-page .thanks-notes p { margin: var(--sp-1) 0 0; color: var(--tc-ink); font: 500 var(--fs-base) / 1.75 var(--tc-sans); overflow-wrap: anywhere; }
+.supporters-page .thanks time { color: var(--tc-muted); font: 400 var(--fs-sm) / 1.6 var(--tc-mono); white-space: nowrap; }
+.supporters-page .thanks-notes time { color: var(--tc-body); }
+
+/* ---------- Everyone else, by year ---------- */
+.supporters-page main.page.thanks > .thanks-all { box-sizing: border-box; width: 100%; max-width: calc(1240px + 2 * var(--tc-gutter)); padding: var(--sp-7) var(--tc-gutter) var(--sp-9); }
+.thanks-search { display: grid; gap: var(--sp-2); max-width: 360px; margin-bottom: var(--sp-7); color: var(--tc-ink); font-size: var(--fs-base); }
+.thanks-search[hidden] { display: none; }
+.thanks-search input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--tc-muted); border-radius: var(--r-md); background: var(--tc-paper); color: var(--tc-ink); font: 400 var(--fs-base) / 1.4 var(--tc-sans); }
+.supporters-page .thanks-all h2 { margin: 0 0 var(--sp-4); color: var(--tc-ink); font: 700 var(--fs-xl) / 1.4 var(--tc-display); }
+.supporters-page .thanks-all ul { margin: 0 0 var(--sp-8); padding: 0; border-bottom: 1px solid var(--tc-line); list-style: none; }
+.thanks-row { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr) auto; align-items: baseline; gap: var(--sp-1) var(--sp-5); padding: var(--sp-4) 0; border-top: 1px solid var(--tc-line); font-size: var(--fs-base); line-height: 1.75; color: var(--tc-body); overflow-wrap: anywhere; }
+.thanks-row b { color: var(--tc-ink); font-family: var(--tc-display); }
+.thanks-row time { grid-column: 3; }
+
+/* Upright windows: the tree on top, the names under it. */
+@media (max-aspect-ratio: 1/1) {
+  .supporters-page main.page.thanks > .thanks-view { position: absolute; inset: 0 0 auto; height: 62svh; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+  .thanks-view img { object-position: 95% 50%; }
+  .supporters-page .thanks-open { padding-top: 58svh; }
+  .supporters-page .thanks-open > * { max-width: none; }
+}
+@media (max-width: 620px) {
+  .thanks-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .thanks-row time { grid-column: 2; grid-row: 1; }
+  .thanks-row span { grid-column: 1 / -1; }
+}

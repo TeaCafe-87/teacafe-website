@@ -44,7 +44,7 @@
         }
       }, { threshold: .08, rootMargin: '0px 0px 25px 0px' })
     : null;
-  const RISE = 'main :is(.rise, .community-post, .supporter-card, .news-row)';
+  const RISE = 'main :is(.rise, .community-post, .news-row)';
   function rise(element) {
     if (!riser || element.classList.contains('reveal-on-scroll')) return;
     element.classList.add('reveal-on-scroll');
