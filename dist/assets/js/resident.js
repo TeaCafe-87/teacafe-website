@@ -4,23 +4,28 @@
   'use strict';
   const root = document.querySelector('[data-resident]');
   if (!root) return;
-  const { el, button, link, count, dateOf, say, getJson, openDialog, coverOf } = window.TeaUI; // ui.js
+  const { el, button, link, count, dateOf, say, getJson, openDialog, enlarge, coverOf } = window.TeaUI; // ui.js
   const PAGES = {
     profile: ['個人資料', showProfile],
     content: ['我的內容', showContent],
+    support: ['客服中心', showSupport],
     notifications: ['通知', showNotifications]
   };
   const ERRORS = {
     authentication_required: '登入已過期，請重新登入', membership_required: '請先加入 Discord', feature_paused: '目前暫停投稿',
-    post_not_found: '這篇貼文已經不在了', post_not_rejected: '這篇貼文的狀態已經改變，請重新整理'
+    post_not_found: '這篇貼文已經不在了', post_not_rejected: '這篇貼文的狀態已經改變，請重新整理',
+    ticket_not_found: '找不到這張客服單', open_ticket_exists: '你有另一張客服單還沒結案', ticket_rate_limited: '送出的次數太多，請晚點再試',
+    approval_required: '加入未滿 3 天最多先發 3 則，管理員同意後就能繼續', files_too_large: '檔案合計不能超過 20 MB', too_many_files: '一次最多 9 張圖片或 1 支影片',
+    unsupported_media_type: '有檔案的格式不支援'
   };
   const menu = root.querySelector('nav');
-  let auth;
+  let auth, supportOpen;
 
   // Throws an Error whose message can be shown as it is.
-  async function send(path, method, body) {
+  const send = (path, method, body) => request(path, { method, keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  async function request(path, options) {
     let response;
-    try { response = await fetch('/api/resident/' + path, { method, keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+    try { response = await fetch('/api/resident/' + path, options); }
     catch { throw new Error('連線中斷，請再試一次'); }
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(ERRORS[result.error] || '沒有成功，請再試一次');
@@ -90,6 +95,8 @@
     box.replaceChildren(list, ...(next ? [el('p', 'cm-more', more)] : []));
   }
 
+  const joinButton = () => Object.assign(el('a', 'mc-button secondary', '加入 Discord'), { href: DISCORD_INVITE, target: '_blank', rel: 'noopener noreferrer' }); // app.js
+
   /* ---------- 個人資料 ---------- */
   async function showProfile(box) {
     const data = await getJson('/api/resident/profile');
@@ -97,16 +104,15 @@
     const facts = el('dl', 'rs-facts');
     const fact = (name, ...value) => facts.append(el('div', '', el('dt', '', name), el('dd', '', ...value)));
     if (data.is_member === false) {
-      const join = Object.assign(el('a', 'mc-button secondary', '加入 Discord'), { href: DISCORD_INVITE, target: '_blank', rel: 'noopener noreferrer' }); // app.js
-      fact('Discord 伺服器', el('p', '', '還沒加入。加入後重新登入，就能發文、留言和按讚。'), join);
+      fact('Discord 伺服器', el('p', '', '還沒加入。加入後重新登入，就能發文、留言和按讚。'), joinButton());
     } else if (data.is_member) fact('加入 Discord 伺服器', data.joined_at ? dateOf({ created_at: data.joined_at }) : '已加入');
     if (data.first_login_at) fact('首次登入網站', dateOf({ created_at: data.first_login_at }));
     if (data.minecraft) {
       const head = Object.assign(el('img', 'rs-head'), { alt: '', width: 32, height: 32, src: `https://mc-heads.net/avatar/${encodeURIComponent(data.minecraft.uuid)}/64` });
       fact('Minecraft 帳號', el('span', 'rs-player', head, data.minecraft.name || ''));
     }
-    const mail = Object.assign(el('a', 'text-link', SUPPORT_EMAIL), { href: 'mailto:' + SUPPORT_EMAIL });
-    fact('刪除帳號與資料', '寄信到 ', mail);
+    if (supportOpen && data.is_member !== false) fact('刪除帳號與資料', link('/resident/support?new=delete', '開客服單'));
+    else fact('刪除帳號與資料', '寄信到 ', Object.assign(el('a', 'text-link', SUPPORT_EMAIL), { href: 'mailto:' + SUPPORT_EMAIL }));
     box.replaceChildren(
       el('div', 'rs-person', photo, el('div', '', el('b', '', authName(auth.user)), el('span', 'cm-meta', '@' + auth.user.username)), button('mc-button secondary', '登出', logout)),
       facts);
@@ -195,11 +201,144 @@
       actionsOf(note, button('mc-button secondary', '取消', () => dialog.close()), confirm));
   }
 
+  /* ---------- 客服中心 ---------- */
+  // /resident/support lists the tickets, ?new opens the form for a new one, ?ticket=<number> shows one.
+  const CATEGORIES = { account: '帳號與登入', game: '遊戲問題', report: '檢舉', pass: '季卡與贊助', other: '其他' };
+  const TICKET_STATUS = { waiting_staff: '等管理員回覆', waiting_member: '等你回覆', closed: '已結案' };
+  const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm'];
+  const ticketMeta = ticket => el('p', 'cm-meta', el('span', `rs-status is-${ticket.status}`, TICKET_STATUS[ticket.status]), el('span', 'num', '#' + ticket.id), el('span', '', CATEGORIES[ticket.category]), dateOf({ created_at: ticket.updated_at }));
+  const backToTickets = () => el('p', 'cm-back', link('/resident/support', '全部客服單'));
+
+  async function showSupport(box) {
+    const query = new URLSearchParams(location.search);
+    if (query.has('ticket')) return showTicket(box, query.get('ticket'));
+    const list = el('div', 'rs-box');
+    let state, waiting = false;
+    await listInto(list, async cursor => {
+      state = await getJson('/api/resident/support' + (cursor ? '?' + new URLSearchParams({ cursor }) : ''));
+      waiting ||= state.tickets.some(ticket => ticket.status !== 'closed');
+      return { rows: state.tickets.map(ticket => el('article', 'cm-row rise', el('div', 'cm-row-main', el('h3', '', link('/resident/support?ticket=' + ticket.id, ticket.title)), ticketMeta(ticket)))), next: state.next_cursor };
+    }, '還沒有客服單');
+    let top;
+    if (!state.configured || !state.open) top = message(state.note || '這裡還沒有開放');
+    else if (!auth.is_member) top = el('div', 'rs-start', el('p', 'rs-reason', '加入 Discord 伺服器並重新登入後，就能開客服單。'), joinButton());
+    else if (waiting) top = el('p', 'rs-reason', '目前的客服單結案後，才能再開新的。');
+    else if (query.has('new')) { box.replaceChildren(backToTickets(), newTicketForm(query.get('new') === 'delete')); return; }
+    else top = el('div', 'rs-start', Object.assign(el('a', 'mc-button', '開客服單'), { href: '/resident/support?new' }));
+    box.replaceChildren(top, ...(state.tickets.length || (state.open && auth.is_member) ? [list] : []));
+  }
+
+  async function showTicket(box, id) {
+    let data;
+    try { data = await getJson('/api/resident/support?' + new URLSearchParams({ id })); }
+    catch (error) {
+      if (error.status !== 404) throw error;
+      box.replaceChildren(backToTickets(), message(ERRORS.ticket_not_found));
+      return;
+    }
+    if (!data.configured) { box.replaceChildren(message('這裡還沒有開放')); return; }
+    const { ticket } = data;
+    const refresh = () => showTicket(box, id).catch(() => load(box, showSupport));
+    box.replaceChildren(backToTickets(), el('header', 'rs-ticket', el('h3', '', ticket.title), ticketMeta(ticket)),
+      el('div', 'rs-talk', ...data.messages.map(messageRow)),
+      data.open && auth.is_member ? replyForm(ticket, refresh) : message(data.open ? ERRORS.membership_required : data.note || '目前暫停回覆'));
+  }
+  function messageRow(item) {
+    const time = dateOf(item);
+    time.textContent += ' ' + new Date(item.created_at).toLocaleTimeString('sv-SE', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit' });
+    const files = item.files.map(file => {
+      if (!file.url) return el('p', 'cm-note', '附件已過期刪除');
+      if (file.type.startsWith('video/')) return Object.assign(el('video'), { controls: true, playsInline: true, preload: 'metadata', src: file.url });
+      const open = button('cm-zoom', Object.assign(el('img'), { alt: '', loading: 'lazy', decoding: 'async', src: file.url }), () => enlarge(file.url, '附件圖片'));
+      open.setAttribute('aria-label', '放大附件圖片');
+      return open;
+    });
+    return el('article', 'rs-message' + (item.from_staff ? ' is-staff' : ''), el('p', 'cm-meta', el('b', '', item.from_staff ? '管理員' : '你'), time),
+      item.body ? el('p', 'cm-text', item.body) : null, files.length ? el('div', 'rs-files', ...files) : null);
+  }
+
+  function newTicketForm(erase) {
+    const category = el('select');
+    category.append(...Object.entries(CATEGORIES).map(([key, label]) => new Option(label, key)));
+    const title = Object.assign(el('input'), { required: true, maxLength: 100, value: erase ? '刪除帳號與資料' : '' });
+    return messageForm({
+      fields: [el('label', '', '分類', category), el('label', '', '標題', title)], label: '內容', submit: '送出',
+      data: () => ({ category: category.value, title: title.value }),
+      done: result => {
+        say('已送出，管理員回覆時會通知你');
+        history.replaceState(null, '', '/resident/support?ticket=' + result.id);
+        show();
+      }
+    });
+  }
+  function replyForm(ticket, refresh) {
+    const closed = ticket.status === 'closed';
+    const close = closed ? null : button('mc-button secondary', '結案', async () => {
+      close.disabled = true;
+      const data = new FormData();
+      data.set('ticket', ticket.id);
+      data.set('close', '1');
+      try { await request('support', { method: 'POST', body: data }); say('已結案'); refresh(); }
+      catch (error) { say(error.message); close.disabled = false; }
+    });
+    return messageForm({ fields: [], label: '回覆', submit: closed ? '重開並送出' : '送出', extra: close, data: () => ({ ticket: ticket.id }), done: refresh });
+  }
+  // Words and files, sent as one message. What was typed stays when sending fails.
+  function messageForm({ fields, label, submit, extra, data, done }) {
+    let files = []; // { file, node }
+    const body = Object.assign(el('textarea'), { maxLength: 5000, rows: 6, required: Boolean(fields.length) });
+    const picker = Object.assign(el('input'), { type: 'file', multiple: true, accept: TYPES.join(','), hidden: true });
+    const pick = button('mc-button secondary', '加入圖片或影片', () => picker.click());
+    const previews = el('div', 'cm-previews');
+    const note = el('p', 'cm-note cm-problem');
+    note.setAttribute('role', 'alert');
+    const go = el('button', 'mc-button', submit);
+    const form = el('form', 'cm-comment-form rs-form', ...fields, el('label', '', label, body),
+      el('div', 'cm-pick', pick, picker, el('p', 'cm-note', '最多 9 張圖片或 1 支影片，合計 20 MB')), previews, note, actionsOf(extra, go));
+    picker.addEventListener('change', () => {
+      note.textContent = '';
+      for (const file of picker.files) {
+        const all = [...files.map(item => item.file), file];
+        if (!TYPES.includes(file.type) || !file.size) note.textContent = `「${file.name}」不是能上傳的格式（JPG、PNG、WebP、GIF、MP4、WebM）`;
+        else if (all.length > (all.some(one => one.type.startsWith('video/')) ? 1 : 9)) note.textContent = ERRORS.too_many_files;
+        else if (all.reduce((sum, one) => sum + one.size, 0) > 20 * 1024 * 1024) note.textContent = ERRORS.files_too_large;
+        else {
+          const url = file.type.startsWith('image/') ? URL.createObjectURL(file) : null;
+          const remove = button('cm-remove', '×', () => {
+            files = files.filter(other => other !== item);
+            item.node.remove();
+            if (url) URL.revokeObjectURL(url);
+          });
+          remove.setAttribute('aria-label', `移除 ${file.name}`);
+          const item = { file, node: el('div', 'cm-preview', url ? Object.assign(el('img'), { src: url, alt: '' }) : null, el('span', '', file.name), remove) };
+          files.push(item);
+          previews.append(item.node);
+        }
+      }
+      picker.value = '';
+    });
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!body.value.trim() && (fields.length || !files.length)) { body.focus(); return; }
+      const sent = new FormData();
+      for (const [key, value] of Object.entries({ ...data(), body: body.value })) sent.set(key, value);
+      for (const { file } of files) sent.append('media', file);
+      note.textContent = '';
+      form.inert = true; // nothing may change while it is being sent
+      go.textContent = '送出中…';
+      try { done(await request('support', { method: 'POST', body: sent })); }
+      catch (error) { note.textContent = error.message; form.inert = false; go.textContent = submit; }
+    });
+    return form;
+  }
+
   /* ---------- 通知 ---------- */
   const SAY = {
     approved: item => `「${item.title}」已公開`,
     rejected: item => `「${item.title}」被退回`,
-    comment: item => `「${item.title}」有 ${item.count} 則新留言`
+    comment: item => `「${item.title}」有 ${item.count} 則新留言`,
+    ticket: item => `客服單「${item.title}」有 ${item.count} 則新回覆`,
+    ticket_closed: item => `客服單「${item.title}」已結案`
   };
   async function showNotifications(box) {
     const list = el('div', 'rs-box');
@@ -242,10 +381,13 @@
   }
 
   /* ---------- Start ---------- */
-  window.TeaCafeAuth.ready.then(state => {
+  // 客服中心 joins the menu once it is open (/admin, 功能開關); officials always see it.
+  const features = fetch('/api/site-features').then(response => response.json()).catch(() => ({}));
+  window.TeaCafeAuth.ready.then(async state => {
     auth = state;
     if (!auth.authenticated) { root.classList.add('is-signed-out'); root.querySelector('.rs-main').replaceChildren(loginButton()); return; }
-    menu.replaceChildren(...Object.entries(PAGES).map(([name, [label]]) => link('/resident/' + name, label)));
+    supportOpen = auth.is_official || (await features).features?.support?.enabled === true;
+    menu.replaceChildren(...Object.entries(PAGES).filter(([name]) => name !== 'support' || supportOpen).map(([name, [label]]) => link('/resident/' + name, label)));
     menu.hidden = false;
     show();
   });

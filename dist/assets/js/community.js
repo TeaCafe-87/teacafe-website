@@ -4,7 +4,7 @@
   'use strict';
   const root = document.querySelector('[data-community]');
   if (!root) return;
-  const { el, button, icon, count, link, dateOf, say, getJson, openDialog, coverOf } = window.TeaUI; // ui.js
+  const { el, button, icon, count, link, dateOf, say, getJson, openDialog, enlarge, coverOf } = window.TeaUI; // ui.js
   const kind = root.dataset.community;
   const isForum = kind === 'forum';
   const NAME = isForum ? '玩家論壇' : '玩家相冊';
@@ -175,17 +175,6 @@
   }
 
   /* ---------- One post ---------- */
-  function enlarge(src, alt) {
-    const img = el('img');
-    Object.assign(img, { src, alt });
-    const dialog = el('dialog', 'cm-lightbox', img, button('cm-close', '×'));
-    dialog.setAttribute('aria-label', alt);
-    dialog.querySelector('button').setAttribute('aria-label', '關閉');
-    dialog.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', () => dialog.remove());
-    document.body.append(dialog);
-    dialog.showModal();
-  }
   function mediaNode(media, post, index) {
     const node = el(media.type.startsWith('video/') ? 'video' : 'img');
     if (media.width && media.height) { node.width = media.width; node.height = media.height; }
