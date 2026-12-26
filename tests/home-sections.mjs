@@ -92,11 +92,11 @@ assert.match(ui, /word-break: keep-all/);
 // The frame: one menu sheet and three small panels, one open at a time (behaviour lives in app.js, look in site.css).
 const siteCss = read('assets/css/site.css'), baseCss = read('assets/css/base.css');
 const siteNav = new Function(`${app.match(/const SITE_NAV = \[[\s\S]*?\n\];/)[0]} return SITE_NAV;`)();
-assert.deepEqual(siteNav.map(([name]) => name), ['探索暖居', '遊戲百科', '玩家社群'], 'a category without finished pages is not listed');
+assert.deepEqual(siteNav.map(([name]) => name), ['探索暖居', '遊戲百科', '玩家社群', '居民中心'], 'a category without finished pages is not listed');
 for (const [name, links] of siteNav) assert.ok(links.length <= 8, `${name}: the menu has room for two columns of four`);
 for (const [, links] of siteNav) for (const [label, href, ...rest] of links) {
   assert.equal(rest.length, 0, `${label}: pages only, no flags`);
-  assert.ok(statSync(new URL(`../dist${href === '/' ? '/index' : href}.html`, import.meta.url)).isFile(), `${label} has no page`);
+  assert.ok(statSync(new URL(`../dist${href === '/' ? '/index' : href.replace(/^(\/resident)\/.*/, '$1')}.html`, import.meta.url)).isFile(), `${label} has no page`);
 }
 assert.ok(!app.includes('即將開放'), 'unfinished pages are not announced');
 for (const id of ['site-nav', 'volume-panel', 'settings-panel', 'account-panel']) assert.ok(app.includes(`"${id}"`), id);

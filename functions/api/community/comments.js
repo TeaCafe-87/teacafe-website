@@ -1,4 +1,5 @@
 import { json, userOrError, sameOrigin, writer, findPublishedPost, authorFields, isOfficialUser } from '../../_lib/community.js';
+import { notify } from '../../_lib/notify.js';
 import { featureEnabled } from '../site-features.js';
 
 export async function onRequestGet({ request, env }) {
@@ -20,7 +21,7 @@ export async function onRequestPost({ request, env }) {
   const body = String(data.body || '').trim();
   if (!body || body.length > 1000) return json({ error: 'invalid_comment' }, 400);
   if (!await findPublishedPost(env, postId)) return json({ error: 'post_not_found' }, 404);
-  const target = await env.DB.prepare('SELECT kind FROM community_posts WHERE id = ?').bind(postId).first();
+  const target = await env.DB.prepare('SELECT kind,title,author_id FROM community_posts WHERE id = ?').bind(postId).first();
   if (target && ['forum', 'gallery'].includes(target.kind) && !isOfficialUser(user, env) && !await featureEnabled(env, target.kind)) {
     return json({ error: 'feature_paused' }, 503);
   }
@@ -37,6 +38,7 @@ export async function onRequestPost({ request, env }) {
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
   await env.DB.prepare('INSERT INTO community_comments (id,post_id,body,author_id,author_username,author_name,author_avatar_url,created_at) VALUES (?,?,?,?,?,?,?,?)').bind(id, postId, body, ...authorFields(user), now).run();
+  if (target && target.author_id !== String(user.id)) await notify(env, { member: target.author_id, type: 'comment', title: target.title, href: `/${target.kind}/${postId}` });
   return json({ ok: true, comment: { id, post_id: postId, body, author_id: String(user.id), author_username: user.username, author_name: user.global_name || user.username, author_avatar_url: user.avatar_url, created_at: now } }, 201);
 }
 

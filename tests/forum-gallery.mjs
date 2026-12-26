@@ -42,6 +42,7 @@ db.exec("INSERT INTO site_features VALUES ('forum',0,'整理中','2026','admin')
 db.exec("INSERT INTO community_posts (id,kind,category,title,author_id,author_username,created_at,updated_at) VALUES ('old','forum','homes','舊貼文','a','a','2026-01-01T00:00:00.000Z','2026')");
 assert.equal((await list('kind=forum')).configured, false);
 migrate('0011_forum_gallery');
+migrate('0012_resident');
 assert.deepEqual({ ...db.prepare('SELECT * FROM site_features').get() }, { feature: 'forum', enabled: 0, note: '整理中', updated_at: '2026', updated_by: 'admin' });
 db.exec("INSERT INTO site_features VALUES ('support',0,NULL,'2026','admin'); DELETE FROM site_features");
 assert.equal((await list('kind=forum')).posts.length, 1);

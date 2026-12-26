@@ -464,7 +464,7 @@ html[data-motion="reduced"] .intro-play .site-intro * { animation: none !importa
   --type-h3: var(--fs-md);
 }
 body { background: var(--tc-paper); color: var(--tc-ink); font-family: var(--tc-sans); }
-@font-face { font-family: "TeaCafe Shufa"; src: url(/assets/fonts/teacafe-shufa.woff2?v=20261234) format("woff2"); font-display: swap; }
+@font-face { font-family: "TeaCafe Shufa"; src: url(/assets/fonts/teacafe-shufa.woff2?v=20261235) format("woff2"); font-display: swap; }
 
 /* Line breaking: headings and short labels never split a phrase (CJK breaks only at punctuation,
    overflow-wrap is the last resort); body copy avoids a lone character on its last line. */
@@ -677,14 +677,15 @@ body.site-nav-reveal .topbar::after { animation: tea-nav-line-in 1.08s var(--tc-
 
 /* Menu: the bar itself unrolls like a sheet of paper. The categories sit in its first row, each above its own pages. */
 .site-nav {
-  position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: center; gap: clamp(20px, min(15.2vw, 45vw - 218px - 108px * var(--text-scale, 1)), 290px); /* wide, but clear of the icons on the right */
+  position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: center; gap: clamp(20px, min(12vw, 30vw - 138px - 101px * var(--text-scale, 1)), 230px); /* wide, but clear of the icons on the right */
   max-height: 100vh; max-height: 100dvh; padding-bottom: 26px; overflow: hidden; overscroll-behavior: contain; scrollbar-width: none;
   background: var(--tc-paper); border-bottom: 1px solid var(--tc-line);
   clip-path: inset(0 0 calc(100% - var(--tc-topbar)) 0); transition: clip-path .3s ease;
 }
 .nav-open .site-nav { overflow-y: auto; clip-path: inset(0); transition: clip-path .5s var(--tc-ease); }
 .nav-group { display: grid; align-content: start; justify-items: start; }
-.nav-cat { position: sticky; top: 0; z-index: 1; height: var(--tc-topbar); background: var(--tc-paper); font-size: var(--fs-md); }
+.nav-cat { position: sticky; top: 0; z-index: 1; height: var(--tc-topbar); background: var(--tc-paper); }
+.nav-cat.ink-link { font-size: min(var(--fs-base), 5.6vw - 30px); } /* four names stay clear of the icons at the largest text */
 .nav-open .nav-cat[data-current]:not(:hover, :focus-visible) > .ink-mark::after { clip-path: inset(0 100% 0 0); }
 .nav-open [data-active] .nav-cat { color: var(--tc-ink); }
 .nav-title { display: none; font-weight: 400; color: var(--tc-muted); }
@@ -699,6 +700,7 @@ body.site-nav-reveal .topbar::after { animation: tea-nav-line-in 1.08s var(--tc-
 
 .top-tools { z-index: 1; display: flex; flex: none; gap: 6px; }
 .tool { display: grid; place-items: center; flex: none; width: 44px; height: 44px; }
+.tool[data-unread] .ink-mark::before { content: ""; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--tc-accent); }
 .tool svg, .tool .icon-discord { display: block; width: 22px; height: 22px; }
 .tool svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .icon-discord { background: currentColor; -webkit-mask: url(/image/discord.svg) center / contain no-repeat; mask: url(/image/discord.svg) center / contain no-repeat; }
@@ -745,8 +747,7 @@ body.site-nav-reveal .topbar::after { animation: tea-nav-line-in 1.08s var(--tc-
 .footer-links .ink-link { padding: 12px 0; color: var(--tc-ink); white-space: normal; overflow-wrap: anywhere; }
 
 @media (max-width: 960px) {
-  .site-nav { top: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 22px 16px; max-height: calc(100vh - var(--tc-topbar)); max-height: calc(100dvh - var(--tc-topbar)); padding: 6px var(--tc-gutter) 34px; clip-path: inset(0 0 100% 0); }
-  .nav-group:nth-child(3) { grid-area: 1 / 2 / span 2; }
+  .site-nav { top: 100%; display: grid; grid-template: auto auto / 1fr 1fr; grid-auto-flow: column; gap: 22px 16px; max-height: calc(100vh - var(--tc-topbar)); max-height: calc(100dvh - var(--tc-topbar)); padding: 6px var(--tc-gutter) 34px; clip-path: inset(0 0 100% 0); }
   .nav-cat, .tool-discord { display: none; }
   .nav-title { display: block; padding: 11px 0; }
   .nav-title[data-current] { color: var(--tc-ink); }
