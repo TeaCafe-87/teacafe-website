@@ -681,7 +681,6 @@ body.site-nav-reveal .topbar::after { animation: tea-nav-line-in 1.08s var(--tc-
 .nav-open .site-nav { overflow-y: auto; clip-path: inset(0); transition: clip-path .5s var(--tc-ease); }
 .nav-group { display: grid; align-content: start; justify-items: start; }
 .nav-cat { position: sticky; top: 0; z-index: 1; height: var(--tc-topbar); background: var(--tc-paper); }
-.nav-cat.ink-link { font-size: min(var(--fs-base), 5.6vw - 30px); } /* four names stay clear of the icons at the largest text */
 .nav-open .nav-cat[data-current]:not(:hover, :focus-visible) > .ink-mark::after { clip-path: inset(0 100% 0 0); }
 .nav-open [data-active] .nav-cat { color: var(--tc-ink); }
 .nav-title { display: none; font-weight: 400; color: var(--tc-muted); }
@@ -691,6 +690,8 @@ body.site-nav-reveal .topbar::after { animation: tea-nav-line-in 1.08s var(--tc-
 .nav-menu .ink-link { padding: 10px 0; color: var(--tc-ink); }
 /* Four pages to a column; the next ones stand to the right, in the space before the next category, so the categories
    never move. Large text on a narrower window has no such space: one column there. */
+/* At the largest text four columns stay clear of each other and of the icons. */
+@media (min-width: 961px) { .site-nav .ink-link { font-size: min(var(--fs-base), 5.6vw - 30px); } }
 @media (min-width: 961px) { .nav-menu { grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: 28px; width: 0; } }
 @media (min-width: 961px) and (max-width: 1365px) { html[data-text-size]:not([data-text-size="normal"]) .nav-menu { grid-template-rows: none; grid-auto-flow: row; } }
 
