@@ -179,8 +179,8 @@ await postRoute({ request: new Request(origin + '/forum/abc'), env: { ASSETS: { 
 assert.equal(asked, origin + '/forum');
 assert.ok(!readFileSync(new URL('../dist/assets/js/community.js', import.meta.url), 'utf8').includes('innerHTML'));
 // Each page has a day and a night picture at its foot, and both are in the site.
-for (const [page, picture] of [['forum', 'pavilion'], ['gallery', 'corridor']]) for (const time of ['day', 'night']) {
-  const file = `/assets/scenes/community-01/${picture}-${time}.webp`;
+for (const [page, picture] of [['forum', 'community-01/pavilion'], ['gallery', 'community-01/corridor'], ['resident', 'resident-01/cottage']]) for (const time of ['day', 'night']) {
+  const file = `/assets/scenes/${picture}-${time}.webp`;
   assert.ok(readFileSync(new URL(`../dist/${page}.html`, import.meta.url), 'utf8').includes(file));
   assert.ok(existsSync(new URL('../dist' + file, import.meta.url)));
 }
