@@ -1,25 +1,65 @@
-import { MAX_TOTAL_BYTES, MAX_MEDIA_FILES, MEDIA_TYPES, hasValidSignature, json, userOrError, sameOrigin, publicPost, authorFields, isOfficialUser } from '../../_lib/community.js';
+import { MAX_TOTAL_BYTES, MAX_MEDIA_FILES, MEDIA_TYPES, hasValidSignature, json, userOrError, publicPost, publicMedia, mediaOf, authorFields, isOfficialUser, writer, forumTopic, forumTopicNames } from '../../_lib/community.js';
 import { verifyTurnstile } from '../../_lib/turnstile.js';
 import { featureEnabled } from '../site-features.js';
 
-const select = `SELECT p.*, (SELECT COUNT(*) FROM community_likes l WHERE l.post_id=p.id) like_count,
+const PAGE = 20;
+const COLUMNS = `p.*, (SELECT COUNT(*) FROM community_likes l WHERE l.post_id=p.id) like_count,
   (SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id) comment_count,
   (SELECT COUNT(*) FROM community_shares s WHERE s.post_id=p.id) share_count,
-  EXISTS(SELECT 1 FROM community_likes l WHERE l.post_id=p.id AND l.author_id=?) liked
-  FROM community_posts p WHERE p.kind=? AND p.status='published' AND NOT (p.author_id='teacafe-system' AND p.id LIKE 'discussion-%')`;
+  EXISTS(SELECT 1 FROM community_likes l WHERE l.post_id=p.id AND l.author_id=?) liked`;
+const LIVE = `FROM community_posts p WHERE p.kind=? AND p.status='published' AND NOT (p.author_id='teacafe-system' AND p.id LIKE 'discussion-%')`;
+
+// Last month in Taiwan, as [start, end).
+export function lastMonth(now = Date.now()) {
+  const taipei = new Date(now + 8 * 3600000);
+  const start = back => new Date(Date.UTC(taipei.getUTCFullYear(), taipei.getUTCMonth() - back, 1) - 8 * 3600000).toISOString();
+  return [start(1), start(0)];
+}
+
+// hot: likes plus twice the comments of the last seven days. monthly: most liked last month, one work per author.
+function ranked(env, sort, viewer, kind) {
+  if (sort === 'hot') {
+    const week = new Date(Date.now() - 7 * 86400000).toISOString();
+    return env.DB.prepare(`SELECT * FROM (SELECT ${COLUMNS},
+        (SELECT COUNT(*) FROM community_likes l WHERE l.post_id=p.id AND l.created_at>=?)
+        + 2 * (SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id AND c.created_at>=?) score ${LIVE})
+      WHERE score>0 ORDER BY score DESC, created_at DESC, id LIMIT ${PAGE}`).bind(viewer, week, week, kind);
+  }
+  return env.DB.prepare(`SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY author_id ORDER BY score DESC, created_at, id) place
+      FROM (SELECT ${COLUMNS}, (SELECT COUNT(*) FROM community_likes l WHERE l.post_id=p.id AND l.created_at>=? AND l.created_at<?) score ${LIVE}) WHERE score>0)
+    WHERE place=1 ORDER BY score DESC, created_at, id LIMIT 6`).bind(viewer, ...lastMonth(), kind);
+}
 
 export async function onRequestGet({ request, env }) {
-  if (!env.DB) return json({ configured: false, posts: [], next_cursor: null });
-  const url = new URL(request.url);
-  const kind = url.searchParams.get('kind');
+  const closed = { configured: false, posts: [], next_cursor: null };
+  if (!env.DB) return json(closed);
+  const query = new URL(request.url).searchParams;
+  const kind = query.get('kind');
+  const sort = query.get('sort');
   if (!['gallery', 'forum'].includes(kind)) return json({ error: 'invalid_kind' }, 400);
-  const cursor = url.searchParams.get('cursor');
-  const category = url.searchParams.get('category');
-  const query = (url.searchParams.get('q') || '').trim().slice(0, 80);
-  const id = url.searchParams.get('id');
+  if (sort && !['hot', 'monthly'].includes(sort)) return json({ error: 'invalid_sort' }, 400);
   const user = await userOrError(request, env);
+  const viewer = user ? String(user.id) : '';
+  try {
+    const rows = (await (sort ? ranked(env, sort, viewer, kind) : latest(env, query, viewer, kind)).all()).results || [];
+    const visible = rows.slice(0, PAGE);
+    const media = await mediaOf(env, visible.map(row => row.id));
+    const last = visible.at(-1);
+    return json({
+      configured: true, posts: visible.map(row => publicPost(row, media[row.id])),
+      next_cursor: rows.length > PAGE ? `${last.created_at}|${last.id}` : null
+    });
+  } catch (error) {
+    // Bound, but the migrations have not run: the page is not open yet, which is not a failure.
+    if (/no such (table|column)/i.test(String(error?.message))) return json(closed);
+    return json({ error: 'storage_failed' }, 503);
+  }
+}
+
+function latest(env, query, viewer, kind) {
   const clauses = [];
-  const values = [user ? String(user.id) : '', kind];
+  const values = [viewer, kind];
+  const cursor = query.get('cursor');
   if (cursor) {
     const split = cursor.lastIndexOf('|');
     if (split > 0 && split < cursor.length - 1) {
@@ -28,40 +68,39 @@ export async function onRequestGet({ request, env }) {
       values.push(createdAt, createdAt, cursor.slice(split + 1));
     } else { clauses.push('p.created_at < ?'); values.push(cursor); }
   }
+  const id = query.get('id');
   if (id) { clauses.push('p.id = ?'); values.push(id); }
-  if (kind === 'forum' && category && category !== 'all') { clauses.push('p.category = ?'); values.push(category); }
-  if (query) {
-    const pattern = `%${query.replace(/[!%_]/g, '!$&')}%`;
+  const topic = kind === 'forum' && forumTopic(query.get('category'));
+  if (topic) {
+    const names = forumTopicNames(topic);
+    clauses.push(`p.category IN (${names.map(() => '?').join(',')})`);
+    values.push(...names);
+  }
+  const search = (query.get('q') || '').trim().slice(0, 80);
+  if (search) {
+    const pattern = `%${search.replace(/[!%_]/g, '!$&')}%`;
     clauses.push("(p.title LIKE ? ESCAPE '!' OR p.body LIKE ? ESCAPE '!')");
     values.push(pattern, pattern);
   }
-  const sql = `${select} ${clauses.length ? 'AND ' + clauses.join(' AND ') : ''} ORDER BY p.created_at DESC, p.id DESC LIMIT 21`;
-  const result = await env.DB.prepare(sql).bind(...values).all();
-  const rows = result.results || [];
-  const more = rows.length > 20;
-  const visible = rows.slice(0, 20);
-  const ids = visible.map(row => row.id);
-  let media = [];
-  if (ids.length) {
-    const placeholders = ids.map(() => '?').join(',');
-    media = (await env.DB.prepare(`SELECT id, post_id, mime_type, byte_size, position FROM community_media WHERE post_id IN (${placeholders}) ORDER BY position`).bind(...ids).all()).results || [];
-  }
-  const byPost = new Map();
-  for (const item of media) {
-    const group = byPost.get(item.post_id) || [];
-    group.push({ id: item.id, type: item.mime_type, size: item.byte_size, url: `/api/community/media/${encodeURIComponent(item.id)}` });
-    byPost.set(item.post_id, group);
-  }
-  return json({ configured: true, posts: visible.map(row => publicPost(row, byPost.get(row.id) || [])), next_cursor: more ? `${visible.at(-1).created_at}|${visible.at(-1).id}` : null });
+  return env.DB.prepare(`SELECT ${COLUMNS} ${[LIVE, ...clauses].join(' AND ')} ORDER BY p.created_at DESC, p.id DESC LIMIT ${PAGE + 1}`).bind(...values);
+}
+
+// Thumbnails come from the uploader's browser: [thumb-<n>, width-<n>, height-<n>] for the n-th file. They are
+// optional, so an unusable one is left out and the original is shown instead.
+const THUMB_TYPES = ['image/webp', 'image/jpeg'];
+async function thumbOf(form, index) {
+  const file = form.get(`thumb-${index}`);
+  const side = name => { const value = Number(form.get(`${name}-${index}`)); return Number.isInteger(value) && value > 0 && value <= 20000 ? value : null; };
+  const usable = file instanceof File && file.size > 0 && file.size <= 1024 * 1024 && THUMB_TYPES.includes(file.type) && await hasValidSignature(file);
+  return { file: usable ? file : null, width: side('width'), height: side('height') };
 }
 
 export async function onRequestPost({ request, env }) {
   if (!env.DB || !env.GALLERY_MEDIA) return json({ error: 'storage_not_configured' }, 503);
-  if (!sameOrigin(request)) return json({ error: 'invalid_origin' }, 403);
-  const user = await userOrError(request, env);
-  if (!user) return json({ error: 'authentication_required' }, 401);
+  const { user, error: refused } = await writer(request, env);
+  if (refused) return refused;
   const declared = Number(request.headers.get('Content-Length') || 0);
-  if (declared > MAX_TOTAL_BYTES + 2 * 1024 * 1024) return json({ error: 'files_too_large', max_bytes: MAX_TOTAL_BYTES }, 413);
+  if (declared > MAX_TOTAL_BYTES + 10 * 1024 * 1024) return json({ error: 'files_too_large', max_bytes: MAX_TOTAL_BYTES }, 413);
   let form;
   try { form = await request.formData(); } catch { return json({ error: 'invalid_form' }, 400); }
   if (!await verifyTurnstile(request, env, form.get('cf-turnstile-response'))) return json({ error: 'human_verification_required' }, 403);
@@ -75,7 +114,7 @@ export async function onRequestPost({ request, env }) {
   const category = kind === 'forum' ? String(form.get('category') || 'general').trim() : 'gallery';
   const official = isOfficialUser(user, env);
   if (category === 'official' && (!official || kind !== 'forum')) return json({ error: 'official_only' }, 403);
-  if (!title || title.length > 100 || body.length > 5000 || category.length > 40 || !/^[a-z0-9-]+$/.test(category)) return json({ error: 'invalid_post' }, 400);
+  if (!title || title.length > 100 || body.length > 5000 || (kind === 'forum' && !forumTopic(category))) return json({ error: 'invalid_post' }, 400);
   const attachments = form.getAll('media').filter(value => value instanceof File);
   if (attachments.length > MAX_MEDIA_FILES) return json({ error: 'too_many_files', max_files: MAX_MEDIA_FILES }, 413);
   if (attachments.some(file => file.size === 0 && file.name)) return json({ error: 'empty_media' }, 400);
@@ -97,18 +136,26 @@ export async function onRequestPost({ request, env }) {
       const mediaId = crypto.randomUUID();
       const key = `community/${id}/${mediaId}.${MEDIA_TYPES.get(file.type)}`;
       await env.GALLERY_MEDIA.put(key, file.stream(), { httpMetadata: { contentType: file.type }, customMetadata: { postId: id } });
-      stored.push({ id: mediaId, key, type: file.type, size: file.size, position: i });
+      const item = { id: mediaId, object_key: key, mime_type: file.type, byte_size: file.size, thumb_key: null, width: null, height: null };
+      stored.push(item);
+      const thumb = await thumbOf(form, i);
+      Object.assign(item, { width: thumb.width, height: thumb.height });
+      if (thumb.file) {
+        item.thumb_key = `community/${id}/${mediaId}-thumb.${MEDIA_TYPES.get(thumb.file.type)}`;
+        await env.GALLERY_MEDIA.put(item.thumb_key, thumb.file.stream(), { httpMetadata: { contentType: thumb.file.type }, customMetadata: { postId: id } });
+      }
     }
     const author = authorFields(user);
     const statements = [env.DB.prepare(`INSERT INTO community_posts (id,kind,category,title,body,author_id,author_username,author_name,author_avatar_url,status,created_at,updated_at)
       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id, kind, category, title, body, ...author, postStatus, now, now)];
-    for (const item of stored) {
-      statements.push(env.DB.prepare('INSERT INTO community_media (id,post_id,object_key,mime_type,byte_size,position,created_at) VALUES (?,?,?,?,?,?,?)').bind(item.id, id, item.key, item.type, item.size, item.position, now));
-    }
+    stored.forEach((item, position) => {
+      statements.push(env.DB.prepare('INSERT INTO community_media (id,post_id,object_key,mime_type,byte_size,position,created_at,thumb_key,width,height) VALUES (?,?,?,?,?,?,?,?,?,?)')
+        .bind(item.id, id, item.object_key, item.mime_type, item.byte_size, position, now, item.thumb_key, item.width, item.height));
+    });
     await env.DB.batch(statements);
   } catch (error) {
-    await Promise.all(stored.map(item => env.GALLERY_MEDIA.delete(item.key).catch(() => {})));
+    await Promise.all(stored.flatMap(item => [item.object_key, item.thumb_key]).filter(Boolean).map(key => env.GALLERY_MEDIA.delete(key).catch(() => {})));
     return json({ error: 'storage_failed' }, 500);
   }
-  return json({ ok: true, status: postStatus, post: publicPost({ id, kind, category, title, body, author_id: String(user.id), author_username: user.username, author_name: user.global_name, author_avatar_url: user.avatar_url, created_at: now }, stored.map(item => ({ id: item.id, type: item.type, size: item.size, url: `/api/community/media/${item.id}` }))) }, 201);
+  return json({ ok: true, status: postStatus, post: publicPost({ id, kind, category, title, body, author_id: String(user.id), author_username: user.username, author_name: user.global_name, author_avatar_url: user.avatar_url, created_at: now }, stored.map(publicMedia)) }, 201);
 }

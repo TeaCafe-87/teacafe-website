@@ -8,7 +8,7 @@ import { onRequestGet as members } from '../functions/api/admin/members.js';
 import { onRequestGet as authorPosts } from '../functions/api/admin/posts.js';
 
 const db = new DatabaseSync(':memory:');
-for (const filename of ['0001_community.sql', '0002_content.sql', '0004_admin.sql']) {
+for (const filename of ['0001_community.sql', '0002_content.sql', '0004_admin.sql', '0009_featured_and_flags.sql', '0011_forum_gallery.sql', '0012_resident.sql']) {
   db.exec(readFileSync(new URL(`../migrations/${filename}`, import.meta.url), 'utf8'));
 }
 const DB = {
@@ -77,7 +77,7 @@ const anotherPlayer = await cookie('222222222222222222');
 const pendingForum = await (await submit({ request: request('/api/community/posts', anotherPlayer, 'POST', form()), env })).json();
 assert.equal(pendingForum.status, 'pending');
 assert.equal((await review({ request: request('/api/community/moderation', anotherPlayer, 'POST', JSON.stringify({ postId: pendingForum.post.id, decision: 'approve' })), env })).status, 403);
-assert.equal((await review({ request: request('/api/community/moderation', admin, 'POST', JSON.stringify({ postId: pendingForum.post.id, decision: 'reject' })), env })).status, 200);
+assert.equal((await review({ request: request('/api/community/moderation', admin, 'POST', JSON.stringify({ postId: pendingForum.post.id, decision: 'reject', reason: '內容不完整' })), env })).status, 200);
 assert.equal((await (await feed({ request: request('/api/community/posts?kind=forum'), env })).json()).posts.length, 1);
 assert.equal((await members({ request: request('/api/admin/members', player), env })).status, 403);
 db.prepare(`INSERT INTO site_members (discord_id,username,first_login_at,last_login_at,login_count) VALUES (?,?,?,?,?)`).run('123456789012345678', 'test-player', '2026-10-17T00:00:00Z', '2026-10-17T00:00:00Z', 1);

@@ -1,10 +1,8 @@
-import { json, userOrError, sameOrigin, findPublishedPost } from '../../_lib/community.js';
+import { json, writer, findPublishedPost } from '../../_lib/community.js';
 
 export async function onRequestPost({ request, env }) {
-  if (!env.DB) return json({ error: 'database_not_configured' }, 503);
-  if (!sameOrigin(request)) return json({ error: 'invalid_origin' }, 403);
-  const user = await userOrError(request, env);
-  if (!user) return json({ error: 'authentication_required' }, 401);
+  const { user, error } = await writer(request, env);
+  if (error) return error;
   let data;
   try { data = await request.json(); } catch { return json({ error: 'invalid_json' }, 400); }
   const postId = String(data.postId || '');

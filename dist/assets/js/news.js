@@ -60,8 +60,8 @@
     return el('article', 'news-row', dateOf(item), el('h2', '', title), categoryOf(item));
   };
   const showMessage = (text, action) => {
-    const message = el('p', 'news-message', text);
-    message.setAttribute('role', 'status');
+    const message = el(id ? 'h1' : 'p', 'news-message', text); // on /news/<id> nothing else is the heading
+    if (!id) message.setAttribute('role', 'status');
     list.replaceChildren(message, ...(action ? [action] : []));
   };
   const showError = retry => {

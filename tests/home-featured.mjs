@@ -11,7 +11,7 @@ import { onRequestPost as comment } from '../functions/api/community/comments.js
 import { onRequestGet as moderationList, onRequestPost as moderate } from '../functions/api/community/moderation.js';
 
 const db = new DatabaseSync(':memory:');
-for (const filename of ['0001_community.sql', '0002_content.sql', '0004_admin.sql', '0005_supporters.sql', '0009_featured_and_flags.sql']) {
+for (const filename of ['0001_community.sql', '0002_content.sql', '0004_admin.sql', '0005_supporters.sql', '0009_featured_and_flags.sql', '0011_forum_gallery.sql']) {
   db.exec(readFileSync(new URL(`../migrations/${filename}`, import.meta.url), 'utf8'));
 }
 const DB = {
@@ -24,7 +24,7 @@ const DB = {
     });
     return { ...bind([]), bind: (...values) => bind(values) };
   },
-  batch: async statements => { for (const statement of statements) await statement.run(); }
+  batch: async statements => { const results = []; for (const statement of statements) results.push(await statement.run()); return results; }
 };
 const env = { DB, SESSION_SECRET: 'test-session-secret', GALLERY_MEDIA: { async put() {}, async delete() {} } };
 const origin = 'https://teacafe.xyz';
@@ -127,9 +127,9 @@ await adminFeatures({ request: request('/api/admin/features', admin, 'POST', { f
 res = await moderationList({ request: request('/api/community/moderation?view=decided', admin), env });
 payload = await res.json();
 assert.ok(payload.posts.some(post => post.id === postId));
-res = await moderate({ request: request('/api/community/moderation', admin, 'POST', { postId, decision: 'reject' }), env });
+res = await moderate({ request: request('/api/community/moderation', admin, 'POST', { postId, decision: 'reject', reason: '重複投稿' }), env });
 assert.equal(res.status, 409, 'without revise, decided posts stay decided');
-res = await moderate({ request: request('/api/community/moderation', admin, 'POST', { postId, decision: 'reject', revise: true }), env });
+res = await moderate({ request: request('/api/community/moderation', admin, 'POST', { postId, decision: 'reject', reason: '重複投稿', revise: true }), env });
 assert.equal(res.status, 200);
 assert.equal(db.prepare('SELECT status FROM community_posts WHERE id=?').get(postId).status, 'hidden');
 res = await moderate({ request: request('/api/community/moderation', admin, 'POST', { postId, decision: 'approve', revise: true }), env });
