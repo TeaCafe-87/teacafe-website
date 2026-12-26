@@ -581,7 +581,7 @@
   }
   if (id) {
     document.querySelector('.page-title').remove();
-    root.classList.add('is-single');
+    document.body.classList.add('is-post');
     const back = link('/' + kind, `回到${NAME}`);
     // Going back keeps the visitor's filter and place in the list.
     back.addEventListener('click', event => {
