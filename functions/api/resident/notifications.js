@@ -1,5 +1,5 @@
 import { json, sameOrigin, userOrError } from '../../_lib/community.js';
-import { notificationsSince, unreadCount } from '../../_lib/notify.js';
+import { forgetOldNotices, unreadCount } from '../../_lib/notify.js';
 
 const PAGE = 30;
 
@@ -10,7 +10,7 @@ export async function onRequestGet({ request, env }) {
   if (!env.DB) return json(closed);
   const [at, after] = (new URL(request.url).searchParams.get('cursor') || '').split('|');
   try {
-    await env.DB.prepare('DELETE FROM notifications WHERE created_at<=?').bind(notificationsSince()).run();
+    await forgetOldNotices(env);
     const rows = (await env.DB.prepare(`SELECT id,type,title,detail,href,count,created_at,read_at FROM notifications WHERE member_id=?
       ${after ? 'AND (created_at<? OR (created_at=? AND id<?))' : ''} ORDER BY created_at DESC, id DESC LIMIT ${PAGE + 1}`)
       .bind(String(user.id), ...(after ? [at, at, after] : [])).all()).results || [];

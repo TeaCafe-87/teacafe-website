@@ -4,6 +4,7 @@
   'use strict';
   const root = document.querySelector('[data-community]');
   if (!root) return;
+  const { el, button, icon, count, link, dateOf, say, getJson, openDialog, coverOf } = window.TeaUI; // ui.js
   const kind = root.dataset.community;
   const isForum = kind === 'forum';
   const NAME = isForum ? '玩家論壇' : '玩家相冊';
@@ -22,48 +23,14 @@
     invalid_media_content: '有檔案的格式不支援', already_reported: '你已經檢舉過這篇貼文', report_rate_limited: '今天的檢舉次數已達上限'
   };
 
-  const el = (tag, className, ...children) => {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    node.append(...children.filter(child => child !== null && child !== undefined));
-    return node;
-  };
-  const button = (className, text, onClick) => {
-    const node = el('button', className, text);
-    node.type = 'button';
-    if (onClick) node.addEventListener('click', onClick);
-    return node;
-  };
-  const icon = name => {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', '/assets/icons.svg#i-' + name);
-    svg.classList.add('icon');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.append(use);
-    return svg;
-  };
-  const count = (name, value, label) => {
-    const node = el('span', 'cm-count', icon(name), el('span', 'num', String(value)));
-    node.title = label;
-    node.append(el('span', 'cm-hidden', label));
-    return node;
-  };
-  const link = (href, text) => { const node = el('a', 'ink-link', el('span', 'ink-mark', text)); node.href = href; return node; };
   const urlOf = post => `/${kind}/${encodeURIComponent(post.id)}`;
   const authorOf = item => item.author_name || item.author_username || '玩家';
   const officialOf = item => item.is_official ? el('span', 'cm-official', '官方') : null;
-  const dateOf = item => {
-    const time = el('time', 'cm-date', new Date(item.created_at).toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' }).replaceAll('-', '.'));
-    time.dateTime = item.created_at;
-    return time;
-  };
   const avatarOf = item => {
     const img = el('img', 'cm-avatar');
     Object.assign(img, { alt: '', width: 40, height: 40, loading: 'lazy', src: item.author_avatar_url || '/image/brand/teacafe-icon-192.png' });
     return img;
   };
-  const say = text => dispatchEvent(new CustomEvent('teacafe-toast', { detail: text }));
   const still = () => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const items = root.querySelector('[data-community-items]');
@@ -79,26 +46,7 @@
     items.replaceChildren(message, ...(action ? [action] : []));
   };
   const showError = retry => showMessage('讀取失敗', button('mc-button secondary', '重試', event => { event.currentTarget.disabled = true; retry(); }));
-  const getJson = async url => {
-    const response = await fetch(url, { headers: { Accept: 'application/json' } });
-    if (!response.ok) throw new Error('community');
-    return response.json();
-  };
-
   /* ---------- Dialogs ---------- */
-  function openDialog(title, ...content) {
-    const heading = el('h2', '', title);
-    heading.id = 'cm-dialog-title';
-    const close = button('cm-close', '×', () => dialog.requestClose ? dialog.requestClose() : dialog.close());
-    close.setAttribute('aria-label', '關閉');
-    const dialog = el('dialog', 'cm-dialog', el('header', '', heading, close), ...content);
-    dialog.setAttribute('aria-labelledby', heading.id);
-    dialog.addEventListener('close', () => dialog.remove());
-    document.body.append(dialog);
-    dialog.showModal();
-    return dialog;
-  }
-
   // Signed in, and a member when the server asks for one. Otherwise a dialog with the way in. The server checks again.
   async function mayWrite() {
     const state = await window.TeaCafeAuth.ready;
@@ -141,21 +89,6 @@
   let cursor = null;
   let latest = 0; // the newest request wins when filters are pressed quickly
 
-  // What a list shows of a post's files: the first one's thumbnail, or the picture itself for older files.
-  function coverOf(post) {
-    const first = post.media[0];
-    if (!first) return null;
-    const src = first.thumb_url || (first.type.startsWith('image/') ? first.url : null);
-    const frame = el('span', 'cm-frame');
-    if (src) {
-      const img = el('img');
-      Object.assign(img, { alt: '', loading: 'lazy', decoding: 'async', src });
-      if (first.width && first.height) { img.width = first.width; img.height = first.height; }
-      frame.append(img);
-    }
-    if (first.type.startsWith('video/')) frame.append(el('span', 'cm-play', icon('play')));
-    return frame;
-  }
   function rowOf(post) {
     const title = link(urlOf(post), post.title);
     return el('article', 'cm-row rise',
@@ -635,7 +568,10 @@
         [...files].forEach(drop);
         form.reset();
         dialog.close();
-        say(result.status === 'pending' ? '已送出，等待審核' : '已發布');
+        if (result.status !== 'pending') return say('已發布');
+        const mine = el('a', 'mc-button', '查看我的內容');
+        mine.href = '/resident/content?status=pending';
+        openDialog('已送出，等待審核', el('div', 'cm-actions-end', mine));
       } catch (error) { note.textContent = error.message; }
       finally {
         sending = submit.disabled = pick.disabled = false;

@@ -1,5 +1,5 @@
 -- Run once, after 0011. Resident centre: notifications. Nothing existing changes.
--- type: approved, rejected, comment (later: ticket, order). Rows older than 90 days are deleted when a list is read.
+-- type: approved, rejected, comment (later: ticket, order). Rows older than 90 days are deleted whenever one is added or a list is read.
 CREATE TABLE IF NOT EXISTS notifications (
   id TEXT PRIMARY KEY,
   member_id TEXT NOT NULL,
