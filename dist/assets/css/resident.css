@@ -6,6 +6,7 @@
 .resident-page .rs-main { grid-column: 2; min-width: 0; padding-top: var(--sp-6); border-top: 2px solid var(--tc-ink); }
 .resident-page .rs-main > h2 { margin: 0 0 var(--sp-5); color: var(--tc-ink); font: 700 var(--fs-xl) / 1.4 var(--tc-display); letter-spacing: .02em; }
 .resident-page .is-signed-out .rs-main { grid-column: 1 / -1; padding-top: var(--sp-7); }
+.resident-page .is-signed-out .rs-reason { margin-bottom: var(--sp-5); }
 .resident-page .cm-filter { padding-bottom: var(--sp-4); }
 .resident-page .cm-filter .ink-link { display: inline-flex; align-items: center; }
 .resident-page .rs-box > .cm-message + .mc-button { margin: 0; }

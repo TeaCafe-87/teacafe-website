@@ -417,7 +417,7 @@
   const features = fetch('/api/site-features').then(response => response.json()).catch(() => ({}));
   window.TeaCafeAuth.ready.then(async state => {
     auth = state;
-    if (!auth.authenticated) { root.classList.add('is-signed-out'); root.querySelector('.rs-main').replaceChildren(loginButton()); return; }
+    if (!auth.authenticated) { root.classList.add('is-signed-out'); root.querySelector('.rs-main').replaceChildren(el('p', 'rs-reason', '登入後可以查看個人資料、通知和訂單，管理自己的貼文，也能聯絡客服。'), loginButton()); return; }
     supportOpen = auth.is_official || (await features).features?.support?.enabled === true;
     menu.replaceChildren(...Object.entries(PAGES).filter(([name]) => name !== 'support' || supportOpen).map(([name, [label]]) => link('/resident/' + name, label)));
     menu.hidden = false;

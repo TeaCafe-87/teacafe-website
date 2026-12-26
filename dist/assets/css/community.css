@@ -39,6 +39,7 @@ html[data-theme-fade] .cm-page .cm-scene .is-night { transition: opacity .8s eas
 
 /* ---------- Forum list ---------- */
 .cm-page .cm-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-6); min-height: 108px; padding: var(--sp-4) 0; border-top: 1px solid var(--tc-line); }
+.cm-page .cm-section .cm-items > :is(.cm-row, .cm-message):first-child { border-top: 2px solid var(--tc-ink); } /* the main content of a page starts at this line, as on news, legal and plans */
 .cm-page .cm-row:last-child { border-bottom: 1px solid var(--tc-line); }
 .cm-page .cm-row-main { flex: 1; min-width: 0; }
 .cm-page .cm-row h2 { margin: 0 0 var(--sp-2); color: var(--tc-ink); font: 600 var(--fs-md) / 1.6 var(--tc-sans); word-break: normal; text-wrap: pretty; }

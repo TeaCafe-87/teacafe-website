@@ -751,6 +751,7 @@ body.site-nav-reveal .topbar::after { animation: tea-nav-line-in 1.08s var(--tc-
   .nav-title[data-current] { color: var(--tc-ink); }
   .nav-open .nav-menu { opacity: 1; }
   .nav-menu .ink-link { padding: 13px 0; }
+  .site-nav :is(.ink-link, .nav-title) { font-size: min(var(--fs-base), 11vw - 7px); } /* the longest name in the largest text still fits a small phone */
   .nav-toggle { display: grid; }
   .topbar { gap: 0; }
   .top-tools { gap: 0; margin-left: auto; }
