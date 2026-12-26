@@ -1,4 +1,5 @@
 // Home page sections: structure, live-data wiring, scene stepping, titles and the seal pass.
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync, statSync } from 'node:fs';
@@ -83,7 +84,9 @@ assert.match(journey, /if \(!filmSet \|\| !window\.TeaJourneyNav\) return;/, 'st
 assert.ok(read('index.html').indexOf('journey-nav.js') < read('index.html').indexOf('home-journey.js'), 'journey-nav.js loads before home-journey.js');
 
 // Titles: brush calligraphy font, shipped renamed under the OFL, and not selectable by accident.
-assert.match(ui, /@font-face \{ font-family: "TeaCafe Shufa"; src: url\(\/assets\/fonts\/teacafe-shufa\.woff2(?:\?v=\d+)?\)/);
+// ?v= is the font's own hash, so a rebuilt font can never ship behind a cached old one.
+const fontHash = createHash('sha256').update(readFileSync(new URL('../dist/assets/fonts/teacafe-shufa.woff2', import.meta.url))).digest('hex').slice(0, 8);
+assert.ok(ui.includes(`@font-face { font-family: "TeaCafe Shufa"; src: url(/assets/fonts/teacafe-shufa.woff2?v=${fontHash})`), `site.css must load teacafe-shufa.woff2?v=${fontHash}`);
 assert.ok(statSync(new URL('../dist/assets/fonts/teacafe-shufa.woff2', import.meta.url)).size < 200_000);
 assert.match(read('assets/fonts/LICENSE-teacafe-shufa.txt'), /Reserved Font Name Bakudai/);
 assert.match(ui, /user-select: none/);
