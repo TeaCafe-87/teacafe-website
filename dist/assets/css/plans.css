@@ -1,0 +1,44 @@
+/* Season card and support (/plans, script: plans.js). Buttons, notes and the dialog come from site.css and community.css.
+   Selectors start at .plans-page so they outrank the text-size rules in site.css. */
+.plans-page .page.page > .plans[data-plans] { display: block; min-height: 0; max-width: calc(1240px + 2 * var(--tc-gutter)); background: none; }
+.plans-page .plans h2 { margin: 0 0 var(--sp-4); color: var(--tc-ink); font: 700 var(--fs-xl) / 1.4 var(--tc-display); letter-spacing: .02em; }
+.plans-page .plans :is(p, li) { margin: 0; color: var(--tc-body); font: 400 var(--fs-base) / 1.9 var(--tc-sans); }
+
+.plans-page .pl-season { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+/* The card itself: the four seasons on the lake, a brushed name and a seal. */
+.plans-page .pl-card { position: relative; aspect-ratio: 8 / 5; overflow: hidden; container-type: inline-size; border: 1px solid var(--tc-line); border-radius: var(--r-lg); background: #f2ecdd url('/assets/scenes/rules-02/lake-day.webp') 0 74% / auto 104%; }
+body.plans-page.theme-night .pl-card { background-color: #0c1423; background-image: url('/assets/scenes/rules-02/lake-night.webp'); }
+.plans-page .pl-card::after { content: ""; position: absolute; inset: 2.2cqw; border: 1px solid var(--tc-line); border-radius: var(--r-sm); }
+.plans-page .pl-card-name { position: absolute; top: 6cqw; right: 7cqw; color: var(--tc-ink); font: 400 13cqw / 1.05 var(--tc-brush); writing-mode: vertical-rl; }
+.plans-page .pl-card-season { position: absolute; bottom: 6cqw; left: 6cqw; max-width: 62cqw; overflow: hidden; color: var(--tc-ink); font: 700 max(14px, 4cqw) / 1.4 var(--tc-display); text-overflow: ellipsis; white-space: nowrap; }
+.plans-page .pl-card-seal { position: absolute; right: 7.5cqw; bottom: 6cqw; display: grid; place-items: center; width: 10cqw; height: 10cqw; border-radius: 1cqw; background: #9e3b2e; color: #f8f1e2; font: 400 4cqw / 1.05 var(--tc-brush); writing-mode: vertical-rl; }
+
+.plans-page .pl-now { min-height: calc(76px * var(--ts)); margin-top: var(--sp-5); }
+.plans-page .pl-now .mc-button { margin-top: var(--sp-3); }
+.plans-page .plans dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr)); gap: var(--sp-3) var(--sp-5); margin: 0; padding: var(--sp-4) 0; border-block: 1px solid var(--tc-line); font: 400 var(--fs-base) / 1.6 var(--tc-sans); }
+.plans-page .plans dt { color: var(--tc-muted); font-size: var(--fs-sm); }
+.plans-page .plans dd { margin: 0; color: var(--tc-ink); font-weight: 600; overflow-wrap: anywhere; }
+.plans-page .plans .pl-price { display: flex; align-items: baseline; gap: var(--sp-2); margin-top: var(--sp-5); color: var(--tc-ink); line-height: 1.1; }
+.plans-page .pl-price b { font: 700 calc(clamp(48px, 5vw, 72px) * var(--ts)) / 1 var(--tc-sans); font-variant-numeric: lining-nums tabular-nums; }
+.plans-page .plans .pl-closed { margin-top: var(--sp-4); color: var(--tc-ink); font-weight: 600; }
+.plans-page .plans .pl-test { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); margin-top: var(--sp-4); }
+.plans-page .pl-test span { color: var(--tc-muted); font-size: var(--fs-sm); }
+
+.plans-page .pl-more { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); margin-top: var(--sp-8); padding-top: var(--sp-7); border-top: 2px solid var(--tc-ink); }
+.plans-page .pl-more ul { margin: 0; padding-left: 1.3em; list-style: disc; }
+.plans-page .pl-more li::marker { color: var(--tc-muted); }
+
+.plans-page .pl-checkout dl { margin: 0; border-bottom: 1px solid var(--tc-line); }
+.plans-page .pl-checkout dl > div { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: var(--sp-3); padding: var(--sp-3) 0; border-top: 1px solid var(--tc-line); font: 400 var(--fs-base) / 1.7 var(--tc-sans); }
+.plans-page .pl-checkout dt { font-weight: 600; }
+.plans-page .pl-checkout dd { display: flex; align-items: center; gap: var(--sp-2); margin: 0; overflow-wrap: anywhere; }
+.plans-page .pl-checkout dd img { image-rendering: pixelated; }
+.plans-page .pl-checkout fieldset { display: flex; flex-wrap: wrap; gap: 0 var(--sp-6); margin: 0; padding: 0; border: 0; }
+.plans-page .pl-checkout legend { padding: 0; font: 600 var(--fs-base) / 1.5 var(--tc-sans); }
+.plans-page .cm-dialog .pl-choice { display: flex; align-items: start; gap: var(--sp-3); min-height: 44px; padding: 8px 0; font-weight: 400; line-height: 1.7; cursor: pointer; }
+.plans-page .cm-dialog .pl-choice input { flex: none; width: 20px; min-height: 0; height: 20px; margin: calc((1.7 * var(--fs-base) - 20px) / 2) 0 0; padding: 0; accent-color: var(--tc-ink); }
+
+@media (max-width: 860px) {
+  .plans-page :is(.pl-season, .pl-more) { grid-template-columns: minmax(0, 1fr); }
+  .plans-page .pl-more { gap: var(--sp-7); margin-top: var(--sp-7); }
+}

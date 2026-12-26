@@ -38,6 +38,10 @@
 .resident-page :is(.rs-actions, .rs-start) { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-4); }
 .resident-page .rs-dot { flex: none; width: 10px; height: 10px; margin-right: var(--sp-2); border-radius: 50%; background: var(--tc-accent); }
 
+.resident-page .rs-order { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15em), 1fr)); gap: var(--sp-3) var(--sp-5); margin: var(--sp-4) 0 0; font: 400 var(--fs-base) / 1.6 var(--tc-sans); }
+.resident-page .rs-order dt { color: var(--tc-muted); font-size: var(--fs-sm); }
+.resident-page .rs-order dd { margin: 0; color: var(--tc-ink); overflow-wrap: anywhere; }
+
 @media (max-width: 760px) {
   .resident-page .page.page > .resident[data-resident] { grid-template-columns: minmax(0, 1fr); }
   .resident-page .rs-nav { position: static; display: flex; flex-wrap: wrap; gap: 0 var(--sp-5); padding: 0 0 var(--sp-5); }
