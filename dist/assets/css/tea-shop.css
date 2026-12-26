@@ -100,6 +100,20 @@
 .ledger td { font-family: var(--tc-mono); font-variant-numeric: tabular-nums; }
 .ledger td.empty { padding: var(--sp-6) 0; font-family: var(--tc-sans); color: var(--tc-muted); }
 .ledger-foot { margin: var(--sp-5) 0 0; font-size: var(--fs-sm); color: var(--tc-muted); }
+/* On a phone every trade is two lines, so prices show without scrolling sideways. */
+@media (max-width: 700px) {
+  .ledger table { min-width: 0; }
+  .ledger :is(table, tbody) { display: block; }
+  .ledger thead { display: none; }
+  .ledger tbody tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 2px 10px; padding: 12px 0; border-bottom: 1px solid var(--tc-line); }
+  .ledger tbody td { padding: 0; border: 0; }
+  .ledger td:nth-child(2):not(:last-child) { grid-area: 1 / 1 / 2 / 4; overflow-wrap: anywhere; }
+  .ledger td:nth-child(6) { grid-area: 1 / 4; text-align: right; }
+  .ledger td:is(:nth-child(1), :nth-child(3), :nth-child(4), :nth-child(5)):not(.empty) { grid-row: 2; font-size: var(--fs-sm); }
+  .ledger td:nth-child(5) { text-align: right; color: var(--tc-muted); }
+  .ledger td:nth-child(5)::before { content: "每股 "; font-family: var(--tc-sans); }
+  .ledger td.empty { grid-column: 1 / -1; padding: var(--sp-5) 0; }
+}
 .market-page .buy { color: var(--tc-green); }
 .market-page .sell { color: var(--tc-accent); }
 

@@ -47,7 +47,7 @@ html[data-theme-fade] .news-page .news-scene .is-night { transition: opacity .8s
 .news-page .news-items > .news-row:last-child { border-bottom: 1px solid var(--tc-line); }
 
 .news-page .news-more { margin: var(--sp-7) 0 0; text-align: center; }
-.news-page .news-message { margin: 0 0 var(--sp-5); padding-top: var(--sp-7); border-top: 1px solid var(--tc-line); color: var(--tc-muted); font: 400 var(--fs-lg) / 1.6 var(--tc-display); }
+.news-page .news-message { margin: 0 0 var(--sp-5); padding-top: var(--sp-7); border-top: 2px solid var(--tc-ink); color: var(--tc-muted); font: 400 var(--fs-lg) / 1.6 var(--tc-display); }
 
 .news-page .news-back { margin: 0 0 var(--sp-5); }
 .news-page .news-back .ink-link { display: inline-flex; align-items: center; min-height: 44px; }
