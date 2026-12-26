@@ -38,6 +38,26 @@
 .resident-page :is(.rs-actions, .rs-start) { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-4); }
 .resident-page .rs-dot { flex: none; width: 10px; height: 10px; margin-right: var(--sp-2); border-radius: 50%; background: var(--tc-accent); }
 
+.resident-page .rs-status.is-waiting_member { color: var(--tc-accent); }
+.resident-page .rs-status.is-closed { color: var(--tc-muted); font-weight: 400; }
+.resident-page .rs-box > .rs-start:first-child { align-items: center; margin: 0 0 var(--sp-6); }
+.resident-page .rs-box > .rs-start .rs-reason { margin: 0; }
+.resident-page .rs-box > .rs-reason { margin-bottom: var(--sp-5); }
+.resident-page .rs-ticket { padding-bottom: var(--sp-5); }
+.resident-page .rs-ticket h3 { margin: 0 0 var(--sp-2); color: var(--tc-ink); font: 700 var(--fs-lg) / 1.5 var(--tc-display); overflow-wrap: anywhere; word-break: normal; }
+.resident-page .rs-message { display: grid; gap: var(--sp-3); padding: var(--sp-5) 0; border-top: 1px solid var(--tc-line); }
+.resident-page .rs-message.is-staff .cm-meta b { color: var(--tc-accent); }
+.resident-page .rs-message .cm-text { max-width: 46em; line-height: 1.8; }
+.resident-page .rs-files { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.resident-page .rs-files .cm-zoom { width: 176px; height: 118px; }
+.resident-page .rs-files img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-sm); background: var(--tc-surface); }
+.resident-page .rs-files video { display: block; width: min(480px, 100%); aspect-ratio: 16 / 9; border-radius: var(--r-sm); background: #000; }
+.resident-page .rs-talk { border-bottom: 1px solid var(--tc-line); }
+.resident-page .rs-form { gap: var(--sp-4); }
+.resident-page .rs-talk + .rs-form { padding-top: var(--sp-6); }
+.resident-page .rs-form label { display: grid; gap: var(--sp-2); color: var(--tc-ink); font: 600 var(--fs-base) / 1.5 var(--tc-sans); }
+.resident-page .rs-form[inert] { opacity: .6; }
+
 .resident-page .rs-order { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15em), 1fr)); gap: var(--sp-3) var(--sp-5); margin: var(--sp-4) 0 0; font: 400 var(--fs-base) / 1.6 var(--tc-sans); }
 .resident-page .rs-order dt { color: var(--tc-muted); font-size: var(--fs-sm); }
 .resident-page .rs-order dd { margin: 0; color: var(--tc-ink); overflow-wrap: anywhere; }

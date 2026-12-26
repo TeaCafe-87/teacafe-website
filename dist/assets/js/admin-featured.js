@@ -3,7 +3,7 @@
   'use strict';
   const $ = (selector, parent = document) => parent.querySelector(selector);
   const toast = (message) => window.dispatchEvent(new CustomEvent('teacafe-toast', { detail: message }));
-  const FEATURE_NAMES = { forum: '玩家論壇', gallery: '玩家相冊', wiki: '伺服器 Wiki', market: '月映茶行', featured: '首頁精選牆' };
+  const FEATURE_NAMES = { forum: '玩家論壇', gallery: '玩家相冊', wiki: '伺服器 Wiki', market: '月映茶行', featured: '首頁精選牆', support: '客服中心' };
 
   /* ---------- Featured wall manager ---------- */
   const featuredList = $('[data-featured-list]');

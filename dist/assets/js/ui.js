@@ -53,6 +53,17 @@ window.TeaUI = (() => {
     dialog.showModal();
     return dialog;
   }
+  function enlarge(src, alt) {
+    const img = el('img');
+    Object.assign(img, { src, alt });
+    const dialog = el('dialog', 'cm-lightbox', img, button('cm-close', '×'));
+    dialog.setAttribute('aria-label', alt);
+    dialog.querySelector('button').setAttribute('aria-label', '關閉');
+    dialog.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => dialog.remove());
+    document.body.append(dialog);
+    dialog.showModal();
+  }
   // What a list shows of a post's files: the first one's thumbnail, or the picture itself for older files.
   function coverOf(post) {
     const first = post.media[0];
@@ -68,5 +79,5 @@ window.TeaUI = (() => {
     if (first.type.startsWith('video/')) frame.append(el('span', 'cm-play', icon('play')));
     return frame;
   }
-  return { el, button, icon, count, link, dateOf, say, getJson, openDialog, coverOf };
+  return { el, button, icon, count, link, dateOf, say, getJson, openDialog, enlarge, coverOf };
 })();
