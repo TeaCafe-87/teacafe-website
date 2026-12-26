@@ -116,6 +116,35 @@
     } catch { status.textContent = '檢舉清單無法讀取，請確認資料庫已更新，再按「重新整理」。'; }
   }
 
+  const ORDER = { pending: '等待付款', paid: '已付款', delivering: '發放中', completed: '已完成', failed: '發放失敗', cancelled: '已取消', refunded: '已退款' };
+  async function loadOrders() {
+    const status = $('[data-orders-status]');
+    try {
+      const response = await fetch('/api/admin/orders', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      if (!response.ok) throw new Error();
+      const { orders } = await response.json();
+      status.textContent = orders.length ? `最近 ${orders.length} 筆訂單` : '目前沒有訂單。';
+      $('[data-orders-list]').replaceChildren(...orders.map(order => {
+        const row = make('article', 'admin-supporter-row');
+        row.append(make('span', '', [order.is_test ? '測試' : '', ORDER[order.status], order.plan === 'season' ? `季卡：${order.season_title}` : '贊助', `NT$${order.amount}`,
+          order.pay_method === 'card' ? '信用卡' : '超商付款', order.member_name, order.minecraft_name, new Date(order.created_at).toLocaleString('zh-TW'), order.id].filter(Boolean).join(' · ')));
+        if (order.is_test && order.status === 'pending') {
+          const cancel = make('button', 'mc-button', '取消'); cancel.type = 'button';
+          cancel.addEventListener('click', async () => {
+            cancel.disabled = true;
+            try {
+              const result = await fetch('/api/admin/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: order.id }) });
+              if (!result.ok) throw new Error();
+              await loadOrders();
+            } catch { showMessage('取消失敗，請重新整理後再試。'); cancel.disabled = false; }
+          });
+          row.append(cancel);
+        }
+        return row;
+      }));
+    } catch { status.textContent = '訂單無法讀取，請確認資料庫已更新，再按「重新整理」。'; }
+  }
+
   function renderMember(member) {
     const card = make('article', 'admin-member');
     const avatar = make('img'); avatar.src = member.avatar_url || '/image/brand/teacafe-icon-192.png'; avatar.alt = '';
@@ -190,6 +219,7 @@
   memberMore.addEventListener('click', () => loadMembers());
   $('[data-moderation-refresh]')?.addEventListener('click', loadQueue);
   $('[data-reports-refresh]').addEventListener('click', loadReports);
+  $('[data-orders-refresh]').addEventListener('click', loadOrders);
   $('[data-member-refresh]')?.addEventListener('click', () => loadMembers(true));
   $('[data-supporter-refresh]')?.addEventListener('click', loadSupporters);
 
@@ -263,7 +293,7 @@
     const state = await window.TeaCafeAuth.ready;
     if (!state.authenticated) { gate.innerHTML = `<a class="mc-button green" href="${loginHref()}">使用 Discord 登入</a>`; return; }
     if (!state.is_official) { gate.textContent = '這個頁面只開放官方審核員使用。'; return; }
-    gate.hidden = true; workspace.hidden = false; await Promise.all([loadQueue(), loadReports(), loadMembers(true), loadSupporters()]);
+    gate.hidden = true; workspace.hidden = false; await Promise.all([loadQueue(), loadReports(), loadMembers(true), loadOrders(), loadSupporters()]);
     document.getElementById(location.hash.slice(1))?.scrollIntoView(); // the section was hidden when the browser looked for it
   })();
 })();

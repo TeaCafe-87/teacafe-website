@@ -39,3 +39,4 @@ jobs:
           node tests/forum-gallery.mjs
           node tests/resident.mjs
           node tests/tickets.mjs
+          node tests/plans.mjs

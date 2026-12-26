@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
   <link href="/assets/css/base.css?v=20261226" rel="stylesheet"/>
-<link href="/assets/css/site.css?v=20261240" rel="stylesheet"/>
+<link href="/assets/css/site.css?v=20261241" rel="stylesheet"/>
 <link href="/assets/css/admin-copy.css?v=20261232" rel="stylesheet"/>
   
   
@@ -30,7 +30,7 @@
           <a href="#members"><span>已載入成員</span><strong data-admin-members>—</strong><small>搜尋登入者與文章</small></a>
           <a href="#supporters"><span>感謝支持</span><strong data-admin-supporters>—</strong><small>管理公開名單</small></a>
         </div>
-        <nav class="admin-sections" aria-label="後台區域"><a href="#review">文章審核</a><a href="#reports">檢舉</a><a href="#tickets">客服單</a><a href="#featured">首頁精選牆</a><a href="#switches">功能開關</a><a href="#official">官方發文</a><a href="#members">網站成員</a><a href="#supporters">感謝支持名單</a><a href="#site-copy-editor">Wiki／規則編輯</a><a href="#content">網站內容</a></nav>
+        <nav class="admin-sections" aria-label="後台區域"><a href="#review">文章審核</a><a href="#reports">檢舉</a><a href="#tickets">客服單</a><a href="#featured">首頁精選牆</a><a href="#switches">功能開關</a><a href="#official">官方發文</a><a href="#members">網站成員</a><a href="#orders">訂單</a><a href="#supporters">感謝支持名單</a><a href="#site-copy-editor">Wiki／規則編輯</a><a href="#content">網站內容</a></nav>
         <section class="moderation-compose" id="official"><h2>官方發文</h2><p>官方貼文會顯示在論壇的「閒聊交流」，並標示為官方；發布後直接公開。</p>
           <form data-official-form class="moderation-form">
             <label>標題<input name="title" maxlength="100" required></label>
@@ -50,6 +50,7 @@
           <div data-ticket-view hidden></div>
         </section>
         <section class="admin-members" id="members"><div class="admin-section-head"><h2>網站成員</h2><button class="mc-button" data-member-refresh type="button">重新整理</button></div><p>顯示啟用會員紀錄後登入過網站的 Discord 帳號，以及舊貼文中已知的發文者。</p><label>搜尋成員<input data-member-search type="search" placeholder="Discord 名稱、ID 或 Minecraft 名稱"></label><p data-member-count role="status"></p><div data-member-list class="admin-member-list"></div><button data-member-more class="mc-button" type="button" hidden>載入更多成員</button><div data-member-posts class="admin-member-posts" hidden></div></section>
+        <section class="moderation-queue" id="orders"><div class="admin-section-head"><h2>訂單</h2><button class="mc-button" data-orders-refresh type="button">重新整理</button></div><p>還沒有接上金流。要測試結帳，請到<a class="text-link" href="/plans">季卡與贊助</a>；測試訂單不收款、不發放，玩家看不到。</p><p data-orders-status role="status">讀取中…</p><div data-orders-list></div></section>
         <section class="admin-supporters" id="supporters"><div class="admin-section-head"><h2>感謝支持名單</h2><button class="mc-button" data-supporter-refresh type="button">重新整理</button></div><p>只加入願意公開名稱的玩家。新增後會顯示在「感謝支持」頁面。</p><form class="admin-supporter-form" data-supporter-form><label>玩家名稱<input name="player_name" maxlength="32" required></label><label>支持日期<input name="supported_at" type="date" required></label><label>想留下的話（選填）<input name="note" maxlength="160"></label><button class="mc-button green" type="submit">加入名單</button></form><p data-supporter-message role="status"></p><div data-supporter-list class="admin-supporter-list"></div></section>
         <section class="admin-copy-editor" id="site-copy-editor" aria-label="Wiki 與規則文字編輯">
           <div class="admin-section-head"><div><h2>Wiki／規則編輯</h2><p>選擇段落後直接修改，右側會同時顯示原文與改後預覽。儲存後立即更新網站；也可還原原文。</p></div></div>
@@ -141,8 +142,8 @@
   </main>
   <div data-footer></div>
   <dialog class="community-lightbox" data-moderation-lightbox><button class="community-lightbox-close" type="button" aria-label="關閉圖片">×</button><img class="community-lightbox-image" alt="待審圖片"></dialog>
-  <script src="/assets/js/app.js?v=20261239"></script>
-  <script defer src="/assets/js/admin.js?v=20261227"></script>
+  <script src="/assets/js/app.js?v=20261240"></script>
+  <script defer src="/assets/js/admin.js?v=20261229"></script>
   <script defer src="/assets/js/ui.js?v=20261227"></script>
   <script defer src="/assets/js/admin-tickets.js?v=20261227"></script>
   <script defer src="/assets/js/admin-content.js?v=2"></script>

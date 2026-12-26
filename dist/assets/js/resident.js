@@ -9,7 +9,8 @@
     profile: ['個人資料', showProfile],
     content: ['我的內容', showContent],
     support: ['客服中心', showSupport],
-    notifications: ['通知', showNotifications]
+    notifications: ['通知', showNotifications],
+    orders: ['訂單', showOrders]
   };
   const ERRORS = {
     authentication_required: '登入已過期，請重新登入', membership_required: '請先加入 Discord', feature_paused: '目前暫停投稿',
@@ -378,6 +379,37 @@
       send('notifications', 'POST', { id: item.id }).then(result => setUnread(result.unread)).catch(() => {});
     });
     return row;
+  }
+
+  /* ---------- 訂單 ---------- */
+  const ORDER = { pending: '等待付款', paid: '已付款', delivering: '發放中', completed: '已完成', failed: '發放失敗', cancelled: '已取消', refunded: '已退款' };
+  const ORDER_LOOK = { completed: ' is-published', failed: ' is-rejected' };
+  const PAY = { card: '信用卡', store: '超商付款' };
+  async function showOrders(box) {
+    let closed = false;
+    await listInto(box, async cursor => {
+      const data = await getJson('/api/resident/orders' + (cursor ? '?' + new URLSearchParams({ cursor }) : ''));
+      closed = !data.configured;
+      return { rows: data.orders.map(orderRow), next: data.next_cursor };
+    }, '還沒有訂單');
+    if (closed) box.replaceChildren(message('這裡還沒有開放'));
+    else if (box.querySelector('.cm-message')) box.append(Object.assign(el('a', 'mc-button secondary', '看季卡與贊助'), { href: '/plans' }));
+  }
+  function orderRow(order) {
+    const facts = el('dl', 'rs-order');
+    const fact = (name, value) => { if (value) facts.append(el('div', '', el('dt', '', name), el('dd', '', value))); };
+    fact('金額', `NT$${order.amount}`);
+    fact('付款方式', PAY[order.pay_method]);
+    if (order.status === 'pending') {
+      fact('繳費代碼', order.pay_code);
+      fact('繳費期限', order.pay_deadline && new Date(order.pay_deadline).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', dateStyle: 'medium', timeStyle: 'short' }));
+    }
+    fact('Minecraft 玩家', order.minecraft_name);
+    fact('訂單編號', order.id);
+    fact('同意的條款', order.terms_version.replaceAll('-', '.') + ' 版');
+    return el('article', 'rs-post rise', el('div', 'rs-post-main',
+      el('p', 'cm-meta', el('span', 'rs-status' + (ORDER_LOOK[order.status] || ''), ORDER[order.status]), dateOf(order)),
+      el('h3', '', order.plan === 'season' ? `季卡：${order.season_title}` : '贊助'), facts));
   }
 
   /* ---------- Start ---------- */
