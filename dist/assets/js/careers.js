@@ -73,7 +73,7 @@
   const hand = $('[data-scroll]'), view = $('[data-view]'), strip = $('[data-strip]'), roller = $('[data-roller]'), ink = $('[data-ink]');
   const leaves = [...strip.children], sections = [...main.children].filter((el) => el.matches('.after')), stripNav = $('.strip-nav');
   const last = leaves.length - 1;
-  let G = null, hills = null, boil = 0, pen = 0, penTo = 0, raf = 0, shown = -1;
+  let G = null, hills = null, boil = 0, pen = 0, penTo = 0, raf = 0, shown = -1, over = 0, braked = 0, hot = -1;
   const topOf = (el) => el.getBoundingClientRect().top + scrollY;
   function measure() {
     const scale = parseFloat(getComputedStyle(root).getPropertyValue('--text-scale')) || 1;
@@ -97,6 +97,7 @@
     const place = [(tall ? W * .48 : W * .29) - 500 * k, base - 430 * k, k];
     // One line: the five small drawings on the title leaf, then each leaf's own.
     const low = tall ? H * .74 : base, x0 = W * .06, cell = W * (tall ? .82 : .74) / 5, small = Math.min(cell / 640, H * .42 / 430);
+    main.style.setProperty('--fig-h', `${400 * small}px`);
     const pts = [], ends = [];
     TRACED.forEach((t, i) => {
       const [a, b] = FIGURES[i].span, mid = x0 + cell * (i + .5), left = mid - (b - a) / 2 * small;
@@ -110,7 +111,9 @@
       pts.push(...straight(at, at + place[0], base), ...t.map(([x, y]) => [at + place[0] + x * k, place[1] + y * k]), ...straight(at + place[0] + 1000 * k, at + W, base));
       ends.push(pts.length);
     });
-    G = { W, H, tall, step, place, ends, base, pts: inked(pts, (tall ? 2.1 : 2.7) * Math.max(.62, k)) };
+    pts.push(...straight((last + 1) * W, (last + 1.1) * W, base));   // paper to spare for the brake
+    ends[last] = pts.length;
+    G = { W, H, tall, step, place, ends, base, small, low, cell, x0, pts: inked(pts, (tall ? 2.1 : 2.7) * Math.max(.62, k)) };
     hills = null; shown = -1;
     drawScroll();
   }
@@ -132,7 +135,7 @@
   /* ---- far hills: a pale wash behind the line, moving slower than the paper ---- */
   const DRIFT = .13;
   function paintHills() {
-    const { W, H, base, tall } = G, w = Math.ceil(W * (1 + DRIFT * last)), c = document.createElement('canvas'), g = c.getContext('2d'), low = tall ? H * .74 : base;
+    const { W, H, base, tall } = G, w = Math.ceil(W * (1 + DRIFT * (last + .1))), c = document.createElement('canvas'), g = c.getContext('2d'), low = tall ? H * .74 : base;
     c.width = w; c.height = Math.ceil(H);
     let seed = 7;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, unit = Math.min(H, W * .7);
@@ -155,11 +158,11 @@
 
   function drawScroll() {
     if (!G) return;
-    const { W, H, step, place, ends, pts, tall } = G, at = clamp((scrollY - topOf(hand)) / step, 0, last), i = Math.floor(at), part = at - i;
+    const { W, H, step, place, ends, pts, tall } = G, still = clamp((scrollY - topOf(hand)) / step, 0, last), at = still + over, i = Math.floor(still), part = still - i;
     strip.style.transform = `translate3d(${-at * W}px,0,0)`;
     roller.style.transform = `translate3d(${at > last - 1 ? ease(at - last + 1) * 130 : 0}%,0,0)`;
     penTo = i >= last ? ends[last] : ends[i] + (ends[i + 1] - ends[i]) * part;
-    const near = Math.round(at);
+    const near = Math.round(still);
     if (near !== shown) {
       shown = near;
       stripNav.classList.toggle('is-on', near > 0);
@@ -195,6 +198,10 @@
       const a = ease(clamp((at - n) * 1.6 - .6)), dx = (n + 1 - at) * W;
       if (a && Math.abs(dx) < W * 1.2) wash(g, f.wash, [dx + place[0], place[1], place[2]], a);
     });
+    if (hot >= 0 && at < 1) {                                 // the drawing under the pointer takes its colour
+      const f = FIGURES[hot], k = G.small;
+      wash(g, f.wash, [G.x0 + G.cell * (hot + .5) - (f.span[0] + f.span[1]) / 2 * k - at * W, G.low - 430 * k, k], 1);
+    }
     g.strokeStyle = token('--tc-ink');
     stroke(g, pts, Math.round(pen), -at * W, W, boil);
   }
@@ -205,8 +212,9 @@
     const dt = Math.min(64, now - (run.at || now)); run.at = now;
     pen += (penTo - pen) * (1 - Math.exp(-dt / 260));
     if (Math.abs(penTo - pen) < 1) pen = penTo;
+    if (over && now - braked > 60) over = Math.abs(over) < .001 ? 0 : over * Math.exp(-dt / 60);   // a new gesture cut the brake short
     drawScroll();
-    if (pen !== penTo) raf = requestAnimationFrame(run); else run.at = 0;
+    if (pen !== penTo || over) raf = requestAnimationFrame(run); else run.at = 0;
   }
   const wake = () => { if (G && !raf) raf = requestAnimationFrame(run); };
   // The line is redrawn a few times a second with a slightly different hand, so it stays alive.
@@ -230,6 +238,24 @@
     return !el || !main.contains(el) ? null : Math.min(maxY(), Math.round(G && i >= 0 ? leafY(i) : topOf(el)));
   }
   const travel = (y) => (nav && !reduced() ? nav.glide(y, { duration: 1100 }) : scrollTo({ top: y, behavior: 'instant' }));
+  // A tap on a career runs there and brakes: the scroll arrives still moving, slides a little past, and springs back.
+  const BRAKE = 700, SPEED = .0013, WAVE = .0115, CALM = .0065;   // ms; screens per ms on arrival; swing and settling per ms
+  function brakeTo(y) {
+    const screens = (y - scrollY) / (G ? G.step : innerHeight), far = Math.abs(screens);
+    if (!nav || reduced() || far < .1) return travel(y);
+    const run = clamp(780 + far * 110, 800, 1400), slope = Math.min(1.4, SPEED * run / far);
+    nav.glide(y, { duration: run + BRAKE, ease(k) {
+      const t = k * (run + BRAKE), u = Math.min(1, t / run), late = t - run;
+      const slip = late <= 0 || k >= 1 ? 0 : slope * far / run / WAVE * Math.exp(-CALM * late) * Math.sin(WAVE * late);
+      braked = performance.now();
+      if (G) { over = slip * Math.sign(screens); wake(); }   // the paper slips inside the window; the page itself stays put
+      return late <= 0 ? u * u * (3 - 2 * u) + slope * (u * u * u - u * u) : 1 + (G ? 0 : slip / far);
+    } });
+  }
+  const picks = $('.picks');
+  for (const [type, on] of [['pointerover', true], ['pointerleave', false], ['focusin', true], ['focusout', false]]) picks.addEventListener(type, (e) => {
+    hot = on && e.pointerType !== 'touch' ? [...picks.children].indexOf(e.target.closest('a')) : -1; wake();
+  });
   main.addEventListener('click', (e) => {
     const tab = e.target.closest('[data-pane]'), link = e.target.closest('a[href^="#"]');
     if (tab) pick(tab);
@@ -239,7 +265,7 @@
     e.preventDefault();
     if (link.dataset.build) window.TeaBlueprint?.show(Number(link.dataset.build));
     history.replaceState(null, '', link.hash);
-    travel(y);
+    if (link.hash.startsWith('#career-')) brakeTo(y); else travel(y);
   });
   function pick(tab) {
     const words = tab.closest('.leaf-words'), n = Number(tab.dataset.pane);

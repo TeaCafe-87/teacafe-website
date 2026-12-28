@@ -387,7 +387,7 @@
   function orderRow(order) {
     const facts = el('dl', 'rs-order');
     const fact = (name, value) => { if (value) facts.append(el('div', '', el('dt', '', name), el('dd', '', value))); };
-    fact('金額', `NT$${order.amount}`);
+    fact('金額', `NT$${order.amount}${order.fee ? `（含超商手續費 NT$${order.fee}）` : ''}`);
     fact('付款方式', PAY[order.pay_method]);
     if (order.status === 'pending') {
       fact('繳費代碼', order.pay_code);

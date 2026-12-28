@@ -20,6 +20,10 @@ for (const [, file] of html.matchAll(/(?:src|href)="(\/assets\/[^"?]+)/g)) asser
 const order = ['ink-fluid.js', 'journey-nav.js', 'block-models.js', 'structures.js', 'careers.js'].map((f) => html.indexOf(f));
 assert.ok(order.every((v, i) => v > 0 && (!i || v > order[i - 1])), 'load order');
 
+// A tap on a career brakes: it slips past and springs back. The wheel and swipes keep the shared glide.
+assert.match(js, /startsWith\('#career-'\)\) brakeTo\(y\); else travel\(y\)/);
+assert.match(read('assets/css/careers.css'), /\.picks \.ink-link::before/, 'the drawings are part of the links');
+
 // Every block of every machine has a name, a model and its textures.
 const models = JSON.parse(read('assets/js/block-models.js').replace(/^window\.TEA_BLOCK_MODELS=/, '').replace(/;\s*$/, ''));
 const cut = build.slice(build.indexOf('const materials'), build.indexOf('const host'));
