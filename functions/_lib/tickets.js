@@ -74,12 +74,13 @@ export async function storeMessage(env, { first, ticket: [sql, value], author, s
     if (stored.length) await env.GALLERY_MEDIA.delete(stored.map(item => item.key)).catch(() => {});
     // idx_tickets_open: another ticket of this member is open.
     if (/UNIQUE constraint/i.test(String(error?.message))) return json({ error: 'open_ticket_exists' }, 409);
+    // An official closed the ticket while the member's answer was on its way.
+    if (/NOT NULL constraint failed: ticket_messages\.ticket_id/i.test(String(error?.message))) return json({ error: 'ticket_closed' }, 409);
     console.error('Could not store a ticket message', error);
     return json({ error: 'storage_failed' }, 503);
   }
 }
 
-export const replyTo = (env, id, status) => env.DB.prepare('UPDATE tickets SET status=?,updated_at=?,closed_at=NULL WHERE id=?').bind(status, new Date().toISOString(), id);
 export async function closeTicket(env, id) {
   const result = await env.DB.prepare("UPDATE tickets SET status='closed',closed_at=? WHERE id=? AND status<>'closed'").bind(new Date().toISOString(), id).run();
   return Boolean(result.meta?.changes);
