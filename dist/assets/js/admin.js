@@ -126,7 +126,7 @@
       status.textContent = orders.length ? `最近 ${orders.length} 筆訂單` : '目前沒有訂單。';
       $('[data-orders-list]').replaceChildren(...orders.map(order => {
         const row = make('article', 'admin-supporter-row');
-        row.append(make('span', '', [order.is_test ? '測試' : '', ORDER[order.status], order.plan === 'season' ? `季卡：${order.season_title}` : '贊助', `NT$${order.amount}`,
+        row.append(make('span', '', [order.is_test ? '測試' : '', ORDER[order.status], order.plan === 'season' ? `季卡：${order.season_title}` : '贊助', `NT$${order.amount}${order.fee ? `（含超商手續費 NT$${order.fee}）` : ''}`,
           order.pay_method === 'card' ? '信用卡' : '超商付款', order.member_name, order.minecraft_name, new Date(order.created_at).toLocaleString('zh-TW'), order.id].filter(Boolean).join(' · ')));
         if (order.is_test && order.status === 'pending') {
           const cancel = make('button', 'mc-button', '取消'); cancel.type = 'button';

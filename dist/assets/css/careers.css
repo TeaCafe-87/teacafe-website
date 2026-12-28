@@ -18,9 +18,12 @@
 .leaf-fig { width: 100%; height: clamp(170px, 34vw, 280px); }
 section.leaf .leaf-fig { -webkit-mask: linear-gradient(#000 calc(100% - 36px), transparent); mask: linear-gradient(#000 calc(100% - 36px), transparent); }
 .leaf-title .leaf-fig { height: clamp(80px, 15vw, 200px); }
-.picks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); justify-items: center; }
+/* The drawing above each name belongs to its link. */
+.picks .ink-link::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: clamp(80px, 15vw, 200px); cursor: pointer; }
+.is-scroll .picks .ink-link::before { bottom: calc(100% - 1px); height: calc(var(--fig-h, 120px) + 24px); }
+.picks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .careers :is(.picks, .strip-nav, .leaf-tabs) .ink-link { display: inline-flex; align-items: center; min-height: 44px; font: 400 var(--fs-base) / 1.3 var(--tc-display); }
-.careers .picks .ink-link { color: var(--tc-ink); font-size: min(var(--fs-md), 4.4vw); }
+.careers .picks .ink-link { position: relative; justify-content: center; color: var(--tc-ink); font-size: min(var(--fs-md), 4.4vw); }
 .careers .strip-nav, .careers:not(.has-tabs) .leaf-tabs button { display: none; }
 .leaf-tabs { display: flex; flex-wrap: wrap; gap: 0 1.6em; margin: 4px 0 8px; }
 .careers .leaf-lead { margin-top: .2em; font: 400 var(--fs-md) / 1.6 var(--tc-display); color: var(--tc-ink); }

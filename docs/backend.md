@@ -58,8 +58,8 @@
 
 在 `0012` 之後執行 `migrations/0013_tickets.sql`，它只新增 `tickets`、`ticket_messages`、`ticket_files`。執行前其他功能照常，客服頁顯示「這裡還沒有開放」。
 
-- 預設關閉，到 `/admin` 的「功能開關」打開「客服中心」。關閉時玩家看得到自己的舊客服單、可以結案，但不能開單或回覆；官方帳號不受限，可以先測試。打開後居民中心的選單才出現這一項；導覽列的連結一直都在。
-- 玩家在 `/resident/support`，管理員在 `/admin` 的「客服單」。每人同時只能有一張未結案，由 `idx_tickets_open` 保證，回覆已結案的客服單等於重開。
+- 預設關閉，到 `/admin` 的「功能開關」打開「客服中心」。關閉時玩家看得到自己的舊客服單，但不能開單或回覆；官方帳號不受限，可以先測試。打開後居民中心的選單才出現這一項；導覽列的連結一直都在。
+- 玩家在 `/resident/support`，管理員在 `/admin` 的「客服單」。每人同時只能有一張未結案，由 `idx_tickets_open` 保證。只有管理員能結案和重開（在後台回覆已結案的客服單就是重開）；玩家回覆已結案的客服單會得到 `ticket_closed`，要另開新單。
 - 沒有排程：打開清單、客服單或送出訊息時，`tidyTickets()` 會把管理員回覆後 7 天沒回應的結案，並刪除結案滿 30 天的附件（R2 的 `tickets/`）。天數改變時要同時改 `/legal`。
 - 每則最多 9 張圖片或 1 支影片，合計 20 MiB；每小時 20 則、每天開 5 張。加入未滿 3 天的人最多先發 3 則，管理員在客服單按「同意繼續發言」後解除。
 - 加密變數 `DISCORD_SUPPORT_WEBHOOK`（選填）：有新單時通知管理員頻道，只有編號、分類和後台連結。沒設定或傳送失敗都不影響開單。
@@ -70,11 +70,13 @@
 
 - 現在是雛形，沒有接金流。`POST /api/resident/orders` 只接受官方帳號，而且只會產生 `is_test=1` 的測試訂單：不收款、不發放、玩家的訂單頁看不到。官方在 `/plans` 按「測試結帳」建立，在 `/admin` 的「訂單」取消。
 - 季卡價格、條款版本和贊助金額上限在 `functions/_lib/orders.js`，由伺服器決定，不採用瀏覽器送來的季卡金額。
+- 超商付款每筆加收 `STORE_FEE`（20 元），由伺服器加上。`orders.amount` 是含手續費的總額，後台和訂單頁會標出其中的手續費。
+- 玩家名稱由買的人在結帳時輸入，和帳號綁定無關，只檢查格式，不檢查玩家是否存在。
 - 每人每季只能有一筆有效的季卡訂單，由 `idx_orders_season` 限制；測試和正式分開計算。
 - 超商付款的 `pay_code` 和 `pay_deadline` 已預留；過期的訂單在下次讀取或新增訂單時變成已取消。
 - `order_events` 記下每次狀態變化。改 `orders.status` 時要在同一個 `batch` 新增一筆。
 
-開放購買前要做的事：選定金流商並驗證它的伺服器通知（只有這個通知能把訂單改成已付款）；帳號綁定與插件發放（0015）；把插件的季卡獎勵顯示在 `/plans`；確定贊助金額範圍；在 `/legal` 補支持方案條款、未成年購買和金流商，並更新 `TERMS_VERSION`；改寫規則第 6 條與服務條款第 4 條的「現實金錢交易」，說明是指玩家之間的交易。
+開放購買前要做的事：選定金流商並驗證它的伺服器通知（只有這個通知能把訂單改成已付款）；插件依玩家名稱發放（0015）；付款前確認玩家存在，並決定不同 Discord 帳號能不能替同一位玩家買同一季的季卡；在 `orders` 加一欄存手續費，之後調整費率才不會影響舊訂單的顯示；把插件的季卡獎勵顯示在 `/plans`；確定贊助金額範圍；在 `/legal` 補支持方案條款、未成年購買和金流商，並更新 `TERMS_VERSION`；改寫規則第 6 條與服務條款第 4 條的「現實金錢交易」，說明是指玩家之間的交易。
 
 ### 發文驗證、留言刪除與表情回應
 
@@ -95,10 +97,10 @@
 | 個人資料 | `GET /api/resident/profile` | `site_members`、`player_links` | 只回傳本人的資料；沒有的欄位是 null |
 | 我的內容 | `GET/POST/DELETE /api/resident/posts` | `community_posts`、`community_media` | `status=pending\|published\|rejected` 篩選；`POST {id, title, body}` 重送已退回的貼文；`DELETE {id}` 刪除自己的貼文 |
 | 通知 | `GET/POST /api/resident/notifications` | `notifications` | `POST {id}` 或 `{all: true}` 標成已讀；未讀數由 `/api/auth/me` 的 `unread` 回傳 |
-| 客服單（玩家） | `GET/POST /api/resident/support` | `tickets`、`ticket_messages` | 只有本人的客服單；`id` 取單張和訊息；`POST` 用表單：`category, title, body, media` 開單，`ticket, body, media` 回覆，`ticket, close` 結案 |
+| 客服單（玩家） | `GET/POST /api/resident/support` | `tickets`、`ticket_messages` | 只有本人的客服單；`id` 取單張和訊息；`POST` 用表單：`category, title, body, media` 開單，`ticket, body, media` 回覆未結案的客服單 |
 | 客服附件 | `GET /api/resident/support/:file` | `ticket_files`、R2 `tickets/` | 限本人和官方帳號，不快取 |
 | 客服單（後台） | `GET/POST /api/admin/tickets` | 同上 | 限官方帳號；`status` 篩選，`POST` 另有 `ticket, approve` |
-| 季卡與贊助 | `GET /api/plans` | `pass_seasons` | 公開；回傳價格和進行中的季節，官方帳號另有 `tester` |
+| 季卡與贊助 | `GET /api/plans` | `pass_seasons` | 公開；回傳價格和進行中的季節，官方帳號另有 `tester`；含超商手續費 |
 | 訂單 | `GET/POST /api/resident/orders`、`GET/POST /api/admin/orders` | `orders`、`order_events` | 玩家只看得到自己的正式訂單；`POST` 目前限官方建立測試訂單；後台 `POST {id}` 取消測試訂單 |
 | 讚 | `POST /api/community/likes` | `community_likes` | 使用者每篇最多一個讚 |
 | 表情 | `GET/POST /api/community/reactions` | `community_reactions` | 每篇貼文的表情計數與本人反應 |

@@ -4,14 +4,15 @@ const pathPage = (location.pathname.split("/").pop() || "index.html").toLowerCas
 const page = pathPage.includes('.') ? pathPage : `${pathPage}.html`;
 
 // Site map: categories of [label, href]. Only finished pages are listed; a category without pages is not
-// shown. Four pages to a column, up to two columns (site.css). One entry per page: in-page sections are reached on the page itself.
+// shown. Four or five pages each, so the columns stay level. One entry per page: in-page sections are reached on the page itself,
+// and notices under 我的, where their red dot is.
 const DISCORD_INVITE = "https://discord.gg/FHCSjfD9Fq";
 const SUPPORT_EMAIL = "teacafe8767@gmail.com"; // also written out in legal.html: replace both (tests/legal.mjs checks)
 const SITE_NAV = [
-  ["探索暖居", [["首頁", "/"], ["規則", "/rules"], ["關於我們", "/about"]]],
+  ["探索暖居", [["首頁", "/"], ["規則", "/rules"], ["關於我們", "/about"], ["公告", "/news"]]],
   ["遊戲百科", [["百科全書", "/wiki"], ["職業指南", "/careers"], ["月映茶行", "/market"]]],
-  ["玩家社群", [["公告", "/news"], ["玩家論壇", "/forum"], ["玩家相冊", "/gallery"], ["感謝支持", "/supporters"]]],
-  ["居民中心", [["個人資料", "/resident/profile"], ["我的內容", "/resident/content"], ["客服中心", "/resident/support"], ["通知", "/resident/notifications"], ["訂單", "/resident/orders"], ["季卡與贊助", "/plans"]]],
+  ["玩家社群", [["玩家論壇", "/forum"], ["玩家相冊", "/gallery"], ["感謝支持", "/supporters"], ["季卡與贊助", "/plans"]]],
+  ["居民中心", [["個人資料", "/resident/profile"], ["我的內容", "/resident/content"], ["訂單", "/resident/orders"], ["客服中心", "/resident/support"]]],
 ];
 const herePath = location.pathname.replace(/^\/(news|forum|gallery)\/.+/, "/$1").replace(/(\/index)?\.html$/, "").replace(/(.)\/$/, "$1") || "/";
 // .ink-link + .ink-mark: the one selection effect, see the frame section of site.css.
@@ -122,8 +123,8 @@ document.addEventListener("pointerdown", unlockAudio, { once: true, passive: tru
 document.addEventListener("keydown", unlockAudio, { once: true });
 
 /* ---- Menu sheet and the three small panels: one open at a time ----
-   With a mouse the menu opens on a category and closes shortly after the pointer leaves the sheet; the panels
-   open and close by click. Touch and keyboard toggle everything by its button. A press outside or Esc closes.
+   With a mouse the menu opens on a category and each panel on its button; they close shortly after the pointer
+   leaves. Touch and keyboard toggle everything by its button. A press outside or Esc closes.
    While something is open html[data-frame-open] tells the page scripts (journey-nav.js, rules-screen.js,
    wiki-opening.js) to leave wheel and keys alone. */
 const root = document.documentElement;
@@ -147,21 +148,45 @@ function setFrame(box, from = null) {
 }
 frameButtons.forEach((button) => button.addEventListener("click", (event) => {
   const box = document.getElementById(button.getAttribute("aria-controls"));
-  if (hovered && box === siteNav && event.detail) return; // the mouse already opened it by pointing
+  if (hovered && box === openBox && event.detail) return; // the mouse already opened it by pointing
   setFrame(openBox === box ? null : box, button);
 }));
+// Pointing at the opener opens the box. While another one is open it waits a moment: the way down to that box may cross a neighbour.
+function openOnHover(opener, box) {
+  const open = () => { setFrame(box); hovered = openBox === box; };
+  opener.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "mouse") return;
+    clearTimeout(leaveTimer);
+    if (!openBox) open(); else if (openBox !== box) leaveTimer = setTimeout(open, 120);
+  });
+}
+const keepOpen = () => clearTimeout(leaveTimer);
+// A quick mouse can rest where the box has not unrolled yet, and gets no pointerenter there: its area decides.
+let mouseX = 0, mouseY = 0;
+if (topbar) addEventListener("pointermove", (event) => { mouseX = event.clientX; mouseY = event.clientY; }, { passive: true });
+const closeSoon = (event) => {
+  clearTimeout(leaveTimer);
+  if (event.pointerType !== "mouse" || !hovered) return;
+  leaveTimer = setTimeout(() => {
+    const area = openBox?.getBoundingClientRect();
+    if (area && !(mouseX >= area.left && mouseX <= area.right && mouseY >= area.top && mouseY <= area.bottom)) setFrame(null);
+  }, 200);
+};
+$$(".top-tools [aria-controls]", topbar || document.createElement("i")).forEach((button) => {
+  const box = document.getElementById(button.getAttribute("aria-controls"));
+  openOnHover(button, box);
+  button.addEventListener("pointerleave", closeSoon);
+  box.addEventListener("pointerenter", keepOpen);
+  box.addEventListener("pointerleave", closeSoon);
+});
 $$(".nav-group", siteNav || document.createElement("i")).forEach((group, i, groups) => {
   const activate = () => groups.forEach((other) => other.toggleAttribute("data-active", other === group));
   group.addEventListener("pointerenter", activate);
   group.addEventListener("focusin", activate);
-  $(".nav-cat", group).addEventListener("pointerenter", (event) => {
-    if (event.pointerType !== "mouse" || openBox === siteNav) return;
-    setFrame(siteNav);
-    hovered = openBox === siteNav;
-  });
+  openOnHover($(".nav-cat", group), siteNav);
 });
-siteNav?.addEventListener("pointerenter", () => clearTimeout(leaveTimer));
-siteNav?.addEventListener("pointerleave", (event) => { if (event.pointerType === "mouse" && hovered) leaveTimer = setTimeout(setFrame, 200, null); });
+siteNav?.addEventListener("pointerenter", keepOpen);
+siteNav?.addEventListener("pointerleave", closeSoon);
 siteNav?.addEventListener("click", (event) => { if (event.target.closest("a")) setFrame(null); });
 matchMedia("(min-width: 961px)").addEventListener("change", () => setFrame(null));
 // Pressing or tabbing to anything outside the open box closes it (its own button toggles it instead).
@@ -693,7 +718,7 @@ if (ruleSections.length) {
 }
 
 const motionScript = document.createElement('script');
-motionScript.src = '/assets/js/motion.js?v=20261229';
+motionScript.src = '/assets/js/motion.js?v=20261230';
 document.body.append(motionScript);
 
 /* Cursor smoke on pages without a painting: the same wisp, drawn as thin ink on the paper. Pages with a
