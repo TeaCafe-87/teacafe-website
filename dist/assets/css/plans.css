@@ -33,8 +33,10 @@ body.plans-page.theme-night .pl-card { background-color: #0c1423; background-ima
 .plans-page .pl-checkout dl > div { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: var(--sp-3); padding: var(--sp-3) 0; border-top: 1px solid var(--tc-line); font: 400 var(--fs-base) / 1.7 var(--tc-sans); }
 .plans-page .pl-checkout dt { font-weight: 600; }
 .plans-page .pl-checkout dd { display: flex; align-items: center; gap: var(--sp-2); margin: 0; overflow-wrap: anywhere; }
-.plans-page .pl-checkout dd img { image-rendering: pixelated; }
 .plans-page .pl-checkout fieldset { display: flex; flex-wrap: wrap; gap: 0 var(--sp-6); margin: 0; padding: 0; border: 0; }
+.plans-page .pl-checkout label .cm-note { font-weight: 400; }
+.plans-page .cm-dialog .pl-checkout .pl-total { color: var(--tc-ink); font-weight: 600; }
+.plans-page .cm-dialog .pl-checkout .pl-total:empty { display: none; }
 .plans-page .pl-checkout legend { padding: 0; font: 600 var(--fs-base) / 1.5 var(--tc-sans); }
 .plans-page .cm-dialog .pl-choice { display: flex; align-items: start; gap: var(--sp-3); min-height: 44px; padding: 8px 0; font-weight: 400; line-height: 1.7; cursor: pointer; }
 .plans-page .cm-dialog .pl-choice input { flex: none; width: 20px; min-height: 0; height: 20px; margin: calc((1.7 * var(--fs-base) - 20px) / 2) 0 0; padding: 0; accent-color: var(--tc-ink); }

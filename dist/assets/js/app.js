@@ -161,9 +161,16 @@ function openOnHover(opener, box) {
   });
 }
 const keepOpen = () => clearTimeout(leaveTimer);
+// A quick mouse can rest where the box has not unrolled yet, and gets no pointerenter there: its area decides.
+let mouseX = 0, mouseY = 0;
+if (topbar) addEventListener("pointermove", (event) => { mouseX = event.clientX; mouseY = event.clientY; }, { passive: true });
 const closeSoon = (event) => {
   clearTimeout(leaveTimer);
-  if (event.pointerType === "mouse" && hovered) leaveTimer = setTimeout(setFrame, 200, null);
+  if (event.pointerType !== "mouse" || !hovered) return;
+  leaveTimer = setTimeout(() => {
+    const area = openBox?.getBoundingClientRect();
+    if (area && !(mouseX >= area.left && mouseX <= area.right && mouseY >= area.top && mouseY <= area.bottom)) setFrame(null);
+  }, 200);
 };
 $$(".top-tools [aria-controls]", topbar || document.createElement("i")).forEach((button) => {
   const box = document.getElementById(button.getAttribute("aria-controls"));

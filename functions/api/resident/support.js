@@ -1,5 +1,5 @@
 import { isOfficialUser, json, userOrError, writer } from '../../_lib/community.js';
-import { TICKET_CATEGORIES, closeTicket, listTickets, messagesOf, mustWait, notOpenYet, readMessage, replyTo, storeMessage, tidyTickets } from '../../_lib/tickets.js';
+import { TICKET_CATEGORIES, listTickets, messagesOf, mustWait, notOpenYet, readMessage, storeMessage, tidyTickets } from '../../_lib/tickets.js';
 import { readFeatures } from '../site-features.js';
 
 const mine = (env, id, member) => env.DB.prepare('SELECT id,category,title,status,updated_at FROM tickets WHERE id=? AND member_id=?').bind(Number(id) || 0, member).first();
@@ -26,7 +26,7 @@ export async function onRequestGet({ request, env }) {
   }
 }
 
-// Form data: { category, title, body, media } opens a ticket, { ticket, body, media } answers (and reopens) one, { ticket, close: 1 } closes it.
+// Form data: { category, title, body, media } opens a ticket, { ticket, body, media } answers an open one. Only officials close and reopen.
 export async function onRequestPost({ request, env, waitUntil }) {
   const { user, settled, error: refused } = await writer(request, env);
   if (refused) return refused;
@@ -38,7 +38,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     await tidyTickets(env);
     const ticket = id && await mine(env, id, member);
     if (id && !ticket) return json({ error: 'ticket_not_found' }, 404);
-    if (ticket && form.get('close')) { await closeTicket(env, ticket.id); return json({ ok: true, id: ticket.id }); }
+    if (ticket?.status === 'closed') return json({ error: 'ticket_closed' }, 409);
     if (!isOfficialUser(user, env) && !(await readFeatures(env)).support.enabled) return json({ error: 'feature_paused' }, 503);
 
     const category = String(form.get('category') || '');
@@ -49,14 +49,13 @@ export async function onRequestPost({ request, env, waitUntil }) {
     const recent = await env.DB.prepare('SELECT (SELECT COUNT(*) FROM ticket_messages WHERE author_id=? AND from_staff=0 AND created_at>?) messages, (SELECT COUNT(*) FROM tickets WHERE member_id=? AND created_at>?) tickets').bind(member, hour, member, day).first();
     if (recent.messages >= 20 || (!ticket && recent.tickets >= 5)) return json({ error: 'ticket_rate_limited' }, 429);
     // Asked before the files are stored; the unique index decides if two arrive together.
-    const other = await env.DB.prepare("SELECT id FROM tickets WHERE member_id=? AND status<>'closed' AND id<>?").bind(member, ticket ? ticket.id : 0).first();
-    if (other) return json({ error: 'open_ticket_exists' }, 409);
+    if (!ticket && await env.DB.prepare("SELECT id FROM tickets WHERE member_id=? AND status<>'closed'").bind(member).first()) return json({ error: 'open_ticket_exists' }, 409);
 
     const now = new Date().toISOString();
     const failed = await storeMessage(env, {
-      first: ticket ? replyTo(env, ticket.id, 'waiting_staff')
+      first: ticket ? env.DB.prepare("UPDATE tickets SET status='waiting_staff',updated_at=? WHERE id=? AND status<>'closed'").bind(now, ticket.id)
         : env.DB.prepare('INSERT INTO tickets (member_id,member_username,member_name,category,title,created_at,updated_at) VALUES (?,?,?,?,?,?,?)').bind(member, String(user.username || 'Discord User'), user.global_name ? String(user.global_name) : null, category, title, now, now),
-      ticket: ticket ? ['?', ticket.id] : ["(SELECT id FROM tickets WHERE member_id=? AND status<>'closed')", member],
+      ticket: ticket ? ["(SELECT id FROM tickets WHERE id=? AND status<>'closed')", ticket.id] : ["(SELECT id FROM tickets WHERE member_id=? AND status<>'closed')", member],
       author: user, staff: false, body, files
     });
     if (failed) return failed;

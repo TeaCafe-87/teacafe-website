@@ -1,6 +1,6 @@
 import { isOfficialUser, json, membership, sameOrigin, userOrError } from '../../_lib/community.js';
 import { notify } from '../../_lib/notify.js';
-import { closeTicket, listTickets, messagesOf, mustWait, readMessage, replyTo, storeMessage, tidyTickets } from '../../_lib/tickets.js';
+import { closeTicket, listTickets, messagesOf, mustWait, readMessage, storeMessage, tidyTickets } from '../../_lib/tickets.js';
 
 const STATUSES = ['waiting_staff', 'waiting_member', 'closed'];
 const find = (env, id) => env.DB.prepare('SELECT * FROM tickets WHERE id=?').bind(Number(id) || 0).first();
@@ -14,7 +14,7 @@ export async function onRequestGet({ request, env }) {
   if (status && !STATUSES.includes(status)) return json({ error: 'invalid_status' }, 400);
   try {
     await tidyTickets(env);
-    if (!query.has('id')) return json(await listTickets(env, { status, cursor: query.get('cursor') }));
+    if (!query.has('id')) return json({ ...await listTickets(env, { status, cursor: query.get('cursor') }), discord_ready: Boolean(env.DISCORD_SUPPORT_WEBHOOK) });
     const ticket = await find(env, query.get('id'));
     if (!ticket) return json({ error: 'ticket_not_found' }, 404);
     const { settled } = await membership(env, { id: ticket.member_id });
@@ -42,7 +42,8 @@ export async function onRequestPost({ request, env }) {
       return json({ ok: true });
     }
     if (!body && !files.length) return json({ error: 'invalid_message' }, 400);
-    const failed = await storeMessage(env, { first: replyTo(env, ticket.id, 'waiting_member'), ticket: ['?', ticket.id], author: user, staff: true, body, files });
+    const first = env.DB.prepare("UPDATE tickets SET status='waiting_member',updated_at=?,closed_at=NULL WHERE id=?").bind(new Date().toISOString(), ticket.id);
+    const failed = await storeMessage(env, { first, ticket: ['?', ticket.id], author: user, staff: true, body, files });
     if (failed) return failed;
     await notify(env, { ...linkTo(ticket), type: 'ticket' });
     return json({ ok: true });

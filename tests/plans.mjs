@@ -5,7 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { onRequestGet as plans } from '../functions/api/plans.js';
 import * as orders from '../functions/api/resident/orders.js';
 import * as desk from '../functions/api/admin/orders.js';
-import { SEASON_PRICE, SUPPORT_MAX, TERMS_VERSION } from '../functions/_lib/orders.js';
+import { SEASON_PRICE, STORE_FEE, SUPPORT_MAX, TERMS_VERSION } from '../functions/_lib/orders.js';
 
 const db = new DatabaseSync(':memory:');
 const migrate = file => db.exec(readFileSync(new URL(`../migrations/${file}.sql`, import.meta.url), 'utf8'));
@@ -44,17 +44,17 @@ const season = (start, end) => { db.exec('DELETE FROM pass_seasons'); db.prepare
 const past = '2020-01-01T00:00:00.000Z', future = '2999-01-01T00:00:00.000Z';
 
 // Everyone sees the price; only the season under way is shown; only officials are testers.
-assert.deepEqual(await call(plans), { status: 200, configured: true, price: 250, season: null });
+assert.deepEqual(await call(plans), { status: 200, configured: true, price: 250, store_fee: 20, season: null });
 season(future, null); assert.equal((await call(plans)).season, null, 'not started');
 season(past, past); assert.equal((await call(plans)).season, null, 'over');
 season(past, null); assert.equal((await call(plans)).season.title, '第一季');
 assert.equal((await call(plans, 'ann')).tester, undefined);
-assert.deepEqual((await call(plans, admin)).tester, { player: null });
+assert.deepEqual((await call(plans, admin)).tester, true);
 
 // Before 0014.
 assert.equal((await call(orders.onRequestGet, 'ann')).configured, false);
 const agreed = { order: true, age: true, terms: true };
-const buy = (id, more, extra) => call(orders.onRequestPost, id, { body: { plan: 'season', pay_method: 'card', agreed, ...more }, ...extra });
+const buy = (id, more, extra) => call(orders.onRequestPost, id, { body: { plan: 'season', player: ' TeaFan ', pay_method: 'card', agreed, ...more }, ...extra });
 season(past, future);
 assert.equal((await buy(admin)).error, 'migration_required');
 migrate('0014_store');
@@ -70,6 +70,7 @@ for (const name of Object.keys(agreed)) assert.equal((await buy(admin, { agreed:
 assert.equal((await buy(admin, { plan: 'beans' })).error, 'invalid_plan');
 assert.equal((await buy(admin, { pay_method: 'cash' })).error, 'invalid_pay_method');
 for (const amount of [undefined, 0, -5, 1.5, '100', SUPPORT_MAX + 1]) assert.equal((await buy(admin, { plan: 'support', amount })).error, 'invalid_amount');
+for (const player of [undefined, '', 'ab', 'a b c', '茶友茶友', '<b>tea</b>', 'a'.repeat(17), 12345]) assert.equal((await buy(admin, { player })).error, 'invalid_player');
 season(past, null);
 assert.equal((await buy(admin)).error, 'season_not_ready');
 season(past, future);
@@ -80,16 +81,17 @@ const first = await buy(admin, { amount: 1, is_test: 0, status: 'paid', terms_ve
 assert.equal(first.status, 201);
 assert.match(first.id, /^TC\d{6}-[0-9A-F]{8}$/);
 const row = db.prepare('SELECT * FROM orders WHERE id=?').get(first.id);
-assert.deepEqual([row.amount, row.status, row.is_test, row.terms_version, row.season_title, row.minecraft_name], [SEASON_PRICE, 'pending', 1, TERMS_VERSION, '第一季', 'Tea']);
+assert.deepEqual([row.amount, row.status, row.is_test, row.terms_version, row.season_title, row.minecraft_name], [SEASON_PRICE, 'pending', 1, TERMS_VERSION, '第一季', 'TeaFan'], 'the typed name, not the linked one');
 assert.equal((await buy(admin)).error, 'already_ordered');
-assert.equal((await buy(admin2)).status, 201);
+assert.equal((await buy(admin2, { pay_method: 'store', player: '.Bedrock_1' })).status, 201);
 for (let i = 0; i < 2; i++) assert.equal((await buy(admin, { plan: 'support', amount: 100, pay_method: 'store' })).status, 201);
 assert.equal(db.prepare('SELECT COUNT(*) n FROM order_events').get().n, 4, 'a refused order leaves no trace');
 
 // Test orders are only at the desk, where officials alone cancel them.
 assert.equal((await call(orders.onRequestGet, admin)).orders.length, 0);
 assert.equal((await call(desk.onRequestGet, 'ann')).status, 403);
-assert.equal((await call(desk.onRequestGet, admin)).orders.length, 4);
+assert.deepEqual((await call(desk.onRequestGet, admin)).orders.map(order => [order.plan, order.pay_method, order.amount, order.fee].join()).sort(),
+  ['season,card,250,0', 'season,store,270,20', 'support,store,120,20', 'support,store,120,20'], 'paying at a store costs the fee on top');
 assert.equal((await call(desk.onRequestPost, 'ann', { body: { id: first.id } })).status, 403);
 assert.equal((await call(desk.onRequestPost, admin, { body: { id: first.id }, from: 'https://evil.example' })).error, 'invalid_origin');
 assert.equal((await call(desk.onRequestPost, admin, { body: { id: first.id } })).ok, true);
@@ -114,6 +116,7 @@ assert.deepEqual([page.orders.length, rest.orders.length, rest.next_cursor], [20
 // The page: the server's price, no field for a card number, nothing written as markup; the terms version is the published one.
 const read = path => readFileSync(new URL('../dist/' + path, import.meta.url), 'utf8');
 assert.ok(read('plans.html').includes(`<b>${SEASON_PRICE}</b>`));
+assert.ok(read('plans.html').includes(`每筆加收 NT$${STORE_FEE} 手續費`));
 assert.match(read('plans.html'), /還沒有開放購買/);
 assert.ok(!/<(input|form|button)\b/.test(read('plans.html').split('<main')[1].split('</main>')[0]), 'nothing to press before the server says who is asking');
 assert.ok(!/innerHTML|cc-number|card_number/.test(read('assets/js/plans.js')));

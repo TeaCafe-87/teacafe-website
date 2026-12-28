@@ -24,6 +24,7 @@
       list.append(...data.tickets.map(row));
       next = data.next_cursor;
       more.hidden = !next;
+      $('[data-tickets-discord]').textContent = data.discord_ready ? '新客服單會通知 Discord。' : 'Discord 通知還沒設定，新客服單只會出現在這裡。';
       status.textContent = list.children.length ? '' : '沒有這個狀態的客服單。';
     } catch { if (mine === latest) status.textContent = '客服單無法讀取，請確認資料庫已更新，再按「重新整理」。'; }
     more.disabled = false;
