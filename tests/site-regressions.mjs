@@ -157,3 +157,10 @@ assert.match(siteCss, /Section side menus/);
 assert.ok(!/\.sidebar a[^{]*\{[^}]*#(?:76936b|6b7168|4d783e)/.test(readFileSync(new URL('../dist/assets/css/base.css', import.meta.url), 'utf8')), 'legacy green side-menu states are back');
 assert.ok(!/scroll-snap-type:\s*y/.test(siteCss + readFileSync(new URL('../dist/assets/css/base.css', import.meta.url), 'utf8')), 'vertical scroll-snap pulls short pages back from their footer');
 console.log('Page routing, sharing, uploads, search, content management, and session checks passed.');
+
+// Pages that wait for data show grey shapes, never a bare "loading" line, and the forum, gallery and news keep their height meanwhile.
+for (const page of ['forum', 'gallery', 'news', 'supporters', 'market']) {
+  const html = readFileSync(new URL(`../dist/${page}.html`, import.meta.url), 'utf8');
+  assert.match(html, /class="(?:[\w-]+ )?sk"/, `${page}.html lost its loading shapes`);
+  assert.doesNotMatch(html, /(?:讀取|載入)中…/, `${page}.html shows a bare loading line`);
+}

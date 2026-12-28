@@ -575,8 +575,9 @@ html[data-motion='reduced'] .page-backdrop .journey-video { display: none; }
   background: #9e3b2e; color: #f6efe0; font: 400 21px/1 var(--tc-brush); transform: rotate(-6deg);
 }
 .toast.show { opacity: 1; }
-.toast.show::before { animation: tc-toast-stamp .5s cubic-bezier(.3, 1.5, .5, 1) both; }
 @keyframes tc-toast-stamp { 0% { transform: rotate(-18deg) scale(1.9); opacity: 0; } 60% { transform: rotate(-4deg) scale(.92); opacity: 1; } 100% { transform: rotate(-6deg) scale(1); } }
+.toast.show::before { animation: tc-toast-stamp .5s cubic-bezier(.3, 1.5, .5, 1) both, tc-ring .7s .28s ease-out; }
+html[data-motion="reduced"] .toast.show::before { animation: none; }
 @media (prefers-reduced-motion: reduce) { .toast.show::before { animation: none; } }
 
 .prm-switch {
@@ -674,7 +675,7 @@ body.site-nav-reveal .topbar::after { animation: tea-nav-line-in 1.08s var(--tc-
 
 /* Menu: the bar itself unrolls like a sheet of paper. The categories sit in its first row, each above its own pages. */
 .site-nav {
-  position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: center; gap: clamp(max(20px, 1.15em), min(12vw, 30vw - 138px - 101px * var(--text-scale, 1)), 230px); /* wide, but clear of the icons on the right */
+  position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: center; gap: clamp(1em + 14px, min(12vw, 30vw - 138px - 101px * var(--text-scale, 1)), 230px); /* wide, but clear of the icons on the right */
   max-height: 100vh; max-height: 100dvh; padding-bottom: 26px; overflow: hidden; overscroll-behavior: contain; scrollbar-width: none;
   background: var(--tc-paper); border-bottom: 1px solid var(--tc-line);
   clip-path: inset(0 0 calc(100% - var(--tc-topbar)) 0); transition: clip-path .3s ease;
@@ -690,7 +691,7 @@ body.site-nav-reveal .topbar::after { animation: tea-nav-line-in 1.08s var(--tc-
 .nav-open [data-active] .nav-menu { opacity: 1; }
 .nav-menu .ink-link { padding: 10px 0; color: var(--tc-ink); }
 /* At the largest text four columns stay clear of each other and of the icons. */
-@media (min-width: 961px) { .site-nav, .site-nav .ink-link { font-size: min(var(--fs-base), 4.9vw - 24.5px); } }
+@media (min-width: 961px) { .site-nav, .site-nav .ink-link { font-size: min(var(--fs-base), 4.3vw - 19.8px); } }
 @media (min-width: 961px) { .nav-menu { width: 0; } } /* a longer page name does not push the categories apart */
 
 .top-tools { z-index: 1; display: flex; flex: none; gap: 6px; }
@@ -864,3 +865,33 @@ html[data-text-size] .post-byline small { color: var(--tc-muted); }
 .feature-paused-card h2 { font: 400 var(--fs-xl) / 1.3 var(--tc-display); }
 .feature-paused-card p { font-size: var(--fs-base); }
 .feature-paused-card a { border-radius: var(--r-md); font-size: var(--fs-base); }
+
+/* ---------- Answers to a press: a ring of ink, drops, a check, a shake ---------- */
+@keyframes tc-ring { from { box-shadow: 0 0 1px 0 color-mix(in srgb, var(--tc-ink) 55%, transparent); } to { box-shadow: 0 0 10px 15px transparent; } }
+@keyframes tc-pop { 0% { transform: scale(.7); } 45% { transform: scale(1.28); } 100% { transform: none; } }
+@keyframes tc-drops {
+  from { box-shadow: 0 0 1px 0 color-mix(in srgb, var(--tc-accent) 60%, transparent), 0 -9px 0 -7px var(--tc-accent), 8px -5px 0 -7px var(--tc-accent), 8px 5px 0 -7px var(--tc-accent), 0 9px 0 -7px var(--tc-accent), -8px 5px 0 -7px var(--tc-accent), -8px -5px 0 -7px var(--tc-accent); }
+  60% { box-shadow: 0 0 5px 7px transparent, 0 -19px 0 -7px var(--tc-accent), 17px -10px 0 -7px var(--tc-accent), 17px 10px 0 -7px var(--tc-accent), 0 19px 0 -7px var(--tc-accent), -17px 10px 0 -7px var(--tc-accent), -17px -10px 0 -7px var(--tc-accent); }
+  to { box-shadow: 0 0 5px 7px transparent, 0 -22px 0 -10px transparent, 19px -11px 0 -10px transparent, 19px 11px 0 -10px transparent, 0 22px 0 -10px transparent, -19px 11px 0 -10px transparent, -19px -11px 0 -10px transparent; }
+}
+@keyframes tc-refuse { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+@keyframes tc-check { from { clip-path: inset(-3px 100% -3px -3px); } to { clip-path: inset(-3px); } }
+@keyframes tc-fade { from { opacity: 0; } }
+.mc-button.is-sending { min-width: 8.5em; background: linear-gradient(90deg, var(--tc-ink) var(--sent), color-mix(in srgb, var(--tc-ink) 62%, var(--tc-paper)) 0); font-variant-numeric: tabular-nums; }
+.mc-button.is-done { animation: tc-ring .7s ease-out; }
+.mc-button.is-done::before { content: ""; width: .42em; height: .8em; margin-top: -.2em; border: solid; border-width: 0 2.5px 2.5px 0; rotate: 45deg; animation: tc-check .3s .08s ease-out both; }
+.mc-button:is(.is-sending, .is-done):disabled { opacity: 1; cursor: default; }
+
+/* ---------- Loading: grey shapes in the place of the content, one light passing over all of them.
+   Shown only when the answer takes longer than .3s. ---------- */
+.sk { --sk-light: color-mix(in srgb, var(--tc-paper) 80%, transparent); position: relative; overflow: hidden; animation: tc-fade .3s .3s backwards; }
+.theme-night .sk { --sk-light: color-mix(in srgb, var(--tc-ink) 9%, transparent); }
+.sk::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 34%; background: linear-gradient(90deg, transparent, var(--sk-light) 45% 55%, transparent); transform: translateX(-100%); animation: tc-sweep 1.8s .4s ease-in-out infinite; }
+@keyframes tc-sweep { 60%, 100% { transform: translateX(300%); } }
+.sk i { display: block; height: 14px; border-radius: 7px; background: color-mix(in srgb, var(--tc-ink) 13%, transparent); }
+.sk .sk-bars { display: grid; flex: 1; align-content: center; gap: 12px; min-width: 0; }
+.sk .sk-dot { flex: none; width: 40px; height: 40px; border-radius: 50%; }
+.sk i.sk-pic { height: auto; border-radius: var(--r-sm); background: color-mix(in srgb, var(--tc-ink) 9%, transparent); }
+.sk-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html[data-motion="reduced"] .sk::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { .sk::after { animation: none; } }
