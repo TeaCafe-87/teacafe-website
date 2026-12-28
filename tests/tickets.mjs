@@ -105,7 +105,6 @@ assert.equal((await get(mine, 'bob')).tickets.length, 0);
 assert.equal((await get(mine, 'bob', 'id=' + id)).error, 'ticket_not_found');
 assert.equal((await get(mine, admin, 'id=' + id)).error, 'ticket_not_found', 'officials read through /admin');
 assert.equal((await post(mine, 'bob', { ticket: id, body: 'x' })).error, 'ticket_not_found');
-assert.equal((await post(mine, 'bob', { ticket: id, close: 1 })).error, 'ticket_not_found');
 for (const who of ['', 'ann']) { assert.equal((await get(staff, who, 'id=' + id)).status, 403); assert.equal((await post(staff, who, { ticket: id, body: 'x' })).status, 403); }
 assert.equal((await post(staff, admin, { ticket: id, body: 'x' }, { from: 'https://evil.example' })).error, 'invalid_origin');
 const [first] = (await get(mine, 'ann', 'id=' + id)).messages;
@@ -128,15 +127,25 @@ assert.deepEqual(notices(), [{ type: 'ticket', href: `/resident/support?ticket=$
 assert.equal((await post(mine, 'ann', { ticket: id }, { files: [png()] })).status, 200, 'a picture alone is an answer');
 assert.equal((await get(mine, 'ann')).tickets[0].status, 'waiting_staff');
 
-// Closing, and answering to reopen; a second open ticket is refused from both sides.
+// Only officials close and reopen; a second open ticket is refused from both sides.
+assert.equal((await post(mine, 'ann', { ticket: id, close: 1 })).error, 'invalid_message');
+assert.equal((await get(mine, 'ann')).tickets[0].status, 'waiting_staff');
 assert.equal((await post(staff, admin, { ticket: id, close: 1 })).status, 200);
 await post(staff, admin, { ticket: id, close: 1 });
 assert.deepEqual(notices().map(row => [row.type, row.count]), [['ticket', 1], ['ticket_closed', 1]]);
+const kept = objects.size;
+const refused = async (body, more) => assert.equal((await post(mine, 'ann', { ticket: id, body }, { files: [png()], more })).error, 'ticket_closed');
+await refused('又不見了');
+await post(staff, admin, { ticket: id, body: '重開' });
 assert.equal((await post(mine, 'ann', { ticket: id, body: '又不見了' })).status, 200);
-await post(mine, 'ann', { ticket: id, close: 1 });
+// Closed after the check but before the answer is stored: nothing is kept, and it stays closed.
+await refused('太晚了', { ...env, GALLERY_MEDIA: { ...env.GALLERY_MEDIA, put: async (...file) => { await post(staff, admin, { ticket: id, close: 1 }); return env.GALLERY_MEDIA.put(...file); }, delete: keys => env.GALLERY_MEDIA.delete(keys) } });
+assert.deepEqual([objects.size, (await get(mine, 'ann')).tickets[0].status], [kept, 'closed']);
+const ready = async more => (await (await answer(staff.onRequestGet, admin, {}, { env: more })).json()).discord_ready;
+assert.deepEqual([await ready(), await ready({ ...env, DISCORD_SUPPORT_WEBHOOK: 'https://discord.example' })], [false, true]);
 const second = await post(mine, 'ann', { ...ticket, category: 'other' });
 assert.equal(second.status, 201);
-assert.equal((await post(mine, 'ann', { ticket: id, body: '再一次' })).error, 'open_ticket_exists');
+assert.equal((await post(mine, 'ann', { ticket: id, body: '再一次' })).error, 'ticket_closed');
 const before = objects.size;
 assert.equal((await post(staff, admin, { ticket: id, body: '再一次' }, { files: [png()] })).error, 'open_ticket_exists');
 assert.equal(objects.size, before, 'its files are taken back');
@@ -166,17 +175,18 @@ await post(mine, 'new', { ticket: fresh.id, body: '2' });
 assert.equal((await get(staff, admin, 'id=' + fresh.id)).needs_approval, false);
 await post(mine, 'new', { ticket: fresh.id, body: '3' });
 assert.equal((await post(mine, 'new', { ticket: fresh.id, body: '4' })).error, 'approval_required');
-await post(mine, 'new', { ticket: fresh.id, close: 1 });
+await post(staff, admin, { ticket: fresh.id, close: 1 });
 assert.equal((await post(mine, 'new', ticket)).error, 'approval_required');
 assert.equal((await get(staff, admin, 'id=' + fresh.id)).needs_approval, true);
 await post(staff, admin, { ticket: fresh.id, approve: 1 });
 assert.equal((await get(staff, admin, 'id=' + fresh.id)).needs_approval, false);
-assert.equal((await post(mine, 'new', { ticket: fresh.id, body: '4' })).status, 200);
+assert.equal((await post(mine, 'new', ticket)).status, 201);
 
 // Twenty messages an hour, five tickets a day.
-for (let i = 0; i < 5; i++) { const { id: next } = await post(mine, 'bob', ticket); await post(mine, 'bob', { ticket: next, close: 1 }); }
+for (let i = 0; i < 5; i++) { const { id: next } = await post(mine, 'bob', ticket); await post(staff, admin, { ticket: next, close: 1 }); }
 assert.equal((await post(mine, 'bob', ticket)).error, 'ticket_rate_limited');
 const last = (await get(mine, 'bob')).tickets[0].id;
+await post(staff, admin, { ticket: last, body: '重開' });
 for (let i = 0; i < 15; i++) assert.equal((await post(mine, 'bob', { ticket: last, body: String(i) })).status, 200);
 assert.equal((await post(mine, 'bob', { ticket: last, body: 'x' })).error, 'ticket_rate_limited');
 
