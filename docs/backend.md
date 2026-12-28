@@ -70,11 +70,13 @@
 
 - 現在是雛形，沒有接金流。`POST /api/resident/orders` 只接受官方帳號，而且只會產生 `is_test=1` 的測試訂單：不收款、不發放、玩家的訂單頁看不到。官方在 `/plans` 按「測試結帳」建立，在 `/admin` 的「訂單」取消。
 - 季卡價格、條款版本和贊助金額上限在 `functions/_lib/orders.js`，由伺服器決定，不採用瀏覽器送來的季卡金額。
+- 超商付款每筆加收 `STORE_FEE`（20 元），由伺服器加上。`orders.amount` 是含手續費的總額，後台和訂單頁會標出其中的手續費。
+- 玩家名稱由買的人在結帳時輸入，和帳號綁定無關，只檢查格式，不檢查玩家是否存在。
 - 每人每季只能有一筆有效的季卡訂單，由 `idx_orders_season` 限制；測試和正式分開計算。
 - 超商付款的 `pay_code` 和 `pay_deadline` 已預留；過期的訂單在下次讀取或新增訂單時變成已取消。
 - `order_events` 記下每次狀態變化。改 `orders.status` 時要在同一個 `batch` 新增一筆。
 
-開放購買前要做的事：選定金流商並驗證它的伺服器通知（只有這個通知能把訂單改成已付款）；帳號綁定與插件發放（0015）；把插件的季卡獎勵顯示在 `/plans`；確定贊助金額範圍；在 `/legal` 補支持方案條款、未成年購買和金流商，並更新 `TERMS_VERSION`；改寫規則第 6 條與服務條款第 4 條的「現實金錢交易」，說明是指玩家之間的交易。
+開放購買前要做的事：選定金流商並驗證它的伺服器通知（只有這個通知能把訂單改成已付款）；插件依玩家名稱發放（0015）；付款前確認玩家存在，並決定不同 Discord 帳號能不能替同一位玩家買同一季的季卡；在 `orders` 加一欄存手續費，之後調整費率才不會影響舊訂單的顯示；把插件的季卡獎勵顯示在 `/plans`；確定贊助金額範圍；在 `/legal` 補支持方案條款、未成年購買和金流商，並更新 `TERMS_VERSION`；改寫規則第 6 條與服務條款第 4 條的「現實金錢交易」，說明是指玩家之間的交易。
 
 ### Minecraft ID（0015）
 
@@ -105,7 +107,7 @@
 | 客服單（玩家） | `GET/POST /api/resident/support` | `tickets`、`ticket_messages` | 只有本人的客服單；`id` 取單張和訊息；`POST` 用表單：`category, title, body, media` 開單，`ticket, body, media` 回覆，`ticket, close` 結案 |
 | 客服附件 | `GET /api/resident/support/:file` | `ticket_files`、R2 `tickets/` | 限本人和官方帳號，不快取 |
 | 客服單（後台） | `GET/POST /api/admin/tickets` | 同上 | 限官方帳號；`status` 篩選，`POST` 另有 `ticket, approve` |
-| 季卡與贊助 | `GET /api/plans` | `pass_seasons` | 公開；回傳價格和進行中的季節，官方帳號另有 `tester` |
+| 季卡與贊助 | `GET /api/plans` | `pass_seasons` | 公開；回傳價格和進行中的季節，官方帳號另有 `tester`；含超商手續費 |
 | 訂單 | `GET/POST /api/resident/orders`、`GET/POST /api/admin/orders` | `orders`、`order_events` | 玩家只看得到自己的正式訂單；`POST` 目前限官方建立測試訂單；後台 `POST {id}` 取消測試訂單 |
 | 讚 | `POST /api/community/likes` | `community_likes` | 使用者每篇最多一個讚 |
 | 表情 | `GET/POST /api/community/reactions` | `community_reactions` | 每篇貼文的表情計數與本人反應 |
