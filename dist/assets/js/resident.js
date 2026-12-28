@@ -4,7 +4,7 @@
   'use strict';
   const root = document.querySelector('[data-resident]');
   if (!root) return;
-  const { el, button, link, count, dateOf, say, getJson, openDialog, enlarge, coverOf } = window.TeaUI; // ui.js
+  const { el, button, link, count, dateOf, say, getJson, openDialog, enlarge, coverOf, skeleton, done: succeed } = window.TeaUI; // ui.js
   const PAGES = {
     profile: ['個人資料', showProfile],
     content: ['我的內容', showContent],
@@ -56,7 +56,7 @@
   }
   async function load(box, fill) {
     box.setAttribute('aria-busy', 'true');
-    box.replaceChildren(message('讀取中…'));
+    box.replaceChildren(skeleton.rows(4));
     try { await fill(box); }
     catch (error) {
       if (error.status === 401) box.replaceChildren(message(ERRORS.authentication_required), loginButton());
@@ -179,6 +179,7 @@
       const text = { title: title.value.trim(), body: body.value.trim() };
       try {
         await send('posts', 'POST', { id: post.id, ...text });
+        await succeed(submit, '已送出');
         dialog.close();
         say('已送出，等待審核');
         done({ ...text, status: 'pending', reject_reason: null });
