@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import * as posts from '../functions/api/resident/posts.js';
 import * as notices from '../functions/api/resident/notifications.js';
-import { onRequestGet as profile } from '../functions/api/resident/profile.js';
+import { onRequestGet as profile, onRequestPost as saveProfile } from '../functions/api/resident/profile.js';
 import { onRequestPost as moderate } from '../functions/api/community/moderation.js';
 import { onRequestPost as comment } from '../functions/api/community/comments.js';
 import { onRequestGet as media } from '../functions/api/community/media/[id].js';
@@ -130,9 +130,29 @@ assert.equal(new Set([...first.posts, ...second.posts].map(item => item.id)).siz
 
 // The profile says only what the site knows.
 db.prepare("INSERT INTO site_members (discord_id,username,first_login_at,last_login_at,guild_joined_at) VALUES ('ann','ann','2026-12-01','2026-12-01','2026-11-01')").run();
-assert.deepEqual(await call(profile, 'ann'), { status: 200, configured: true, first_login_at: '2026-12-01', is_member: null, joined_at: null, minecraft: null });
-assert.deepEqual(await call(profile, 'bob', { more: { ...env, DISCORD_GUILD_ID: '1' } }), { status: 200, configured: true, first_login_at: null, is_member: false, joined_at: null, minecraft: null });
+assert.deepEqual(await call(profile, 'ann'), { status: 200, configured: true, first_login_at: '2026-12-01', is_member: null, joined_at: null, minecraft: null, claimed_name: null });
+assert.deepEqual(await call(profile, 'bob', { more: { ...env, DISCORD_GUILD_ID: '1' } }), { status: 200, configured: true, first_login_at: null, is_member: false, joined_at: null, minecraft: null, claimed_name: null });
 assert.equal((await call(profile, 'ann', { more: { ...env, DISCORD_GUILD_ID: '1' } })).joined_at, '2026-11-01');
+
+// A typed Minecraft name: kept apart from verified links, never unique, only the member's own.
+const claim = (id, minecraft_name, extra) => post(saveProfile, id, { minecraft_name }, extra);
+const claimed = async id => (await call(profile, id)).claimed_name;
+assert.equal((await claim('ann', 'Tea_Cat')).error, 'migration_required');
+migrate('0015_minecraft_id');
+assert.equal(await claimed('ann'), '');
+assert.equal((await claim('', 'Tea_Cat')).status, 401);
+assert.equal((await claim('ann', 'Tea_Cat', { from: 'https://evil.example' })).error, 'invalid_origin');
+for (const bad of ['ab', 'a'.repeat(17), 'Tea Cat', '茶咖貓', '<b>tea', null, 123, ['Tea_Cat']]) assert.equal((await claim('ann', bad)).error, 'invalid_minecraft_name');
+assert.equal((await claim('ann', ' Tea_Cat ')).claimed_name, 'Tea_Cat');
+assert.equal((await claim('bob', 'Tea_Cat')).status, 200, 'nobody can hold a name by typing it first');
+assert.equal((await claim('ann', 'Tea_Dog')).status, 200);
+assert.deepEqual([await claimed('ann'), await claimed('bob')], ['Tea_Dog', 'Tea_Cat']);
+assert.equal(db.prepare('SELECT COUNT(*) n FROM player_links').get().n, 0, 'a typed name is never a verified link');
+assert.equal((await claim('ann', '')).status, 200);
+assert.deepEqual([await claimed('ann'), await claimed('bob')], ['', 'Tea_Cat']);
+db.exec("INSERT INTO player_links VALUES ('bob','uuid-1','Tea','2026','2026')");
+assert.equal((await claim('bob', 'Other')).error, 'already_linked');
+assert.deepEqual([(await call(profile, 'bob')).minecraft.name, await claimed('bob')], ['Tea', null]);
 
 // One page behind every address, kept from search engines, that never writes markup from what players typed.
 let asked;

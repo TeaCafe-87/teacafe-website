@@ -6,7 +6,7 @@
 
 1. 在 Cloudflare Pages 專案設定中，將 D1 綁定變數命名為 `DB`。
 2. 將 R2 bucket 綁定變數命名為 `GALLERY_MEDIA`。這個名稱沿用原有相冊設定，但同時儲存論壇媒體。
-3. 已有資料庫：在 Cloudflare D1 Studio 的 Query 頁面依序執行尚未套用的 `migrations/0004_admin.sql`、`migrations/0005_supporters.sql`、`migrations/0006_site_copy.sql`、`migrations/0007_site_sections.sql`、`migrations/0008_community_reactions.sql`、`migrations/0009_featured_and_flags.sql`、`migrations/0010_news.sql`、`migrations/0011_forum_gallery.sql`、`migrations/0012_resident.sql`、`migrations/0014_store.sql`。`0004` 會隱藏八篇舊的示範討論文，保留玩家貼文，並建立 `site_members`；`0009` 建立首頁精選牆 `featured_photos` 與功能開關 `site_features`，不動舊資料；`0010` 只替 `news_items` 增加欄位，每個資料庫執行一次。新資料庫依序執行 `0001_community.sql`、`0002_content.sql`、`0004_admin.sql` 至 `0010_news.sql`。舊的討論種子檔已移除。
+3. 已有資料庫：在 Cloudflare D1 Studio 的 Query 頁面依序執行尚未套用的 `migrations/0004_admin.sql`、`migrations/0005_supporters.sql`、`migrations/0006_site_copy.sql`、`migrations/0007_site_sections.sql`、`migrations/0008_community_reactions.sql`、`migrations/0009_featured_and_flags.sql`、`migrations/0010_news.sql`、`migrations/0011_forum_gallery.sql`、`migrations/0012_resident.sql`、`migrations/0014_store.sql`、`migrations/0015_minecraft_id.sql`。`0004` 會隱藏八篇舊的示範討論文，保留玩家貼文，並建立 `site_members`；`0009` 建立首頁精選牆 `featured_photos` 與功能開關 `site_features`，不動舊資料；`0010` 只替 `news_items` 增加欄位，每個資料庫執行一次。新資料庫依序執行 `0001_community.sql`、`0002_content.sql`、`0004_admin.sql` 至 `0010_news.sql`。舊的討論種子檔已移除。
 4. 在 Pages 設定中提供 `DISCORD_CLIENT_ID`、`DISCORD_CLIENT_SECRET`、`DISCORD_REDIRECT_URI`、`SESSION_SECRET`，並於 Discord Developer Portal 登記回呼網址。
 5. 重新部署 Pages。先開啟 `/api/community/posts?kind=forum`，確認回傳 `configured: true`；再以 Discord 登入測試投稿，管理員到 `/admin` 審核。
 
@@ -76,6 +76,13 @@
 
 開放購買前要做的事：選定金流商並驗證它的伺服器通知（只有這個通知能把訂單改成已付款）；帳號綁定與插件發放（0015）；把插件的季卡獎勵顯示在 `/plans`；確定贊助金額範圍；在 `/legal` 補支持方案條款、未成年購買和金流商，並更新 `TERMS_VERSION`；改寫規則第 6 條與服務條款第 4 條的「現實金錢交易」，說明是指玩家之間的交易。
 
+### Minecraft ID（0015）
+
+在 `0014` 之後執行 `migrations/0015_minecraft_id.sql`，它只新增 `player_claims`。執行前其他功能照常，個人資料不顯示 Minecraft ID。
+
+- 玩家在 `/resident/profile` 自己填 Java 版玩家名稱，網站只檢查格式，頁面標示「未驗證」。不同人可以填同一個名稱，避免有人先佔走別人的 ID。
+- `player_claims` 不能拿來發放獎勵或判斷身分。驗證過的綁定只放 `player_links`，之後由橋接插件寫入；`player_links` 有資料時，頁面改顯示它，也不能再自己填。
+
 ### 發文驗證、留言刪除與表情回應
 
 在 `0007` 之後執行 `migrations/0008_community_reactions.sql`。這只新增 `community_reactions`，不更動舊貼文或留言。作者或官方管理員可刪除留言；表情回應每位登入者對每篇貼文、每種表情各可切換一次。
@@ -92,7 +99,7 @@
 | 檢舉 | `GET/POST /api/community/reports` | `community_reports` | 登入者送 `{postId, reason}`，每人每篇一次、每天最多 10 次；管理員 `GET` 清單，用 `{postId, decision: restore\|hide, reason}` 結案 |
 | 媒體 | `GET /api/community/media/:id` | D1 索引、R2 物件 | 圖片、影片串流與 Range 請求；`?thumb=1` 取 960px 縮圖或影片封面 |
 | 留言 | `GET/POST/DELETE /api/community/comments` | `community_comments` | 每篇貼文留言；刪除限作者與官方 |
-| 個人資料 | `GET /api/resident/profile` | `site_members`、`player_links` | 只回傳本人的資料；沒有的欄位是 null |
+| 個人資料 | `GET/POST /api/resident/profile` | `site_members`、`player_links`、`player_claims` | 只回傳本人的資料；沒有的欄位是 null。`POST {minecraft_name}` 存自己填的 Minecraft ID，空字串是移除 |
 | 我的內容 | `GET/POST/DELETE /api/resident/posts` | `community_posts`、`community_media` | `status=pending\|published\|rejected` 篩選；`POST {id, title, body}` 重送已退回的貼文；`DELETE {id}` 刪除自己的貼文 |
 | 通知 | `GET/POST /api/resident/notifications` | `notifications` | `POST {id}` 或 `{all: true}` 標成已讀；未讀數由 `/api/auth/me` 的 `unread` 回傳 |
 | 客服單（玩家） | `GET/POST /api/resident/support` | `tickets`、`ticket_messages` | 只有本人的客服單；`id` 取單張和訊息；`POST` 用表單：`category, title, body, media` 開單，`ticket, body, media` 回覆，`ticket, close` 結案 |
