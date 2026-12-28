@@ -4,7 +4,7 @@
   'use strict';
   const root = document.querySelector('[data-community]');
   if (!root) return;
-  const { el, button, icon, count, link, dateOf, say, getJson, openDialog, enlarge, coverOf } = window.TeaUI; // ui.js
+  const { el, button, icon, count, link, dateOf, say, getJson, openDialog, enlarge, coverOf, skeleton, done } = window.TeaUI; // ui.js
   const kind = root.dataset.community;
   const isForum = kind === 'forum';
   const NAME = isForum ? '玩家論壇' : '玩家相冊';
@@ -185,7 +185,7 @@
     }
     const alt = post.media.length > 1 ? `${post.title}，第 ${index + 1} 張` : post.title;
     Object.assign(node, { alt, loading: index ? 'lazy' : 'eager', decoding: 'async', src: media.url });
-    const zoom = button('cm-zoom', node, () => enlarge(media.url, alt));
+    const zoom = button('cm-zoom', node, () => enlarge(media.url, alt, node));
     zoom.setAttribute('aria-label', `放大：${alt}`);
     return zoom;
   }
@@ -238,22 +238,33 @@
     try { await work(); } catch (error) { say(error.message); } finally { node.disabled = false; }
   });
 
+  const show = (node, on, value) => {
+    node.setAttribute('aria-pressed', String(on));
+    node.classList.toggle('is-popped', on);
+    setNumber(node, value);
+  };
+  // The mark changes at once and goes back when the server refuses.
+  const press = (node, work) => act(node, async () => {
+    const on = node.getAttribute('aria-pressed') !== 'true', before = Number(node.querySelector('.num').textContent);
+    show(node, on, before + (on ? 1 : -1));
+    try { await work(on); } catch (error) { show(node, !on, before); node.classList.remove('is-popped'); throw error; }
+  });
+
   function actionsOf(post) {
     const like = actionButton('heart', '讚', String(post.like_count));
     like.setAttribute('aria-pressed', String(post.liked));
-    act(like, async () => {
-      const result = await send('likes', { postId: post.id, liked: like.getAttribute('aria-pressed') !== 'true' });
-      like.setAttribute('aria-pressed', String(result.liked));
-      setNumber(like, result.like_count);
+    press(like, async liked => {
+      const result = await send('likes', { postId: post.id, liked });
+      show(like, result.liked, result.like_count);
     });
     const bar = el('div', 'cm-actions', like);
     if (isForum) {
       const buttons = REACTIONS.map(([emoji, name, label]) => {
         const node = actionButton(name, label, '0');
         node.setAttribute('aria-pressed', 'false');
-        act(node, async () => {
+        press(node, async () => {
           const result = await send('reactions', { postId: post.id, emoji });
-          node.setAttribute('aria-pressed', String(result.selected));
+          show(node, result.selected, result.counts[emoji] || 0);
           REACTIONS.forEach(([key], i) => setNumber(buttons[i], result.counts[key] || 0));
         });
         return node;
@@ -286,17 +297,19 @@
   function openReport(post, flag) {
     const reason = el('textarea');
     Object.assign(reason, { required: true, maxLength: 200, rows: 4 });
-    const note = el('p', 'cm-note');
-    note.setAttribute('role', 'status');
+    const note = el('p', 'cm-note cm-problem');
+    note.setAttribute('role', 'alert');
     const submit = el('button', 'mc-button', '送出檢舉');
     const form = el('form', '', el('label', '', '這篇貼文有什麼問題', reason), note, el('div', 'cm-actions-end', submit));
     const dialog = openDialog('檢舉貼文', form);
     form.addEventListener('submit', async event => {
       event.preventDefault();
       submit.disabled = true;
+      note.textContent = '';
       try {
         await send('reports', { postId: post.id, reason: reason.value });
         flag.remove();
+        await done(submit, '已送出');
         dialog.close();
         say('已送出檢舉，管理員會查看');
       } catch (error) { note.textContent = error.message; submit.disabled = false; }
@@ -328,7 +341,7 @@
       return row;
     };
     const load = async () => {
-      list.replaceChildren(el('p', 'cm-note', '讀取中…'));
+      list.replaceChildren(...(post.comment_count ? [skeleton.comments(Math.min(post.comment_count, 3))] : []));
       try {
         const { comments } = await getJson('/api/community/comments?post=' + encodeURIComponent(post.id));
         list.replaceChildren(...comments.map(commentOf));
@@ -343,8 +356,8 @@
       const input = el('textarea');
       Object.assign(input, { required: true, maxLength: 1000, rows: 3, placeholder: '寫下留言' });
       input.setAttribute('aria-label', '留言');
-      const note = el('p', 'cm-note');
-      note.setAttribute('role', 'status');
+      const note = el('p', 'cm-note cm-problem');
+      note.setAttribute('role', 'alert');
       const submit = el('button', 'mc-button', '送出');
       const form = el('form', 'cm-comment-form', input, el('div', 'cm-actions-end', note, submit));
       form.addEventListener('submit', async event => {
@@ -357,6 +370,9 @@
           list.append(commentOf(comment));
           total.textContent = String(Number(total.textContent) + 1);
           input.value = '';
+          await done(submit, '已送出');
+          submit.classList.remove('is-done');
+          submit.textContent = '送出';
         } catch (error) { note.textContent = error.message; }
         finally { submit.disabled = false; }
       });
@@ -445,15 +461,12 @@
     const check = el('div', 'cm-check');
     const note = el('p', 'cm-note cm-problem');
     note.setAttribute('role', 'alert');
-    const progress = el('progress');
-    Object.assign(progress, { max: 1, hidden: true });
-    progress.setAttribute('aria-label', '上傳進度');
     const submit = el('button', 'mc-button', '送出');
     const form = el('form', '',
       isForum ? field('分類', topic, {}) : null,
       field('標題', title, { required: true, maxLength: 100 }),
       field(isForum ? '內容' : '說明', body, { required: isForum, maxLength: 5000, rows: isForum ? 8 : 3 }),
-      el('div', 'cm-pick', pick, picker, size), previews, check, note, progress,
+      el('div', 'cm-pick', pick, picker, size), previews, check, note,
       el('div', 'cm-actions-end', el('p', 'cm-note', '審核通過後公開'), submit));
     const heading = el('h2', '', isForum ? '發布討論' : '投稿作品');
     heading.id = 'cm-compose-title';
@@ -523,7 +536,12 @@
       const request = new XMLHttpRequest(); // fetch cannot report how much has been sent
       request.open('POST', '/api/community/posts');
       request.responseType = 'json';
-      request.upload.addEventListener('progress', event => { if (event.lengthComputable) progress.value = event.loaded / event.total; });
+      request.upload.addEventListener('progress', event => {
+        if (!event.lengthComputable) return;
+        const sent = Math.floor(event.loaded / event.total * 100);
+        submit.style.setProperty('--sent', sent + '%');
+        submit.textContent = sent < 100 ? `上傳 ${sent}%` : '處理中…';
+      });
       request.addEventListener('load', () => request.status < 300 ? resolve(request.response || {}) : reject(refusal(request.response?.error)));
       request.addEventListener('error', () => reject(new Error('連線中斷，請再試一次')));
       request.send(data);
@@ -536,8 +554,9 @@
       if (!isForum && !files.length) { note.textContent = '請加入至少一張圖片或一段影片'; return; }
       if (sitekey && !token) { note.textContent = '請先完成人類驗證'; return; }
       sending = submit.disabled = pick.disabled = true;
-      progress.hidden = false;
-      progress.removeAttribute('value');
+      submit.style.setProperty('--sent', '0%');
+      submit.classList.add('is-sending');
+      submit.textContent = '準備中…';
       try {
         await preparing;
         const data = new FormData();
@@ -554,6 +573,7 @@
           data.append(`height-${index}`, thumb.height);
         });
         const result = await upload(data);
+        await done(submit, '已送出');
         [...files].forEach(drop);
         form.reset();
         dialog.close();
@@ -564,7 +584,8 @@
       } catch (error) { note.textContent = error.message; }
       finally {
         sending = submit.disabled = pick.disabled = false;
-        progress.hidden = true;
+        submit.classList.remove('is-sending', 'is-done');
+        submit.textContent = '送出';
         token = '';
         if (widget !== null) window.turnstile.reset(widget);
       }
@@ -591,6 +612,7 @@
       history.back();
     });
     root.prepend(el('p', 'cm-back', back));
+    items.querySelector('.is-loading').replaceChildren(skeleton.post(!isForum));
     showOne(id);
   } else startList();
 })();

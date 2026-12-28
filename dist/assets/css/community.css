@@ -39,7 +39,7 @@ html[data-theme-fade] .cm-page .cm-scene .is-night { transition: opacity .8s eas
 
 /* ---------- Forum list ---------- */
 .cm-page .cm-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-6); min-height: 108px; padding: var(--sp-4) 0; border-top: 1px solid var(--tc-line); }
-.cm-page .cm-section .cm-items > :is(.cm-row, .cm-message):first-child { border-top: 2px solid var(--tc-ink); } /* the main content of a page starts at this line, as on news, legal and plans */
+.cm-page .cm-section :is(.cm-items, .cm-items .is-loading > .sk) > :is(.cm-row:first-child, .cm-message:first-child, .sk-text + .cm-row) { border-top: 2px solid var(--tc-ink); } /* the main content of a page starts at this line, as on news, legal and plans */
 .cm-page .cm-row:last-child { border-bottom: 1px solid var(--tc-line); }
 .cm-page .cm-row-main { flex: 1; min-width: 0; }
 .cm-page .cm-row h2 { margin: 0 0 var(--sp-2); color: var(--tc-ink); font: 600 var(--fs-md) / 1.6 var(--tc-sans); word-break: normal; text-wrap: pretty; }
@@ -66,6 +66,8 @@ html[data-theme-fade] .cm-page .cm-scene .is-night { transition: opacity .8s eas
 .cm-page :is(.cm-badge, .cm-place) { position: absolute; right: var(--sp-2); top: var(--sp-2); display: inline-flex; align-items: center; gap: var(--sp-1); padding: 2px var(--sp-2); border-radius: var(--r-sm); background: rgb(28 32 38 / 70%); color: #fff; font: 500 var(--fs-sm) / 1.6 var(--tc-mono); }
 
 /* ---------- One post ---------- */
+.cm-page .sk .cm-author { margin-bottom: var(--sp-5); }
+.cm-page .sk .cm-post-gallery .sk-pic { aspect-ratio: 3 / 2; max-height: 72svh; }
 .cm-page .cm-back { margin: 0 0 var(--sp-5); }
 .cm-page .cm-back .ink-link { display: inline-flex; align-items: center; min-height: 44px; }
 .cm-page .cm-items h1 { margin: 0 0 var(--sp-5); color: var(--tc-ink); font: 700 calc(clamp(26px, 1.6vw + 16px, 40px) * var(--ts)) / 1.4 var(--tc-display); letter-spacing: .02em; word-break: normal; overflow-wrap: anywhere; text-wrap: pretty; -webkit-user-select: text; user-select: text; }
@@ -104,6 +106,8 @@ html[data-theme-fade] .cm-page .cm-scene .is-night { transition: opacity .8s eas
 .cm-page .cm-action .icon { width: 19px; height: 19px; }
 .cm-page .cm-action:hover { color: var(--tc-ink); }
 .cm-page .cm-action[aria-pressed="true"] { color: var(--tc-accent); }
+.cm-page .cm-action .icon { border-radius: 50%; }
+.cm-page .cm-action.is-popped .icon { animation: tc-pop .45s var(--tc-ease), tc-drops .6s ease-out; }
 .cm-page .cm-action[aria-pressed="true"] .icon { fill: color-mix(in srgb, var(--tc-accent) 28%, transparent); }
 .cm-page .cm-report { margin-left: auto; }
 .cm-page :is(.cm-action, .cm-arrow, .cm-close, .cm-remove):focus-visible { outline: 2px solid var(--tc-accent); outline-offset: -2px; }
@@ -115,9 +119,11 @@ html[data-theme-fade] .cm-page .cm-scene .is-night { transition: opacity .8s eas
 .cm-page .cm-comments:empty { display: none; }
 .cm-page .cm-comment { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--sp-3); }
 .cm-page .cm-comment .cm-text { line-height: 1.8; }
-.cm-page .cm-delete { min-height: 32px; margin-left: auto; font-size: var(--fs-sm); }
+.cm-page .cm-delete { min-height: 44px; margin-block: -10px; margin-left: auto; font-size: var(--fs-sm); }
 .cm-page .cm-note { margin: 0; color: var(--tc-muted); font: 400 var(--fs-sm) / 1.6 var(--tc-sans); white-space: pre-line; }
 .cm-page .cm-problem { color: var(--tc-accent); }
+/* An empty note is not displayed, so each new problem starts the shake by itself. */
+.cm-page .cm-problem:not(:empty), .cm-page form:has(.cm-problem:not(:empty)) .mc-button:not([type]) { animation: tc-refuse .4s ease; }
 .cm-page .cm-note:empty { display: none; }
 .cm-page .cm-comment-form { display: grid; gap: var(--sp-3); max-width: 46em; }
 .cm-page .cm-actions-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sp-3); }
@@ -145,8 +151,9 @@ html[data-theme-fade] .cm-page .cm-scene .is-night { transition: opacity .8s eas
 .cm-page .cm-preview span { align-self: center; padding: var(--sp-2); font: 400 var(--fs-sm) / 1.4 var(--tc-sans); overflow-wrap: anywhere; }
 .cm-page .cm-preview img ~ span { display: none; }
 .cm-page .cm-remove { position: absolute; top: 0; right: 0; background: radial-gradient(circle, rgb(28 32 38 / 70%) 14px, transparent 15px); color: #fff; font: 400 20px / 1 var(--tc-sans); }
-.cm-page .cm-dialog progress { width: 100%; height: 4px; border: 0; background: var(--tc-line); accent-color: var(--tc-ink); }
 .cm-page .cm-lightbox { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: none; cursor: zoom-out; }
+dialog.cm-lightbox[open] { animation: none; }
+.cm-page .cm-lightbox[open]::backdrop { animation: tc-fade .3s ease; }
 .cm-page .cm-lightbox img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .cm-page .cm-lightbox .cm-close { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px; margin: 0; background: rgb(28 32 38 / 70%); color: #fff; }
 

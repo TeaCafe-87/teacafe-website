@@ -68,5 +68,6 @@ html[data-theme-fade] .news-page .news-scene .is-night { transition: opacity .8s
 .news-page .news-main :is(h1, h2) { text-wrap: pretty; margin-bottom: var(--sp-5); }
   .news-page .news-body { font-size: var(--fs-base); }
   .news-page .news-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--sp-2); padding: var(--sp-4) 0; }
+  .news-page .sk .news-row > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
   .news-page .news-row h2 { grid-column: 1 / -1; grid-row: 2; padding: 0; font-size: var(--fs-base); }
 }

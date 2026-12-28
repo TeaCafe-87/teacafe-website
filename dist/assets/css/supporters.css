@@ -60,3 +60,5 @@ html[data-theme-fade] .thanks-view .is-night { transition: opacity .8s ease; }
   .thanks-row time { grid-column: 2; grid-row: 1; }
   .thanks-row span { grid-column: 1 / -1; }
 }
+.sk-plaques { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(calc(176px * var(--text-scale, 1)), 50%), 1fr)); margin-top: var(--sp-6); }
+.sk .sk-plaques .sk-pic { height: 52px; margin: 19px var(--sp-2) var(--sp-3); }
