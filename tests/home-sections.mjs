@@ -101,6 +101,8 @@ for (const [, links] of siteNav) for (const [label, href, ...rest] of links) {
   assert.equal(rest.length, 0, `${label}: pages only, no flags`);
   assert.ok(statSync(new URL(`../dist${href === '/' ? '/index' : href.replace(/^(\/resident)\/.*/, '$1')}.html`, import.meta.url)).isFile(), `${label} has no page`);
 }
+for (const [name, links] of siteNav) assert.ok(links.length <= 5, `${name}: one level column of pages`);
+assert.match(app, /openOnHover\(button, box\)/, 'a mouse opens the topbar panels by pointing');
 assert.ok(!app.includes('即將開放'), 'unfinished pages are not announced');
 for (const id of ['site-nav', 'volume-panel', 'settings-panel', 'account-panel']) assert.ok(app.includes(`"${id}"`), id);
 const settingsPanel = app.slice(app.indexOf('id="settings-panel"'), app.indexOf('tool("我的"'));
