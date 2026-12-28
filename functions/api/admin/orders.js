@@ -1,5 +1,5 @@
 import { isOfficialUser, json, sameOrigin, userOrError } from '../../_lib/community.js';
-import { expireOrders, notMigrated } from '../../_lib/orders.js';
+import { expireOrders, notMigrated, withFee } from '../../_lib/orders.js';
 
 const failed = error => json({ error: notMigrated(error) ? 'migration_required' : 'storage_failed' }, 503);
 
@@ -12,7 +12,7 @@ export async function onRequestGet({ request, env }) {
     const rows = await env.DB.prepare(`SELECT o.id,o.plan,o.season_title,o.amount,o.minecraft_name,o.status,o.pay_method,o.is_test,o.created_at,
       COALESCE(m.global_name,m.username,o.member_id) member_name FROM orders o LEFT JOIN site_members m ON m.discord_id=o.member_id
       ORDER BY o.created_at DESC,o.id DESC LIMIT 100`).all();
-    return json({ orders: rows.results || [] });
+    return json({ orders: (rows.results || []).map(withFee) });
   } catch (error) { return failed(error); }
 }
 
