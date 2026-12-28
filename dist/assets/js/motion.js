@@ -44,7 +44,7 @@
         }
       }, { threshold: .08, rootMargin: '0px 0px 25px 0px' })
     : null;
-  const RISE = 'main :is(.rise, .community-post, .news-row)';
+  const RISE = 'main :is(.rise, .community-post, .news-row):not(.sk *)';
   function rise(element) {
     if (!riser || element.classList.contains('reveal-on-scroll')) return;
     element.classList.add('reveal-on-scroll');
@@ -77,11 +77,14 @@
     document.querySelectorAll(RISE).forEach(rise);
     const main = document.querySelector('main');
     if (main) new MutationObserver((records) => {
+      // A list that is filled again (another category, a search) is simply there: often repeated, so not animated.
+      const refilled = (record) => [...record.removedNodes].some((old) => old.classList?.contains('reveal-on-scroll'));
       for (const record of records) for (const node of record.addedNodes) {
         if (node.nodeType !== Node.ELEMENT_NODE || node.classList?.contains('kinetic-inner')) continue;
         if (node.matches(selector)) prepare(node);
-        if (node.matches(RISE)) rise(node);
         node.querySelectorAll(selector).forEach(prepare);
+        if (refilled(record)) continue;
+        if (node.matches(RISE)) rise(node);
         node.querySelectorAll(RISE).forEach(rise);
       }
     }).observe(main, { childList: true, subtree: true });

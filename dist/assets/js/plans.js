@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const root = document.querySelector('[data-plans]');
-  const { el, button, say, getJson, openDialog } = window.TeaUI; // ui.js
+  const { el, button, say, getJson, openDialog, done } = window.TeaUI; // ui.js
   const now = root.querySelector('[data-season]');
   const day = value => new Date(value).toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' }).replaceAll('-', '.');
   const ERRORS = {
@@ -88,6 +88,7 @@
         const response = await fetch('/api/resident/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(ERRORS[result.error] || '沒有成功，請再試一次');
+        await done(submit, '已送出');
         dialog.close();
         say(`已建立測試訂單 ${result.id}，可以到後台查看`);
       } catch (error) {

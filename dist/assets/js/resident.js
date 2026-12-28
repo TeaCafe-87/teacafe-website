@@ -4,7 +4,7 @@
   'use strict';
   const root = document.querySelector('[data-resident]');
   if (!root) return;
-  const { el, button, link, count, dateOf, say, getJson, openDialog, enlarge, coverOf } = window.TeaUI; // ui.js
+  const { el, button, link, count, dateOf, say, getJson, openDialog, enlarge, coverOf, skeleton, done: succeed } = window.TeaUI; // ui.js
   const PAGES = {
     profile: ['個人資料', showProfile],
     content: ['我的內容', showContent],
@@ -56,7 +56,7 @@
   }
   async function load(box, fill) {
     box.setAttribute('aria-busy', 'true');
-    box.replaceChildren(message('讀取中…'));
+    box.replaceChildren(skeleton.rows(4));
     try { await fill(box); }
     catch (error) {
       if (error.status === 401) box.replaceChildren(message(ERRORS.authentication_required), loginButton());
@@ -179,6 +179,7 @@
       const text = { title: title.value.trim(), body: body.value.trim() };
       try {
         await send('posts', 'POST', { id: post.id, ...text });
+        await succeed(submit, '已送出');
         dialog.close();
         say('已送出，等待審核');
         done({ ...text, status: 'pending', reject_reason: null });
@@ -251,7 +252,7 @@
     const files = item.files.map(file => {
       if (!file.url) return el('p', 'cm-note', '附件已過期刪除');
       if (file.type.startsWith('video/')) return Object.assign(el('video'), { controls: true, playsInline: true, preload: 'metadata', src: file.url });
-      const open = button('cm-zoom', Object.assign(el('img'), { alt: '', loading: 'lazy', decoding: 'async', src: file.url }), () => enlarge(file.url, '附件圖片'));
+      const open = button('cm-zoom', Object.assign(el('img'), { alt: '', loading: 'lazy', decoding: 'async', src: file.url }), () => enlarge(file.url, '附件圖片', open.firstChild));
       open.setAttribute('aria-label', '放大附件圖片');
       return open;
     });
@@ -316,7 +317,11 @@
       note.textContent = '';
       form.inert = true; // nothing may change while it is being sent
       go.textContent = '送出中…';
-      try { done(await request('support', { method: 'POST', body: sent })); }
+      try {
+        const result = await request('support', { method: 'POST', body: sent });
+        await succeed(go, '已送出');
+        done(result);
+      }
       catch (error) { note.textContent = error.message; form.inert = false; go.textContent = submit; }
     });
     return form;

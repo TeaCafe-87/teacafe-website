@@ -114,7 +114,7 @@
   .ledger td:nth-child(5) { color: var(--tc-muted); }
   .ledger td:nth-child(5)::before { content: "每股 "; font-family: var(--tc-sans); }
   .ledger .seconds { display: none; }
-  .ledger tbody td.empty { padding: var(--sp-5) 0; font-size: inherit; }
+  .ledger tbody td.empty { flex: 1; padding: var(--sp-5) 0; font-size: inherit; }
 }
 .market-page .buy { color: var(--tc-green); }
 .market-page .sell { color: var(--tc-accent); }
