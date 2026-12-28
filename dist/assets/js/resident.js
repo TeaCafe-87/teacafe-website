@@ -15,7 +15,7 @@
   const ERRORS = {
     authentication_required: '登入已過期，請重新登入', membership_required: '請先加入 Discord', feature_paused: '目前暫停投稿',
     post_not_found: '這篇貼文已經不在了', post_not_rejected: '這篇貼文的狀態已經改變，請重新整理',
-    ticket_not_found: '找不到這張客服單', open_ticket_exists: '你有另一張客服單還沒結案', ticket_rate_limited: '送出的次數太多，請晚點再試',
+    ticket_not_found: '找不到這張客服單', open_ticket_exists: '你有另一張客服單還沒結案', ticket_closed: '這張客服單已結案，還需要協助請開新的客服單', ticket_rate_limited: '送出的次數太多，請晚點再試',
     approval_required: '加入未滿 3 天最多先發 3 則，管理員同意後就能繼續', files_too_large: '檔案合計不能超過 20 MB', too_many_files: '一次最多 9 張圖片或 1 支影片',
     unsupported_media_type: '有檔案的格式不支援'
   };
@@ -242,7 +242,8 @@
     const refresh = () => showTicket(box, id).catch(() => load(box, showSupport));
     box.replaceChildren(backToTickets(), el('header', 'rs-ticket', el('h3', '', ticket.title), ticketMeta(ticket)),
       el('div', 'rs-talk', ...data.messages.map(messageRow)),
-      data.open && auth.is_member ? replyForm(ticket, refresh) : message(data.open ? ERRORS.membership_required : data.note || '目前暫停回覆'));
+      ticket.status === 'closed' ? el('div', 'rs-start', el('p', 'rs-reason', ERRORS.ticket_closed), Object.assign(el('a', 'mc-button', '開客服單'), { href: '/resident/support?new' }))
+        : data.open && auth.is_member ? messageForm({ fields: [], label: '回覆', submit: '送出', data: () => ({ ticket: ticket.id }), done: refresh }) : message(data.open ? ERRORS.membership_required : data.note || '目前暫停回覆'));
   }
   function messageRow(item) {
     const time = dateOf(item);
@@ -272,20 +273,8 @@
       }
     });
   }
-  function replyForm(ticket, refresh) {
-    const closed = ticket.status === 'closed';
-    const close = closed ? null : button('mc-button secondary', '結案', async () => {
-      close.disabled = true;
-      const data = new FormData();
-      data.set('ticket', ticket.id);
-      data.set('close', '1');
-      try { await request('support', { method: 'POST', body: data }); say('已結案'); refresh(); }
-      catch (error) { say(error.message); close.disabled = false; }
-    });
-    return messageForm({ fields: [], label: '回覆', submit: closed ? '重開並送出' : '送出', extra: close, data: () => ({ ticket: ticket.id }), done: refresh });
-  }
   // Words and files, sent as one message. What was typed stays when sending fails.
-  function messageForm({ fields, label, submit, extra, data, done }) {
+  function messageForm({ fields, label, submit, data, done }) {
     let files = []; // { file, node }
     const body = Object.assign(el('textarea'), { maxLength: 5000, rows: 6, required: Boolean(fields.length) });
     const picker = Object.assign(el('input'), { type: 'file', multiple: true, accept: TYPES.join(','), hidden: true });
@@ -295,7 +284,7 @@
     note.setAttribute('role', 'alert');
     const go = el('button', 'mc-button', submit);
     const form = el('form', 'cm-comment-form rs-form', ...fields, el('label', '', label, body),
-      el('div', 'cm-pick', pick, picker, el('p', 'cm-note', '最多 9 張圖片或 1 支影片，合計 20 MB')), previews, note, actionsOf(extra, go));
+      el('div', 'cm-pick', pick, picker, el('p', 'cm-note', '最多 9 張圖片或 1 支影片，合計 20 MB')), previews, note, actionsOf(go));
     picker.addEventListener('change', () => {
       note.textContent = '';
       for (const file of picker.files) {

@@ -44,7 +44,7 @@
         <section class="moderation-queue" id="review"><div class="admin-section-head"><h2>待審貼文</h2><button class="mc-button" data-moderation-refresh type="button">重新整理</button></div><p data-moderation-count role="status">讀取中…</p><div data-moderation-posts class="community-feed"></div></section>
         <section class="moderation-queue" id="reports"><div class="admin-section-head"><h2>檢舉</h2><button class="mc-button" data-reports-refresh type="button">重新整理</button></div><p>三位加入滿三天的成員檢舉同一篇貼文，貼文會先隱藏，等官方決定。</p><p data-reports-status role="status">讀取中…</p><div data-reports-list class="community-feed"></div></section>
         <section class="moderation-queue" id="tickets"><div class="admin-section-head"><h2>客服單</h2><button class="mc-button" data-tickets-refresh type="button">重新整理</button></div>
-          <p>回覆後玩家 7 天沒有回應會自動結案；結案 30 天後刪除附件。</p>
+          <p>回覆後玩家 7 天沒有回應會自動結案；結案 30 天後刪除附件。<span data-tickets-discord></span></p>
           <div class="moderation-form"><label>狀態<select data-tickets-filter><option value="waiting_staff">等管理員回覆</option><option value="waiting_member">等玩家回覆</option><option value="closed">已結案</option></select></label></div>
           <p data-tickets-status role="status">讀取中…</p><div data-tickets-list class="community-feed"></div><button class="mc-button" data-tickets-more type="button" hidden>載入更多客服單</button>
           <div data-ticket-view hidden></div>
@@ -145,7 +145,7 @@
   <script src="/assets/js/app.js?v=20261241"></script>
   <script defer src="/assets/js/admin.js?v=20261229"></script>
   <script defer src="/assets/js/ui.js?v=20261227"></script>
-  <script defer src="/assets/js/admin-tickets.js?v=20261227"></script>
+  <script defer src="/assets/js/admin-tickets.js?v=20261228"></script>
   <script defer src="/assets/js/admin-content.js?v=2"></script>
   <script defer src="/assets/js/site-copy-core.js?v=1"></script>
   <script defer src="/assets/js/admin-site-copy.js?v=1"></script>
