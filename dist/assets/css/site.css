@@ -675,7 +675,7 @@ body.site-nav-reveal .topbar::after { animation: tea-nav-line-in 1.08s var(--tc-
 
 /* Menu: the bar itself unrolls like a sheet of paper. The categories sit in its first row, each above its own pages. */
 .site-nav {
-  position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: center; gap: clamp(max(20px, 1.15em), min(12vw, 30vw - 138px - 101px * var(--text-scale, 1)), 230px); /* wide, but clear of the icons on the right */
+  position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: center; gap: clamp(1em + 14px, min(12vw, 30vw - 138px - 101px * var(--text-scale, 1)), 230px); /* wide, but clear of the icons on the right */
   max-height: 100vh; max-height: 100dvh; padding-bottom: 26px; overflow: hidden; overscroll-behavior: contain; scrollbar-width: none;
   background: var(--tc-paper); border-bottom: 1px solid var(--tc-line);
   clip-path: inset(0 0 calc(100% - var(--tc-topbar)) 0); transition: clip-path .3s ease;
@@ -691,7 +691,7 @@ body.site-nav-reveal .topbar::after { animation: tea-nav-line-in 1.08s var(--tc-
 .nav-open [data-active] .nav-menu { opacity: 1; }
 .nav-menu .ink-link { padding: 10px 0; color: var(--tc-ink); }
 /* At the largest text four columns stay clear of each other and of the icons. */
-@media (min-width: 961px) { .site-nav, .site-nav .ink-link { font-size: min(var(--fs-base), 4.9vw - 24.5px); } }
+@media (min-width: 961px) { .site-nav, .site-nav .ink-link { font-size: min(var(--fs-base), 4.3vw - 19.8px); } }
 @media (min-width: 961px) { .nav-menu { width: 0; } } /* a longer page name does not push the categories apart */
 
 .top-tools { z-index: 1; display: flex; flex: none; gap: 6px; }
