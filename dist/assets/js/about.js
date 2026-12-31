@@ -181,7 +181,7 @@
         g.moveTo(x - size, y - flap); g.quadraticCurveTo(x - size * .4, y - size * .35, x, y); g.quadraticCurveTo(x + size * .4, y - size * .35, x + size, y - flap); g.stroke();
       }
       g.lineWidth = .8;
-      for (const p of seeds) {
+      for (const p of w < 760 ? seeds.slice(0, 5) : seeds) {
         p.a += dt * .6; p.x += dt * (.010 + .012 * p.z + .006 * Math.sin(p.a)); p.y += dt * (.004 + .010 * Math.sin(p.a * .7));
         if (p.x > 1.04) { p.x = -.04; p.y = Math.random() * .7; }
         const r = 11 * p.z;
