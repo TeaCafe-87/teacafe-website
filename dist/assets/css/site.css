@@ -688,8 +688,9 @@ body.site-nav-reveal .topbar::after { animation: tea-nav-line-in 1.08s var(--tc-
 }
 .nav-open .site-nav { overflow-y: auto; clip-path: inset(0); transition: clip-path .5s var(--tc-ease); }
 .nav-group { display: grid; align-content: start; justify-items: start; }
-.nav-cat { position: sticky; top: 0; z-index: 1; height: var(--tc-topbar); background: var(--tc-paper); }
-.nav-open .nav-cat[data-current]:not(:hover, :focus-visible) > .ink-mark::after { clip-path: inset(0 100% 0 0); }
+/* A heading, not a link: no stroke or hand under the mouse. Red marks where the visitor is; the keyboard still gets its stroke. */
+.nav-cat { position: sticky; top: 0; z-index: 1; height: var(--tc-topbar); background: var(--tc-paper); cursor: default; }
+.nav-cat:not([data-current], :focus-visible) > .ink-mark.ink-mark::after, .nav-open .nav-cat[data-current]:not(:focus-visible) > .ink-mark::after { clip-path: inset(0 100% 0 0); }
 .nav-open [data-active] .nav-cat { color: var(--tc-ink); }
 .nav-title { display: none; font-weight: 400; color: var(--tc-muted); }
 .nav-menu { display: grid; justify-items: start; opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s .3s; }
@@ -722,15 +723,21 @@ body.site-nav-reveal .topbar::after { animation: tea-nav-line-in 1.08s var(--tc-
 }
 .pop-panel.is-open { clip-path: inset(0); visibility: visible; transition: clip-path .3s var(--tc-ease); }
 #settings-panel { width: 390px; }
+#account-panel { width: max-content; min-width: 200px; max-width: min(330px, 100vw - 36px); }
 .pop-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; min-height: 50px; }
 .pop-options { display: flex; flex-wrap: wrap; justify-content: flex-end; margin: 0 -13px 0 auto; }
 .pop-options .ink-link { min-height: 44px; padding: 0 13px; }
-.pop-panel > .ink-link { display: flex; align-items: center; min-height: 50px; color: var(--tc-ink); }
+/* Rows of choices: a soft fill marks the chosen one. A stroke in every row made the panel all lines. */
+.pop-options .ink-mark { padding: 4px 10px; margin: 0 -10px; border-radius: var(--r-sm); transition: background-color .2s ease; }
+.pop-options .ink-link:not(:focus-visible) > .ink-mark.ink-mark::after { content: none; }
+.pop-options [aria-pressed="true"] > .ink-mark { background: color-mix(in srgb, var(--tc-ink) 13%, transparent); }
+@media (hover: hover) { .pop-options .ink-link:not([aria-pressed="true"]):hover > .ink-mark { background: color-mix(in srgb, var(--tc-ink) 6%, transparent); } }
+@media (forced-colors: active) { .pop-options [aria-pressed="true"] > .ink-mark { outline: 1px solid; } }
+.pop-panel > .ink-link { display: flex; align-items: center; gap: 10px; min-height: 50px; white-space: normal; color: var(--tc-ink); }
 .pop-user { justify-content: flex-start; overflow-wrap: anywhere; }
 .pop-user img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
 .pop-user b { flex: 1; min-width: 0; font-weight: 400; }
-.pop-login { display: inline-grid; place-items: center; min-height: 46px; padding: 0 22px; border-radius: var(--r-sm); background: var(--tc-ink); color: var(--tc-paper); text-decoration: none; }
-.pop-login:focus-visible { outline: 2px solid var(--tc-accent); outline-offset: 3px; }
+.pop-panel .icon-discord { flex: none; width: 22px; height: 22px; }
 
 /* Volume bars (TeaVolumeBars): a row of bars slides under a fixed centre, where it swells. */
 .vol {
