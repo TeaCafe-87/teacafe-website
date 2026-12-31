@@ -40,3 +40,4 @@ jobs:
           node tests/resident.mjs
           node tests/tickets.mjs
           node tests/plans.mjs
+          node tests/scene-life.mjs

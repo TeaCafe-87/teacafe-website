@@ -5,13 +5,13 @@
 .plans-page .plans :is(p, li) { margin: 0; color: var(--tc-body); font: 400 var(--fs-base) / 1.9 var(--tc-sans); }
 
 .plans-page .pl-season { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
-/* The card itself: the four seasons on the lake, a brushed name and a seal. */
-.plans-page .pl-card { position: relative; aspect-ratio: 8 / 5; overflow: hidden; container-type: inline-size; border: 1px solid var(--tc-line); border-radius: var(--r-lg); background: #f2ecdd url('/assets/scenes/rules-02/lake-day.webp') 0 74% / auto 104%; }
-body.plans-page.theme-night .pl-card { background-color: #0c1423; background-image: url('/assets/scenes/rules-02/lake-night.webp'); }
+/* The card itself: the four seasons on a tea hill, a brushed name and a seal. */
+.plans-page .pl-card { position: relative; aspect-ratio: 8 / 5; overflow: hidden; container-type: inline-size; border: 1px solid var(--tc-line); border-radius: var(--r-lg); background: #f2ecdd url('/assets/scenes/plans-01/card-day.webp') 50% / cover; }
+body.plans-page.theme-night .pl-card { background-color: #0c1423; background-image: url('/assets/scenes/plans-01/card-night.webp'); }
 .plans-page .pl-card::after { content: ""; position: absolute; inset: 2.2cqw; border: 1px solid var(--tc-line); border-radius: var(--r-sm); }
-.plans-page .pl-card-name { position: absolute; top: 6cqw; right: 7cqw; color: var(--tc-ink); font: 400 13cqw / 1.05 var(--tc-brush); writing-mode: vertical-rl; }
-.plans-page .pl-card-season { position: absolute; bottom: 6cqw; left: 6cqw; max-width: 62cqw; overflow: hidden; color: var(--tc-ink); font: 700 max(14px, 4cqw) / 1.4 var(--tc-display); text-overflow: ellipsis; white-space: nowrap; }
-.plans-page .pl-card-seal { position: absolute; right: 7.5cqw; bottom: 6cqw; display: grid; place-items: center; width: 10cqw; height: 10cqw; border-radius: 1cqw; background: #9e3b2e; color: #f8f1e2; font: 400 4cqw / 1.05 var(--tc-brush); writing-mode: vertical-rl; }
+.plans-page .pl-card-name { position: absolute; top: 6cqw; left: 6.5cqw; color: var(--tc-ink); font: 400 13cqw / 1.05 var(--tc-brush); writing-mode: vertical-rl; }
+.plans-page .pl-card-season { position: absolute; top: 7cqw; left: 23cqw; max-width: 42cqw; overflow: hidden; color: var(--tc-ink); font: 700 max(14px, 4cqw) / 1.4 var(--tc-display); text-overflow: ellipsis; white-space: nowrap; }
+.plans-page .pl-card-seal { position: absolute; top: 34.5cqw; left: 9.2cqw; display: grid; place-items: center; width: 8cqw; height: 8cqw; border-radius: 1cqw; background: #9e3b2e; color: #f8f1e2; font: 400 3.2cqw / 1.05 var(--tc-brush); writing-mode: vertical-rl; }
 
 .plans-page .pl-now { min-height: calc(76px * var(--ts)); margin-top: var(--sp-5); }
 .plans-page .pl-now .mc-button { margin-top: var(--sp-3); }
