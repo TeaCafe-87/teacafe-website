@@ -45,12 +45,18 @@ def prepare(raw, work, weights):
         img = cv2.resize(cv2.imread(str(f)), (3072, 2048), interpolation=cv2.INTER_AREA).astype(np.float32)
         # Every painting on exactly the page's paper, so they meet each other and the page without an edge.
         was, paper = np.median(img[:200, -200:], (0, 1)), np.float32(PAPER['night' if 'night' in f.stem else 'day'])
-        img = np.clip(img + paper - was if 'night' in f.stem else img * paper / was, 0, 255).astype(np.uint8)
+        img = img + paper - was if 'night' in f.stem else img * paper / was
+        far = cv2.GaussianBlur(np.abs(img - paper).max(2), (0, 0), 6)   # paper that is a shade off is paper
+        img = paper + (img - paper) * smooth((far - 2) / 9)[..., None]
+        x, y = np.linspace(0, 1, 3072, dtype=np.float32), np.linspace(0, 1, 2048, dtype=np.float32)
+        edge = smooth(np.minimum(x, 1 - x) / .035)[None, :] * smooth(np.minimum(y, 1 - y) / .035)[:, None]
+        img = np.clip(paper + (img - paper) * edge[..., None], 0, 255).astype(np.uint8)
         cv2.imwrite(str(work / f.name), img)
         d = depth_of(img, session)
         d = cv2.resize(d.astype(np.float32), (768, 512), interpolation=cv2.INTER_CUBIC)
         # The near side a little fatter than it is, so outlines move with what they outline.
-        d = cv2.GaussianBlur(cv2.dilate(d, np.ones((7, 7))), (0, 0), 4)
+        # One tree fills the third painting: a soft slope, or its crown would tear.
+        d = cv2.GaussianBlur(cv2.dilate(d, np.ones((7, 7))), (0, 0), 45 if 'tree' in f.stem else 4)
         cv2.imwrite(str(work / f'depth-{f.stem}.png'), np.clip(d * 255, 0, 255).astype(np.uint8))
         print(f.stem)
 
@@ -136,7 +142,7 @@ def view(work, scene, pose, size, t):
 # ---- the film ----
 def pose(scene, k):
     """k: -1 arriving, 0 standing, 1 leaving."""
-    a, b, c = (np.float32(scene[n]) for n in ('arrive', 'stand', 'leave'))
+    a, b, c = (np.float32(scene[n] or scene['stand']) for n in ('arrive', 'stand', 'leave'))
     if k <= 0:
         return b + (a - b) * (1 - np.sin((k + 1) * np.pi / 2)) if k > -1 else a
     return b + (c - b) * (1 - np.cos(min(k, 1) * np.pi / 2))
@@ -170,7 +176,7 @@ def compose(work, film, seconds, t=0.):
     return out
 
 
-GRAIN = np.random.default_rng(1).normal(0, .5, (1400, 1920, 1)).astype(np.float32)   # keeps skies from banding
+GRAIN = np.random.default_rng(1).normal(0, .5, (1440, 1600, 1)).astype(np.float32)   # keeps skies from banding
 
 
 def as_bytes(img):
@@ -201,6 +207,6 @@ if __name__ == '__main__':
     elif todo == 'frame':
         cv2.imwrite(rest[2], as_bytes(compose(work, rest[0], float(rest[1]))))
     elif todo == 'film':   # a short distance between key frames: it is scrubbed both ways
-        encode(work, rest[0], [(n / FPS,) for n in range(round(STOPS[-1] * FPS) + 1)], rest[1], 25, 8)
+        encode(work, rest[0], [(n / FPS,) for n in range(round(STOPS[-1] * FPS) + 1)], rest[1], 23, 8)
     elif todo == 'loop':
-        encode(work, rest[0], [(STOPS[int(rest[1])], n / FPS) for n in range(LOOP * FPS)], rest[2], 25, 60)
+        encode(work, rest[0], [(STOPS[int(rest[1])], n / FPS) for n in range(LOOP * FPS)], rest[2], 23, 60)

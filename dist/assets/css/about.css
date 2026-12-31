@@ -89,11 +89,12 @@ html[data-theme-fade] .skin { transition: filter .8s ease; }
 .is-scene .time-track li:focus-visible h2 { text-decoration: underline var(--tc-accent) 3px; text-underline-offset: 8px; }
 .is-scene .about-team { display: grid; grid-template-rows: auto 1fr; padding-bottom: 4svh; }
 .is-scene .team-title { position: absolute; font-size: min(var(--fs-scene), max(48px, 4.8vw)); left: 0; right: 0; top: clamp(14px, 24svh - 126px, var(--tc-topbar) + 2svh); text-align: center; text-shadow: 0 0 18px var(--tc-paper), 0 0 18px var(--tc-paper); }
-.is-scene .team { grid-row: 2; align-items: end; flex-wrap: nowrap; justify-content: space-around; gap: 12px; margin: 0; }
+.is-scene .team { grid-row: 2; align-items: end; flex-wrap: nowrap; justify-content: space-around; gap: 12px; margin: 0; padding-inline: 6vw; }
 .is-scene .about-close .about-copy { width: fit-content; margin: 0 auto; }
 
 .is-scene.is-portrait .about-open { padding-inline: var(--tc-gutter); padding-top: calc(var(--tc-topbar) + 5svh); }
 .is-scene.is-portrait .time-track li { flex-basis: 82vw; }
+.is-scene.is-portrait .team { gap: 0; padding-inline: 0; } /* four figures fill a phone */
 .is-scene.is-portrait .about-time { --line: 50svh; }
 .is-scene.is-portrait .time-stop { flex-direction: column-reverse; align-items: start; gap: 14px; left: 10%; }
 .is-scene.is-portrait .time-photo { width: min(26svh, 260px); }
