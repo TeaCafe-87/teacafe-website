@@ -18,7 +18,6 @@
     now.setAttribute('aria-busy', 'false');
   }
   function fill({ season, price, store_fee, tester }) {
-    root.querySelector('[data-card-season]').textContent = season ? season.title : '';
     if (!season) now.replaceChildren(el('p', '', '目前沒有進行中的季節'));
     else {
       const facts = el('dl');
