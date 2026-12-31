@@ -4,14 +4,7 @@
 .plans-page .plans h2 { margin: 0 0 var(--sp-4); color: var(--tc-ink); font: 700 var(--fs-xl) / 1.4 var(--tc-display); letter-spacing: .02em; }
 .plans-page .plans :is(p, li) { margin: 0; color: var(--tc-body); font: 400 var(--fs-base) / 1.9 var(--tc-sans); }
 
-.plans-page .pl-season { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
-/* The card itself: the four seasons on a tea hill, a brushed name and a seal. */
-.plans-page .pl-card { position: relative; aspect-ratio: 8 / 5; overflow: hidden; container-type: inline-size; border: 1px solid var(--tc-line); border-radius: var(--r-lg); background: #f2ecdd url('/assets/scenes/plans-01/card-day.webp') 50% / cover; }
-body.plans-page.theme-night .pl-card { background-color: #0c1423; background-image: url('/assets/scenes/plans-01/card-night.webp'); }
-.plans-page .pl-card::after { content: ""; position: absolute; inset: 2.2cqw; border: 1px solid var(--tc-line); border-radius: var(--r-sm); }
-.plans-page .pl-card-name { position: absolute; top: 6cqw; left: 6.5cqw; color: var(--tc-ink); font: 400 13cqw / 1.05 var(--tc-brush); writing-mode: vertical-rl; }
-.plans-page .pl-card-season { position: absolute; top: 7cqw; left: 23cqw; max-width: 42cqw; overflow: hidden; color: var(--tc-ink); font: 700 max(14px, 4cqw) / 1.4 var(--tc-display); text-overflow: ellipsis; white-space: nowrap; }
-.plans-page .pl-card-seal { position: absolute; top: 34.5cqw; left: 9.2cqw; display: grid; place-items: center; width: 8cqw; height: 8cqw; border-radius: 1cqw; background: #9e3b2e; color: #f8f1e2; font: 400 3.2cqw / 1.05 var(--tc-brush); writing-mode: vertical-rl; }
+.plans-page .pl-season { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); align-items: end; }
 
 .plans-page .pl-now { min-height: calc(76px * var(--ts)); margin-top: var(--sp-5); }
 .plans-page .pl-now .mc-button { margin-top: var(--sp-3); }
@@ -43,6 +36,7 @@ body.plans-page.theme-night .pl-card { background-color: #0c1423; background-ima
 
 @media (max-width: 860px) {
   .plans-page :is(.pl-season, .pl-more) { grid-template-columns: minmax(0, 1fr); }
+  .plans-page .pl-season { row-gap: 0; }
   .plans-page .pl-more { gap: var(--sp-7); margin-top: var(--sp-7); }
 }
 @media (min-width: 560px) and (max-width: 860px) {
