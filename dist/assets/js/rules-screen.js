@@ -19,7 +19,7 @@
     back.append(...li.childNodes); card.append(front, back); li.append(card); li.tabIndex = 0;
   }
 
-  let phase = 'room', opened = -1, timers = [], G = null;
+  let phase = 'room', opened = -1, aim = null, timers = [], G = null;
 
   /* ---- layout ---- */
   const words = (li, tag) => li.querySelector(tag).textContent.trim();
@@ -53,16 +53,15 @@
     const title = (Math.max(...items.map((li) => words(li, 'b').length)) * 1.14 + 2.1) * G.name + G.inset * 2; // its number included
     G.min = Math.ceil(spare + rows * Math.max(plan.low, title)); stage.style.minHeight = `${G.min}px`;
     G.H = stage.clientHeight; G.V = Math.min(G.H, innerHeight); G.h = Math.min(Math.max(plan.high || Infinity, title), (G.H - spare) / rows);
-    // Every rule opens to the same width, so the pointer always stays over the leaf it opened. The
-    // longest rule sets the number of columns; shorter ones use the same columns, just shorter.
+    // The longest rule decides whether the row fits.
     const pitch = G.text * 1.05, room = Math.floor((G.h - G.inset * 2) / pitch);
-    const cut = items.map((li) => columns(li, room - 1)); G.cols = Math.max(3, ...cut.map((c) => c.length));
+    const cut = items.map((li) => columns(li, room - 1));
     G.tall = items.map((li, i) => Math.min(room, Math.max(...cut[i]) + 1) * pitch + 2);
-    G.open = G.head + G.cols * G.text * G.line + (portrait ? 8 : 24);
+    const widest = G.head + Math.max(...cut.map((c) => c.length)) * G.text * G.line + (portrait ? 8 : 24);
     // The lake covers the whole stage; `focus` is the part of the picture kept in view on narrow screens.
     const H = G.H, k = Math.max(W / 2, H), focus = portrait ? .8 : .5, left = Math.min(0, Math.max(W - 2 * k, W / 2 - focus * 2 * k));
     G.lake = { left, top: H - k, w: 2 * k, h: k, focus };
-    return (G.w - G.open) / (G.per - 1) >= G.name * G.air;
+    return (G.w - widest) / (G.per - 1) >= G.name * G.air;
   }
   function doorway() { // the opening in the room picture, in stage pixels (object-fit: cover)
     const el = stage.querySelector(G.portrait ? '[data-room="room-portrait"]' : '[data-room="room"]'), nums = (v) => v.split(',').map(Number), [w, h] = nums(el.dataset.size), d = nums(el.dataset.door);
@@ -91,13 +90,19 @@
 
     const eq = G.w / per, pw = portrait ? W * .088 : Math.min(W * .062, 96), ph = V * (portrait ? .27 : .36), rad = Math.PI / 180;
     const floor = stage.querySelector('.rules-shadow'); px(floor, { left: W / 2 - pw * 5.4, width: pw * 10.8, top: V * .87 - ph * .06, height: ph * .2 });
+    // A rule opens as wide as its own text, never narrower than a closed leaf. Read on every opening: fonts may arrive late.
+    const spans = items.map((li) => li.querySelector('span')); spans.forEach((span, i) => { span.style.height = `${G.tall[i]}px`; });
+    const open = opened < 0 ? eq : Math.max(eq, G.head + spans[opened].offsetWidth + (portrait ? 8 : 24));
     let hx = W / 2 + FOLD.reduce((sum, a) => sum + pw * Math.cos(a * rad), 0) / 2, hz = 0;
     items.forEach((li, i) => {
       const row = Math.floor(i / per), k = i % per, o = opened >= 0 && Math.floor(opened / per) === row ? opened % per : -1;
-      const shut = o < 0 ? eq : (G.w - G.open) / (per - 1), w = k === o ? G.open : shut, x = G.x + G.w - (k * shut + (o >= 0 && k > o ? G.open - shut : 0)) - w;
+      const wide = o < 0 ? eq : open, rest = G.w - wide, even = rest / (per - 1);
+      // The closed leaves share the rest evenly, unless that would slide the open one out from under the pointer (`aim`).
+      const before = aim === null || o <= 0 || o === per - 1 ? even * o : Math.max(aim - wide + 4, Math.min(aim - 4, even * o));
+      const shut = o < 0 ? eq : k === o ? even : k < o ? before / o : (rest - before) / (per - 1 - o), w = k === o ? wide : shut;
+      const x = G.x + G.w - w - (o < 0 || k < o ? k * shut : k === o ? before : before + wide + (k - o - 1) * shut);
       px(li, { width: w, height: G.h }); li.style.setProperty('--rs-shut', `${shut}px`); li.style.setProperty('--rs-end', `${G.inset + G.tall[i]}px`);
       const art = li.querySelector('.rule-art'); art.style.setProperty('--rs-slice', `${(items.length - 1 - i) / (items.length - 1) * 100}%`); art.style.transform = far ? unsquash(...(G.squash = [pw / w, ph / G.h])) : 'none';
-      li.querySelector('span').style.height = `${G.tall[i]}px`;
       if (far) {
         const a = FOLD[i] * rad, nx = hx - pw * Math.cos(a), nz = hz + pw * Math.sin(a);
         li.style.transform = `translate3d(${(hx + nx) / 2 - w / 2}px,${V * .87 - ph / 2 - G.h / 2}px,${(hz + nz) / 2}px) rotateY(${FOLD[i]}deg) scale(${pw / w},${ph / G.h})`; hx = nx; hz = nz;
@@ -106,7 +111,7 @@
     });
   }
   function still(change) { stage.classList.add('is-still'); change(); void stage.offsetWidth; stage.classList.remove('is-still'); }
-  const relayout = () => still(() => { measure(); layout(); if (!G || reduced()) read(); });
+  const relayout = () => still(() => { aim = null; measure(); layout(); if (!G || reduced()) read(); });
 
   /* ---- the change ---- */
   const later = (f, ms) => timers.push(setTimeout(f, ms));
@@ -125,7 +130,7 @@
     items.forEach((li, i) => later(() => li.classList.add('is-turned'), FLATTEN + i * STAGGER));
     later(read, FLATTEN + (items.length - 1) * STAGGER + TURN);
   }
-  const open = (i) => { if (phase === 'read' && G && i !== opened) { opened = i; layout(); } };
+  const open = (i, x = null) => { if (phase === 'read' && G && i !== opened) { opened = i; aim = x === null ? null : G.x + G.w - (x - stage.getBoundingClientRect().left); layout(); } };
 
   // The page holds still until the rules can be read, so the first scroll is spent on the change.
   const hold = (event) => { if (phase === 'read' || document.querySelector('[data-frame-open]')) return; if (event.cancelable) event.preventDefault(); play(); };
@@ -136,7 +141,7 @@
   stage.addEventListener('click', (event) => {
     if (phase === 'room') return play();
     if (phase === 'turning') return read();
-    const i = items.indexOf(event.target.closest('.rule-list > li')); if (i >= 0) open(!mouse && i === opened ? -1 : i);
+    const i = items.indexOf(event.target.closest('.rule-list > li')); if (i >= 0) open(!mouse && i === opened ? -1 : i, mouse ? event.clientX : null);
   });
   addEventListener('keydown', (event) => {
     if (document.querySelector('dialog[open], [data-frame-open]') || !(event.target === body || stage.contains(event.target))) return;
@@ -144,9 +149,10 @@
     const i = items.indexOf(document.activeElement), next = items[i + ({ ArrowLeft: 1, ArrowRight: -1 }[event.key] || 0)];
     if (i >= 0 && next && next !== items[i]) { event.preventDefault(); next.focus(); }
   });
-  let hover = 0;
+  let hover = 0, pointer = 0;
+  stage.addEventListener('pointermove', (event) => { pointer = event.clientX; }, { passive: true });
   items.forEach((li, i) => {
-    li.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { clearTimeout(hover); hover = setTimeout(open, 110, i); } });
+    li.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { pointer = event.clientX; clearTimeout(hover); hover = setTimeout(() => open(i, pointer), 110); } });
     li.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') { clearTimeout(hover); hover = setTimeout(open, 260, -1); } });
     li.addEventListener('focus', () => { if (li.matches(':focus-visible')) { if (phase !== 'read') read(); open(i); } });
     li.addEventListener('blur', () => { if (opened === i && !li.matches(':hover')) open(-1); });
