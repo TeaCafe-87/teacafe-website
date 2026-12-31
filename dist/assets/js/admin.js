@@ -93,6 +93,7 @@
       if (!response.ok) throw new Error();
       say(decision === 'approve' ? '貼文已公開' : '貼文已退回');
       await loadQueue();
+      $('[data-decided-refresh]').click(); // the post moves to 最近處理的投稿 (admin-featured.js)
     } catch { say('操作失敗，請重新整理後再試。'); control.disabled = false; }
   }
 
