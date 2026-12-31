@@ -49,6 +49,8 @@
     const [label, fill] = PAGES[name];
     document.title = `${label}｜TeaCafe 茶咖暖居`;
     markCurrent();
+    // The help desk has its own picture at the foot of the page; the other sections share the cottage.
+    document.querySelectorAll('[data-life]').forEach(scene => { scene.hidden = (scene.dataset.life === 'hut') !== (name === 'support'); });
     // Each visit fills its own box, so a slow answer never lands in another section.
     const box = el('div', 'rs-box');
     root.querySelector('.rs-main').replaceChildren(el('h2', '', label), box);
