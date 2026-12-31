@@ -1,11 +1,12 @@
 """Render the About page's background film and loops from GPT's paintings.
 
-One camera walks through the paintings: each has a depth map, so near things slide past far ones, and drifting mist
-and a branch hide the change to the next one. The film holds still at every stop; there the page shows that stop's
+One camera walks through the paintings: each has a depth map, so near things slide past far ones. Between two
+paintings the ink dissolves into the paper and the next one soaks in. The film holds still at every stop; there the page shows that stop's
 loop (water, leaves, mist), whose first frame is the frame the film stopped on.
 
 usage:
-  render.py prepare WORK midas.onnx                 depth maps for every WORK/<name>.png (upscaled paintings)
+  render.py prepare IN_DIR WORK midas.onnx          even paper and a depth map for every IN_DIR/<name>.png,
+                                                    which are the originals through journey-video-v2/esrgan_onnx.py
   render.py frame   WORK FILM SECONDS OUT.png      one frame, to look at
   render.py film    WORK FILM OUT.mp4
   render.py loop    WORK FILM STOP OUT.mp4
@@ -21,7 +22,7 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from scenes import FILMS, FPS, LOOP, SPRITES, STOPS, TURN  # noqa: E402
+from scenes import FILMS, FPS, LOOP, PAPER, STOPS, TURN  # noqa: E402
 
 cv2.setNumThreads(1)
 smooth = lambda t: (lambda t: t * t * t * (t * (6 * t - 15) + 10))(np.clip(t, 0, 1))
@@ -37,15 +38,17 @@ def depth_of(img, session):
     return np.clip((near - lo) / (hi - lo), 0, 1)
 
 
-def prepare(work, weights):
+def prepare(raw, work, weights):
     import onnxruntime as ort
     session = ort.InferenceSession(weights)
-    for f in sorted(work.glob('*.png')):
-        if f.stem.startswith(('depth-', 'sprite-')):
-            continue
-        img = cv2.imread(str(f))
+    for f in sorted(raw.glob('*.png')):
+        img = cv2.resize(cv2.imread(str(f)), (3072, 2048), interpolation=cv2.INTER_AREA).astype(np.float32)
+        # Every painting on exactly the page's paper, so they meet each other and the page without an edge.
+        was, paper = np.median(img[:200, -200:], (0, 1)), np.float32(PAPER['night' if 'night' in f.stem else 'day'])
+        img = np.clip(img + paper - was if 'night' in f.stem else img * paper / was, 0, 255).astype(np.uint8)
+        cv2.imwrite(str(work / f.name), img)
         d = depth_of(img, session)
-        d = cv2.resize(d.astype(np.float32), (768, round(768 * img.shape[0] / img.shape[1])), interpolation=cv2.INTER_CUBIC)
+        d = cv2.resize(d.astype(np.float32), (768, 512), interpolation=cv2.INTER_CUBIC)
         # The near side a little fatter than it is, so outlines move with what they outline.
         d = cv2.GaussianBlur(cv2.dilate(d, np.ones((7, 7))), (0, 0), 4)
         cv2.imwrite(str(work / f'depth-{f.stem}.png'), np.clip(d * 255, 0, 255).astype(np.uint8))
@@ -88,10 +91,11 @@ def view(work, scene, pose, size, t):
     H, W = img.shape[:2]
     cx, cy, share, push = pose
     fx, fy = scene['focus']
+    paper = np.float32(scene['paper']) / 255
     tall = share * (h / w) * (W / H)                       # the window's height as a share of the painting's
     X, Y = np.meshgrid(np.linspace(cx - share / 2, cx + share / 2, w, dtype=np.float32), np.linspace(cy - tall / 2, cy + tall / 2, h, dtype=np.float32))
     def look(m, x, y, how=cv2.INTER_LINEAR, edge=cv2.BORDER_REPLICATE):
-        return cv2.remap(m, np.float32(x * m.shape[1] - .5), np.float32(y * m.shape[0] - .5), how, borderMode=edge)
+        return cv2.remap(m, np.float32(x * m.shape[1] - .5), np.float32(y * m.shape[0] - .5), how, borderMode=edge, borderValue=tuple(map(float, paper)))
     x, y = X, Y
     for _ in range(8 if push else 1):
         k = 1 - push * look(near, x, y)
@@ -110,7 +114,12 @@ def view(work, scene, pose, size, t):
         x = x + m * (np.sin(turn + phase) + .4 * np.sin(3 * turn + 2 * phase)) * .0013
         y = y + m * np.sin(2 * turn + phase * 1.7) * .0007
     # Bicubic: the camera sees the painting at about its own size.
-    out = look(img, x, y, cv2.INTER_CUBIC, cv2.BORDER_REFLECT)
+    out = look(img, x, y, cv2.INTER_CUBIC, cv2.BORDER_CONSTANT)   # beyond the painting there is only paper
+    if scene.get('falls'):
+        m = look(mask(scene['image'], 'falls', scene['falls'], 1.5), x, y)
+        n = cloud(5, 1024, 256, (9, 12))
+        run = cv2.remap(n, np.float32((y * 2.4 - 3 * t / LOOP) % 1 * 1024), np.float32((x * 14) % 1 * 255), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
+        out = out * (1 + (m * (run - .5) * .30)[..., None])
     for (px, py, wide, high, strength, pace) in scene.get('mist', ()):
         n = cloud(11, 1536, 256, (7, 3))
         def layer(s):
@@ -120,7 +129,7 @@ def view(work, scene, pose, size, t):
         fog = layer(t) * (1 - mix) + layer(t - LOOP) * mix
         band = np.exp(-(((y - py) / high * 2.2) ** 2))
         a = (np.clip((fog - .35) * 2.1, 0, 1) * band * strength)[..., None]
-        out = out * (1 - a) + np.float32(scene['air']) * a
+        out = out * (1 - a) + paper * a
     return out
 
 
@@ -131,31 +140,6 @@ def pose(scene, k):
     if k <= 0:
         return b + (a - b) * (1 - np.sin((k + 1) * np.pi / 2)) if k > -1 else a
     return b + (c - b) * (1 - np.cos(min(k, 1) * np.pi / 2))
-
-
-@lru_cache(None)
-def sprite(work, name):
-    return cv2.imread(f'{work}/sprite-{name}.png', cv2.IMREAD_UNCHANGED).astype(np.float32) / 255
-
-
-def pass_by(out, work, film, name, k, size):
-    """Something close to the lens goes by: it grows, and leaves the window on its own side."""
-    w, h = size
-    s = sprite(work, name)
-    side, x0, y0, wide = SPRITES[name]
-    grow = np.exp(k * 1.5)
-    scale = wide * max(w, h * .9) * grow / s.shape[1]
-    ax, ay = (0 if side == 'left' else s.shape[1]), s.shape[0] * (.5 if y0 < .5 else 1)
-    go = -1 if side == 'left' else 1
-    away = (1 - k) * .55 if k < 1 else 0                   # comes in from its side, then is passed
-    px = (x0 + go * (away + max(0, k - 1) * .5)) * w
-    py = (y0 + (.35 if y0 >= .5 else -.25) * max(0, k - .7)) * h
-    M = np.float32([[scale, 0, px - ax * scale], [0, scale, py - ay * scale]])
-    pre = s.copy(); pre[..., :3] *= pre[..., 3:]
-    layer = cv2.warpAffine(pre, M, (w, h), flags=cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR)
-    layer = cv2.GaussianBlur(layer, (0, 0), 1 + 5 * k)
-    layer[..., :3] *= np.float32(FILMS[film]['shade'])
-    return out * (1 - layer[..., 3:]) + layer[..., :3]
 
 
 def compose(work, film, seconds, t=0.):
@@ -179,15 +163,10 @@ def compose(work, film, seconds, t=0.):
         b = view(work, there, pose(there, (k - 1) / (1 - lo)), size, 0)
         show = smooth((m * 1.9 - .45 - n * 1.0 + .5) / .9 - .1)[..., None]
         fog = smooth(1 - abs(m * 2 - 1))
-        air = np.float32(here['air']) * (1 - m) + np.float32(there['air']) * m
+        air = np.float32(here['paper']) / 255
         out = a * (1 - show) + b * show
         veil = (fog * (.38 + .5 * n))[..., None]
         out = out * (1 - veil) + air * veil
-    name = f['passing'][i]
-    if name:
-        q = (k - .18) / .5
-        if 0 < q < 1.25:
-            out = pass_by(out, work, film, name, q, size)
     return out
 
 
@@ -218,7 +197,7 @@ def encode(work, film, moments, out, crf, gop):
 if __name__ == '__main__':
     todo, work, *rest = sys.argv[1:]
     if todo == 'prepare':
-        prepare(Path(work), rest[0])
+        prepare(Path(work), Path(rest[0]), rest[1])
     elif todo == 'frame':
         cv2.imwrite(rest[2], as_bytes(compose(work, rest[0], float(rest[1]))))
     elif todo == 'film':   # a short distance between key frames: it is scrubbed both ways
