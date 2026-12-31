@@ -556,7 +556,7 @@ function renderAccountMenu() {
   opener.toggleAttribute("data-unread", unread > 0);
   opener.setAttribute("aria-label", unread ? `我的，${unread} 則未讀通知` : "我的");
   if (!authState.authenticated) {
-    menu.innerHTML = `<div class="pop-row"><span>尚未登入</span><a class="pop-login" href="${loginHref()}">以 Discord 登入</a></div>`;
+    menu.innerHTML = `<a class="ink-link" href="${loginHref()}"><span class="icon-discord"></span>${mark("以 Discord 登入")}</a>`;
     return;
   }
   const user = authState.user || {};

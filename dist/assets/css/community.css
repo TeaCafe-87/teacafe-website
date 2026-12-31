@@ -135,7 +135,7 @@ html[data-theme-fade] .cm-page .cm-scene .is-night { transition: opacity .8s eas
 .cm-page :is(.cm-dialog, .cm-comment-form) :is(input, textarea, select) { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--tc-line); border-radius: var(--r-md); background: var(--tc-paper); color: var(--tc-ink); font: 400 var(--fs-base) / 1.6 var(--tc-sans); }
 .cm-page :is(.cm-dialog, .cm-comment-form) textarea { display: block; resize: vertical; }
 .cm-page :is(.cm-dialog, .cm-comment-form) :is(input, textarea, select):focus { border-color: var(--tc-ink); outline: 1px solid var(--tc-ink); }
-.cm-page .cm-dialog { width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: var(--sp-6); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--tc-line); border-radius: var(--r-lg); background: var(--tc-paper); color: var(--tc-ink); box-shadow: none; }
+.cm-page .cm-dialog { width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: var(--sp-6); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--tc-line); border-radius: var(--r-lg); background: var(--tc-paper); color: var(--tc-ink); box-shadow: none; scrollbar-width: thin; scrollbar-color: var(--tc-muted) transparent; clip-path: inset(0 round var(--r-lg)); } /* the clip keeps the scrollbar inside the round corners */
 .cm-page :is(.cm-dialog, .cm-lightbox)::backdrop { background: rgb(20 22 21 / 62%); }
 .cm-page .cm-dialog > header { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); margin-bottom: var(--sp-5); }
 .cm-page .cm-dialog h2 { margin: 0; font: 700 var(--fs-lg) / 1.4 var(--tc-display); }
