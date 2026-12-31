@@ -101,6 +101,8 @@ html[data-theme-fade] .skin { transition: filter .8s ease; }
 @media (max-width: 760px) {
   .about-page .about-copy p { font-size: var(--fs-base); line-height: 1.85; }
 }
+/* Large text on a narrow phone: a phrase may be wider than the line, so lines break by the usual rules, never before a full stop. */
+@media (max-width: 480px) { .about-page .about:not(.is-scene) .about-copy p { word-break: normal; } }
 /* The smallest phones: the opening words end above the roof. */
 @media (max-width: 760px) and (max-height: 700px) and (orientation: portrait) {
   .is-scene .about-open { padding-top: calc(var(--tc-topbar) + 8px) !important; }

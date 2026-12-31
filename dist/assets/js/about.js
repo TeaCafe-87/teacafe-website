@@ -80,7 +80,8 @@
     if (current > .01) { film.addEventListener('seeked', letGo, { once: true }); film.currentTime = current; } else letGo();
     view.classList.add('has-film'); window.teaIntro?.go(); draw();
   });
-  still.addEventListener('load', () => { if (reduced()) window.teaIntro?.go(); });
+  still.addEventListener('error', () => { still.hidden = true; });   // plain paper, not a broken picture
+  still.addEventListener('load', () => { still.hidden = false; if (reduced()) window.teaIntro?.go(); });
   film.addEventListener('error', () => { failed = true; view.classList.remove('has-film'); letGo(); window.teaIntro?.go(); draw(); });
   function rest(i) { // the loop of section i, or none while the camera moves
     if (i === over) return;
