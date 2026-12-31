@@ -45,13 +45,15 @@ def prepare(raw, work, weights):
         img = cv2.resize(cv2.imread(str(f)), (3072, 2048), interpolation=cv2.INTER_AREA).astype(np.float32)
         # Every painting on exactly the page's paper, so they meet each other and the page without an edge.
         was, paper = np.median(img[:200, -200:], (0, 1)), np.float32(PAPER['night' if 'night' in f.stem else 'day'])
-        img = img + paper - was if 'night' in f.stem else img * paper / was
+        img = paper + (img - was) * 1.3 if 'night' in f.stem else img * paper / was   # GPT's night is a little dim
         far = cv2.GaussianBlur(np.abs(img - paper).max(2), (0, 0), 6)   # paper that is a shade off is paper
-        img = paper + (img - paper) * smooth((far - 2) / 9)[..., None]
+        img = paper + (img - paper) * smooth((far - 1.5) / 6)[..., None]
         x, y = np.linspace(0, 1, 3072, dtype=np.float32), np.linspace(0, 1, 2048, dtype=np.float32)
-        edge = smooth(np.minimum(x, 1 - x) / .035)[None, :] * smooth(np.minimum(y, 1 - y) / .035)[:, None]
+        edge = smooth(np.minimum(x, 1 - x) / .06)[None, :] * smooth(np.minimum(y, 1 - y) / .06)[:, None]
         img = np.clip(paper + (img - paper) * edge[..., None], 0, 255).astype(np.uint8)
         cv2.imwrite(str(work / f.name), img)
+        if 'night' in f.stem:   # the same picture as by day, so it moves the same
+            continue
         d = depth_of(img, session)
         d = cv2.resize(d.astype(np.float32), (768, 512), interpolation=cv2.INTER_CUBIC)
         # The near side a little fatter than it is, so outlines move with what they outline.
@@ -64,7 +66,7 @@ def prepare(raw, work, weights):
 @lru_cache(None)
 def painting(work, name):
     img = cv2.imread(f'{work}/{name}.png').astype(np.float32) / 255
-    near = cv2.imread(f'{work}/depth-{name}.png', 0).astype(np.float32) / 255
+    near = cv2.imread(f'{work}/depth-{name.removesuffix("-night")}.png', 0).astype(np.float32) / 255
     return img, near
 
 
