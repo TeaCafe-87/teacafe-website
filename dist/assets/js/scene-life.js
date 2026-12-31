@@ -29,6 +29,24 @@
       grow: [[60, 392, 48, 100, .9], [225, 400, 44, 52, .9], [1428, 366, 40, 66, .7], [690, 372, 46, 44, .8], [385, 398, 34, 30, .9]],
       lamps: [[1206, 233, 90], [1346, 230, 80], [1148, 260, 70]],
     },
+    hut: {
+      hang: [[1073, 186, 28, 118, 1]],
+      grow: [[130, 383, 125, 225, .8], [322, 368, 75, 130, .8], [462, 403, 65, 108, .8], [1542, 360, 36, 55, .7], [770, 455, 60, 36, .8]],
+      lamps: [[1280, 220, 80]],
+    },
+    stall: {
+      hang: [[1178, 128, 54, 126, .6]],
+      grow: [[125, 406, 104, 138, .6], [313, 393, 58, 86, .7], [423, 418, 48, 62, .8], [820, 294, 260, 52, .3], [960, 212, 165, 48, .2]],
+      lamps: [[1290, 183, 80]],
+    },
+    desk: {
+      grow: [[1480, 300, 108, 245, .35], [80, 335, 42, 65, .9], [268, 338, 38, 52, .9], [985, 338, 40, 42, .8]],
+      lamps: [[1054, 293, 80]],
+    },
+    path: {
+      grow: [[150, 440, 132, 152, .6], [1430, 330, 152, 290, .3], [1168, 424, 38, 72, .7], [345, 453, 40, 45, .9], [700, 490, 42, 32, .9], [1448, 408, 52, 40, .9]],
+      lamps: [[1200, 249, 80]], fog: true,
+    },
   };
   const SWAYS = 10, RINGS = 8, LAMPS = 3, W = 1600;
   const VERT = `#version 300 es
@@ -58,11 +76,12 @@ void main(){
   vec2 q = (p - off) / uSize;
   vec3 c = mix(texture(uDay, q).rgb, texture(uNight, q).rgb, uDark);
   c *= 1. + ink * mix(.10, .45, uDark);
+  float halo = 0.;                                    // at night a lamp shows through the fog
   for (int i = 0; i < ${LAMPS}; i++) { vec4 l = uLamp[i]; if (l.z == 0.) continue;
-    float d = length(p - l.xy) / l.z; c += c * exp(-d * d) * l.w * uDark * vec3(.32, .25, .2); }
+    float d = length(p - l.xy) / l.z; halo = max(halo, exp(-d * d) * uDark); c += c * exp(-d * d) * l.w * uDark * vec3(.32, .25, .2); }
   if (uFog > 0.) {
     float n = noise(p / vec2(260., 90.) + vec2(uTime * .05, 0.)) * .6 + noise(p / vec2(110., 46.) - vec2(uTime * .08, 0.)) * .4;
-    float f = clamp(.62 + n * .55, 0., .96) * smoothstep(0., .3, uv.y) * (1. - texture(uClear, uv).r);
+    float f = clamp(.44 + n * .6, 0., .92) * (1. - halo * .85) * smoothstep(0., .3, uv.y) * (1. - texture(uClear, uv).r);
     c = mix(c, mix(vec3(.949, .925, .867), vec3(.085, .125, .19), uDark), f * uFog);
   }
   o = vec4(c, 1.);
