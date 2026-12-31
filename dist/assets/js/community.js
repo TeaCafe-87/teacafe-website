@@ -123,8 +123,7 @@
     try {
       const data = await getJson('/api/community/posts?' + query);
       if (request !== latest) return;
-      if (!data.configured) return showMessage('這裡還沒有開放');
-      tools.hidden = create.hidden = false;
+      if (!data.configured) { tools.hidden = create.hidden = true; return showMessage('這裡還沒有開放'); }
       const nodes = data.posts.map(isForum ? rowOf : photoOf);
       if (first && !nodes.length) showMessage(emptyText());
       else if (first) { items.className = `cm-items ${isForum ? 'cm-list' : 'cm-wall'}`; items.replaceChildren(...nodes); }
@@ -171,6 +170,7 @@
     }
     moreButton.addEventListener('click', () => loadPage(false));
     create.addEventListener('click', async () => { if (await mayWrite()) openCompose(); });
+    tools.hidden = create.hidden = false; // before the answer comes, so the list is not pushed down by them
     loadPage(true);
   }
 
