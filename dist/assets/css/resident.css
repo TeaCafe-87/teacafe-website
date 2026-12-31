@@ -3,6 +3,7 @@
 .resident-page .page.page > .resident[data-resident] { display: grid; grid-template-columns: clamp(150px, 17vw, 260px) minmax(0, 1fr); align-items: start; max-width: calc(1240px + 2 * var(--tc-gutter)); min-height: 0; margin-block: 0; padding-bottom: var(--sp-7); background: none; }
 /* The cottage stands left of the picture's edge; while a section loads the picture is unseen, so it never jumps. */
 .resident-page .cm-scene img { object-position: 90% 100%; }
+.resident-page [data-life="hut"] img { object-position: 100% 100%; }
 .resident-page .cm-scene { transition: opacity .4s ease; }
 .resident-page:has(.rs-main:empty, .rs-main [aria-busy="true"]) .cm-scene { opacity: 0; }
 .resident-page .rs-nav { position: sticky; top: calc(var(--tc-topbar) + var(--sp-5)); display: grid; justify-items: start; padding-top: var(--sp-5); }
