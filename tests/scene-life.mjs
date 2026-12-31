@@ -18,10 +18,11 @@ for (const page of readdirSync(new URL('../dist/', import.meta.url)).filter(name
     for (const [, src, width, height] of images) {
       assert.ok(existsSync(new URL(`../dist${src}`, import.meta.url)), `${src} exists`);
       const H = 1600 * height / width;
-      for (const [x, y] of [...(place.hang || []), ...(place.grow || []), ...(place.lamps || [])]) assert.ok(x >= 0 && x <= 1600 && y >= 0 && y <= H, `${name}: ${x},${y} is in the picture`);
+      for (const [x, y] of [...(place.hang || []), ...(place.cloth || []), ...(place.grow || []), ...(place.lamps || [])]) assert.ok(x >= 0 && x <= 1600 && y >= 0 && y <= H, `${name}: ${x},${y} is in the picture`);
     }
-    assert.ok((place.hang || []).length + (place.grow || []).length <= limit('SWAYS'), `${name}: room for every sway`);
+    assert.ok((place.hang || []).length + (place.cloth || []).length + (place.grow || []).length <= limit('SWAYS'), `${name}: room for every sway`);
     assert.ok((place.lamps || []).length <= limit('LAMPS'), `${name}: room for every lamp`);
+    for (const outline of [...(place.still || []), ...(place.water ? [place.water] : [])]) assert.ok(outline.length >= 6 && outline.length % 2 === 0, `${name}: outlines are x, y pairs`);
   }
 }
 assert.deepEqual([...seen].sort(), Object.keys(PLACES).sort());
