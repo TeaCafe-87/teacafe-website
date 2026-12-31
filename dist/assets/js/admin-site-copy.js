@@ -48,7 +48,7 @@
     const block = selected();
     input.disabled = !block;
     if (!block) {
-      $('[data-copy-location]').textContent = '選擇左側段落';
+      $('[data-copy-location]').textContent = '選擇段落';
       input.value = '';
       original.textContent = '';
       preview.textContent = '';
@@ -70,7 +70,7 @@
     window.TeaCafeCopy.renderText(preview, draft);
     renderDiff(block.base, draft);
     const changed = draft.trim() !== block.base;
-    $('[data-copy-change-badge]').textContent = changed ? '● 與原文不同' : '與原文相同';
+    $('[data-copy-change-badge]').textContent = changed ? '和原文不同' : '和原文相同';
     saveButton.disabled = !draft.trim() || draft.trim() === published(block);
     resetButton.disabled = !pages.get(block.page).overrides.has(block.key);
   }
@@ -84,7 +84,7 @@
       if (query && !`${block.section} ${block.base} ${currentDraft(block)}`.toLowerCase().includes(query)) continue;
       if (block.section !== currentGroup) {
         currentGroup = block.section;
-        const heading = document.createElement('h3'); heading.textContent = currentGroup; list.append(heading);
+        const heading = document.createElement('h4'); heading.textContent = currentGroup; list.append(heading);
       }
       const button = document.createElement('button');
       button.type = 'button'; button.className = 'copy-block-button';
@@ -116,7 +116,7 @@
     currentPage = page;
     selectedKey = pages.get(page).blocks[0]?.key || null;
     search.value = '';
-    tabs.forEach(tab => { const active = tab.dataset.copyTab === page; tab.classList.toggle('active', active); tab.setAttribute('aria-selected', String(active)); });
+    tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.copyTab === page)));
     message.textContent = '';
     renderList(); renderEditor();
   }

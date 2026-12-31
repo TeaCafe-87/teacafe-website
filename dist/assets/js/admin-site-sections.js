@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const { ask } = window.TeaAdmin; // admin.js
   const form = document.querySelector('[data-section-form]');
   if (!form) return;
   const tabs = [...document.querySelectorAll('[data-copy-tab]')];
@@ -54,7 +55,6 @@
     return result;
   }
   async function load() {
-    status.textContent = '讀取中…';
     try {
       const response = await fetch(`/api/site-sections?page=${page}`, { cache: 'no-store' });
       const result = await response.json();
@@ -71,6 +71,7 @@
   function makeButton(text, action, disabled = false) {
     const button = document.createElement('button');
     button.type = 'button';
+    button.className = 'cm-action';
     button.textContent = text;
     button.disabled = disabled;
     button.addEventListener('click', action);
@@ -101,7 +102,7 @@
       if (!siblings.length) continue;
       const group = document.createElement('div');
       group.className = 'section-manage-group';
-      const heading = document.createElement('h5');
+      const heading = document.createElement('h4');
       heading.textContent = label;
       group.append(heading);
       siblings.forEach((item, index) => {
@@ -130,7 +131,7 @@
           makeButton('下移', () => reorder(item, 1), index === siblings.length - 1)
         );
         const remove = makeButton('刪除', async () => {
-          if (!confirm(`確定刪除「${item.title}」？公開頁面將不再顯示此段落。`)) return;
+          if (await ask(`刪除「${item.title}」？`, { note: '公開頁面將不再顯示此段落。', action: '刪除' }) === null) return;
           try {
             await send({ action: 'delete', anchor: item.anchor, id: item.id });
             if (form.elements.id.value === item.id) resetForm();
@@ -139,7 +140,6 @@
             message.textContent = '段落已刪除。';
           } catch { message.textContent = '刪除失敗，請稍後重試。'; }
         });
-        remove.classList.add('danger');
         actions.append(remove);
         card.append(title, excerpt, actions);
         group.append(card);

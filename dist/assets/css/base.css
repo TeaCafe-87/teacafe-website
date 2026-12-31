@@ -610,5 +610,3 @@ small,.crumb,.sidebar h3,.wiki-card small,.gallery-author time,.gallery-count{fo
 
 @media(max-width:760px){.integration-page{padding:82px 14px 55px}}
 
-.admin-supporters{border-top:4px solid #66705e;padding-top:26px;margin-top:36px}.admin-supporter-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:700px}.admin-supporter-form label{display:grid;gap:5px;font-weight:800}.admin-supporter-form label:nth-child(3){grid-column:1/-1}.admin-supporter-form input{min-width:0;padding:11px;border:3px solid #687264;background:#fff}.admin-supporter-form button{justify-self:start}.admin-supporter-list{display:grid;gap:8px;margin-top:20px}.admin-supporter-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;background:#f0efe7;border:2px solid #687264}.admin-supporter-row span{overflow-wrap:anywhere}@media(max-width:620px){.admin-supporter-form{grid-template-columns:1fr}.admin-supporter-form label:nth-child(3){grid-column:auto}}
-

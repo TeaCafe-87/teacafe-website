@@ -41,3 +41,4 @@ jobs:
           node tests/tickets.mjs
           node tests/plans.mjs
           node tests/scene-life.mjs
+          node tests/admin.mjs
