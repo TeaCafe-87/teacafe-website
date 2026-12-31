@@ -8,8 +8,8 @@ const html = read('about.html'), js = read('assets/js/about.js'), css = read('as
 
 // The words are in the page itself, one h1, and nothing starts hidden.
 assert.equal(html.match(/<h1/g).length, 1);
-for (const words of ['關於我們', '夢想的起點', '敬請期待', '服主', '歡迎加入茶咖暖居']) assert.ok(html.includes(words), words);
-assert.doesNotMatch(css, /^\.(about-copy|time-track|owners?)\b[^{]*\{[^}]*(display: none|opacity: 0)/m);
+for (const words of ['關於我們', '夢想的起點', '敬請期待', '團隊', '歡迎加入茶咖暖居']) assert.ok(html.includes(words), words);
+assert.doesNotMatch(css, /^\.(about-copy|time-track|team|mate)\b[^{]*\{[^}]*(display: none|opacity: 0)/m);
 
 // Every hook the script looks up exists, and every stop on the timeline can be reached with Tab.
 for (const [, hook] of js.matchAll(/querySelector\('\[(data-[\w-]+)\]'\)/g)) assert.ok(html.includes(hook), `about.html lost ${hook}`);

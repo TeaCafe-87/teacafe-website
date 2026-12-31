@@ -1,5 +1,5 @@
 /* About page: three paintings of one valley, walked through by scrolling (about.js).
-   Title -> timeline -> the two owners -> the whole valley. about.js adds .is-scene when the scene fits;
+   Title -> timeline -> the team -> the whole valley. about.js adds .is-scene when the scene fits;
    without it (no JavaScript, less motion, large text, very low windows) the page is plain sections with
    an upright timeline, over the still painting. */
 /* The paper of this painting, so the topbar and the mist melt into it. */
@@ -44,21 +44,14 @@ html[data-theme-fade] .about-plate .is-night { transition: opacity .8s ease, vis
 .theme-night .time-photo { background: color-mix(in srgb, var(--tc-paper) 88%, #fff); }
 .time-photo img { width: 100%; height: 100%; object-fit: cover; }
 
-/* ---------- Owners ---------- */
-.owners { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px 12vw; margin-top: 40px; }
-.owner { position: relative; display: grid; justify-items: center; align-content: end; margin: 0; }
-.owner figcaption { text-align: center; }
-.owner b { display: block; color: var(--tc-ink); }
-.about-page .owner b { font: 700 var(--fs-lg) / 1.4 var(--tc-display); }
-/* Their own words, said beside them. */
-.about-page .owner blockquote { max-width: 11em; margin: 0; padding: 0; border: 0; background: none; font: 500 var(--fs-md) / 1.7 var(--tc-display); color: var(--tc-ink); overflow-wrap: anywhere; }
-.about-page .owner blockquote::before { content: "「"; } .about-page .owner blockquote::after { content: "」"; }
-.owner.has-skin figcaption { margin-top: 16px; }
+/* ---------- Team ---------- */
+.team { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px 12vw; margin-top: 40px; }
+.mate { position: relative; display: grid; justify-items: center; align-content: end; margin: 0; }
 
 /* ---------- The Minecraft figures: 32 units tall, 16 wide. --u stays a whole number of pixels, or the texture shows seams. ---------- */
 .skin { display: none; }
 .has-skin .skin { display: block; position: relative; width: calc(var(--u) * 17); height: calc(var(--u) * 33); perspective: calc(var(--u) * 110); }
-.owner { --u: 8px; }
+.mate { --u: 8px; }
 .sk-body, .sk-head, .sk-box, .sk-face { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
 .sk-body { left: 50%; top: calc(var(--u) * 8.5); }
 .sk-face { background: var(--skin) 0 0 / calc(var(--u) * 64) calc(var(--u) * 64) no-repeat; image-rendering: pixelated; -webkit-backface-visibility: hidden; backface-visibility: hidden; transform-style: flat; }
@@ -93,10 +86,9 @@ html[data-theme-fade] .skin { transition: filter .8s ease; }
 .is-scene .time-line { display: block; position: absolute; left: 0; top: calc(var(--line) - 20px); width: 100%; height: 40px; overflow: visible; fill: none; stroke: var(--tc-ink); stroke-width: 2.4; stroke-linecap: round; }
 .is-scene .is-ahead .time-line { -webkit-mask: linear-gradient(90deg, #000, transparent 88%); mask: linear-gradient(90deg, #000, transparent 88%); }
 .is-scene .time-track li:focus-visible h2 { text-decoration: underline var(--tc-accent) 3px; text-underline-offset: 8px; }
-.is-scene .about-owners { display: grid; grid-template-rows: auto 1fr; padding-bottom: 4svh; }
-.is-scene .owners-title { position: absolute; font-size: min(var(--fs-scene), max(48px, 4.8vw)); left: 0; right: 0; top: clamp(14px, 24svh - 126px, var(--tc-topbar) + 2svh); text-align: center; text-shadow: 0 0 18px var(--tc-paper), 0 0 18px var(--tc-paper); }
-.is-scene .owners { grid-row: 2; align-items: end; flex-wrap: nowrap; justify-content: space-around; gap: 12px; margin: 0; }
-.is-scene .owners:not(:has(.has-skin)) { padding-bottom: 20svh; } /* names alone stand further up the grass */
+.is-scene .about-team { display: grid; grid-template-rows: auto 1fr; padding-bottom: 4svh; }
+.is-scene .team-title { position: absolute; font-size: min(var(--fs-scene), max(48px, 4.8vw)); left: 0; right: 0; top: clamp(14px, 24svh - 126px, var(--tc-topbar) + 2svh); text-align: center; text-shadow: 0 0 18px var(--tc-paper), 0 0 18px var(--tc-paper); }
+.is-scene .team { grid-row: 2; align-items: end; flex-wrap: nowrap; justify-content: space-around; gap: 12px; margin: 0; }
 .is-scene .about-close .about-copy { width: fit-content; margin: 0 auto; }
 
 .is-scene.is-portrait .about-open { padding-inline: var(--tc-gutter); padding-top: calc(var(--tc-topbar) + 5svh); }

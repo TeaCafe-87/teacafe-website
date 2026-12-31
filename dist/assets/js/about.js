@@ -7,16 +7,16 @@
   // Where the camera looks: which painting, the centre x, y, and how much of the picture's width it shows. `walk` is
   // the end of the timeline. A window can never show more than the picture has: in WIDE the share is a cap, in TALL
   // it is a share of what fits.
-  const WIDE = { open: ['valley', .42, .40, .84], time: ['path', .44, .56, .92], walk: ['path', .58, .56, .92], owners: ['yard', .50, .50, .95], close: ['valley', .50, .40, 1] };
-  const DEEP = { time: .86, walk: .86, owners: .9, close: .8 };   // on squarer windows, at most this much of its height
-  const TALL = { open: ['valley', .20, .375, .75], time: ['path', .33, .56, .9], walk: ['path', .47, .56, .9], owners: ['yard', .52, .47, .85], close: ['valley', .80, .475, .75] };
+  const WIDE = { open: ['valley', .42, .40, .84], time: ['path', .44, .56, .92], walk: ['path', .58, .56, .92], team: ['yard', .50, .50, .95], close: ['valley', .50, .40, 1] };
+  const DEEP = { time: .86, walk: .86, team: .9, close: .8 };   // on squarer windows, at most this much of its height
+  const TALL = { open: ['valley', .20, .375, .75], time: ['path', .33, .56, .9], walk: ['path', .47, .56, .9], team: ['yard', .52, .47, .85], close: ['valley', .80, .475, .75] };
 
   const main = document.querySelector('[data-about]');
   if (!main) return;
   const root = document.documentElement, veil = main.querySelector('[data-about-veil]');
   const plates = Object.fromEntries([...main.querySelectorAll('[data-plate]')].map((el) => { const [day, dark] = el.querySelectorAll('img'); return [el.dataset.plate, { el, day, dark }]; }));
   const time = main.querySelector('[data-timeline]'), pin = time.querySelector('[data-timeline-pin]'), track = time.querySelector('[data-timeline-track]');
-  const owners = main.querySelector('.about-owners'), close = main.querySelector('.about-close');
+  const team = main.querySelector('.about-team'), close = main.querySelector('.about-close');
   const night = () => document.body.classList.contains('theme-night');
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion === 'reduced';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -36,14 +36,14 @@
     // A window too low for the scene (a phone on its side) still goes section by section, as plain sections.
     const low = !scene && !reduced() && scale <= 1.25;
     main.classList.toggle('is-low', low); main.classList.toggle('is-scene', scene); main.classList.toggle('is-portrait', tall);
-    // Whole pixels per skin unit; two figures side by side on a phone.
+    // Whole pixels per skin unit; the whole team stands in one row.
     main.style.setProperty('--u', '');
-    const unit = clamp(Math.floor(Math.min(V * (tall ? .24 : .34) / 33, W * (tall ? .4 : .2) / 17)), 4, 14);
-    for (const el of main.querySelectorAll('.owner')) el.style.setProperty('--u', `${unit}px`);
+    const unit = clamp(Math.floor(Math.min(V * (tall ? .24 : .34) / 33, W * (tall ? .225 : .2) / 17)), 4, 14);
+    for (const el of main.querySelectorAll('.mate')) el.style.setProperty('--u', `${unit}px`);
     travel = scene ? Math.max(0, track.scrollWidth - pin.clientWidth) : 0;
     time.style.height = travel ? `calc(100svh + ${travel}px)` : '';
     time.toggleAttribute('data-walks', travel > 0);
-    G = { W, V, tall, scene, glides: scene || low, time: topOf(time), owners: topOf(owners), close: topOf(close) };
+    G = { W, V, tall, scene, glides: scene || low, time: topOf(time), team: topOf(team), close: topOf(close) };
     // The layer has as many pixels as the picture, so scaling it never blurs it twice.
     const d = devicePixelRatio || 1;
     for (const { el } of Object.values(plates)) { el.style.width = `${PICTURE.w / d}px`; el.style.height = `${PICTURE.h / d}px`; }
@@ -55,7 +55,7 @@
     if (!G.tall) for (const k in DEEP) views[k] = [...WIDE[k].slice(0, 3), Math.min(WIDE[k][3], DEEP[k] * fits)];
     if (!G.scene) return [[...views.close, 1]];
     const end = Math.max(1, Math.min(G.close, root.scrollHeight - innerHeight));
-    const stops = [[0, views.open], [G.time, travel ? views.time : views[G.tall ? 'walk' : 'time']], [G.time + travel, travel ? views.walk : views.time], [G.owners, views.owners], [end, views.close]];
+    const stops = [[0, views.open], [G.time, travel ? views.time : views[G.tall ? 'walk' : 'time']], [G.time + travel, travel ? views.walk : views.time], [G.team, views.team], [end, views.close]];
     const y = clamp(scrollY, 0, end), i = Math.max(1, stops.findIndex(([at], k) => k && y <= at)), [a, from] = stops[i - 1], [b, to] = stops[i];
     const t = b > a ? (y - a) / (b - a) : 1;
     if (from[0] === to[0]) { // the walk follows the finger
@@ -84,7 +84,7 @@
   /* ---- timeline: dragging, a click and Tab all scroll the page, so there is one position ---- */
   const at = (li) => G.time + clamp(li.offsetLeft + li.offsetWidth / 2 - pin.clientWidth / 2, 0, travel);
   const sections = [...main.children].filter((el) => el.matches('section'));
-  const stops = () => [0, ...(travel ? [...track.children].map(at) : [G.time]), G.owners, G.close, root.scrollHeight - innerHeight];
+  const stops = () => [0, ...(travel ? [...track.children].map(at) : [G.time]), G.team, G.close, root.scrollHeight - innerHeight];
   const nav = window.TeaJourneyNav?.({
     stops,
     paused: () => !G?.glides,
@@ -223,7 +223,7 @@
   }
   const smoke = window.TeaInkFluid?.attach(main.querySelector('[data-about-smoke]'), { video: picture, paint, active: () => Boolean(G) });
 
-  /* ---- the owners' skins, turning towards the mouse; CSS 3D only ---- */
+  /* ---- the team's skins, turning towards the mouse; CSS 3D only ---- */
   // One box: at = centre in skin pixels, [u, v] = its corner in the texture, grow = how far the outer layer stands out.
   const boxOf = ([w, h, d], [x, y, z], [u, v], grow) => {
     const part = document.createElement('div');
@@ -259,7 +259,7 @@
       ...layers([4, 12, 4], [-2, 18, 0], [0, 16], [0, 32], .5),
       ...layers([4, 12, 4], [2, 18, 0], [16, 48], [0, 48], .5));
     el.replaceChildren(body);
-    el.closest('.owner').classList.add('has-skin');
+    el.closest('.mate').classList.add('has-skin');
 
     let want = [0, 0], now = [0, 0], frame = 0, last = 0, inView = false, idle = 0;
     const turnTo = () => {
@@ -288,8 +288,7 @@
     }, { threshold: .4 }).observe(el);
     turnTo();
   }
-  // <div class="skin" data-skin="/assets/skins/name.png" [data-slim] aria-hidden="true"></div> before a figcaption adds
-  // the figure (64x64 skin file). Without it an owner is a name and what they do.
+  // A <div class="skin" data-skin="/assets/skins/name.png" [data-slim]> becomes the figure (64x64 skin file).
   for (const el of main.querySelectorAll('[data-skin]')) {
     const img = new Image(); img.src = el.dataset.skin;
     img.decode().then(() => { mount(el); measure(); }, () => {});
