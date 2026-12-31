@@ -101,6 +101,7 @@
       const before = aim === null || o <= 0 || o === per - 1 ? even * o : Math.max(aim - wide + 4, Math.min(aim - 4, even * o));
       const shut = o < 0 ? eq : k === o ? even : k < o ? before / o : (rest - before) / (per - 1 - o), w = k === o ? wide : shut;
       const x = G.x + G.w - w - (o < 0 || k < o ? k * shut : k === o ? before : before + wide + (k - o - 1) * shut);
+      if (i === opened) G.at = { x, y: G.y + row * (G.h + G.gap), w };
       px(li, { width: w, height: G.h }); li.style.setProperty('--rs-shut', `${shut}px`); li.style.setProperty('--rs-end', `${G.inset + G.tall[i]}px`);
       const art = li.querySelector('.rule-art'); art.style.setProperty('--rs-slice', `${(items.length - 1 - i) / (items.length - 1) * 100}%`); art.style.transform = far ? unsquash(...(G.squash = [pw / w, ph / G.h])) : 'none';
       if (far) {
@@ -149,11 +150,15 @@
     const i = items.indexOf(document.activeElement), next = items[i + ({ ArrowLeft: 1, ArrowRight: -1 }[event.key] || 0)];
     if (i >= 0 && next && next !== items[i]) { event.preventDefault(); next.focus(); }
   });
-  let hover = 0, pointer = 0;
-  stage.addEventListener('pointermove', (event) => { pointer = event.clientX; }, { passive: true });
+  // An interrupted opening lets a leaf's edges drift for a moment, so what counts is where the open leaf will come to rest.
+  let hover = 0, pointer = null;
+  const inside = () => { if (opened < 0 || !pointer || !G) return false; const box = stage.getBoundingClientRect(), x = pointer.x - box.left - G.at.x, y = pointer.y - box.top - G.at.y; return x >= 0 && x <= G.at.w && y >= 0 && y <= G.h; };
+  const point = (i, wait) => { clearTimeout(hover); hover = setTimeout(() => { if (i === opened) return; if (inside()) point(i, 110); else open(i, pointer && pointer.x); }, wait); };
+  const track = (event) => { pointer = event.pointerType === 'mouse' ? { x: event.clientX, y: event.clientY } : null; };
+  stage.addEventListener('pointermove', track, { passive: true }); stage.addEventListener('pointerleave', () => { pointer = null; });
   items.forEach((li, i) => {
-    li.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { pointer = event.clientX; clearTimeout(hover); hover = setTimeout(() => open(i, pointer), 110); } });
-    li.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') { clearTimeout(hover); hover = setTimeout(open, 260, -1); } });
+    li.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { track(event); point(i, 110); } });
+    li.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') point(-1, 260); });
     li.addEventListener('focus', () => { if (li.matches(':focus-visible')) { if (phase !== 'read') read(); open(i); } });
     li.addEventListener('blur', () => { if (opened === i && !li.matches(':hover')) open(-1); });
   });
