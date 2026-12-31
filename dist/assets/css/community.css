@@ -23,6 +23,8 @@
 html[data-theme-fade] .cm-page .cm-scene .is-night { transition: opacity .8s ease; }
 
 .cm-page .cm-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3) var(--sp-6); padding-bottom: var(--sp-5); }
+/* The grey shapes wait for the filters above them, so nothing visible is pushed down. A single post has no filters. */
+.cm-page:not(.is-post) .cm-tools[hidden] ~ .cm-items .sk { display: none; }
 .cm-page .cm-filter { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-6); }
 .cm-page .cm-filter .ink-link { min-height: 44px; font-size: var(--fs-base); }
 .cm-page .cm-search { display: flex; align-items: center; gap: var(--sp-2); flex: 0 1 260px; min-width: 0; max-width: 100%; min-height: 44px; border-bottom: 1px solid var(--tc-line); color: var(--tc-muted); }
