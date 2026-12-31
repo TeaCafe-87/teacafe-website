@@ -1,22 +1,18 @@
-/* About page (about.css): three paintings of one valley, one camera, moved by scrolling. One gesture goes to the next section, as on
+/* About page (about.css): one background film, moved by scrolling. One gesture goes to the next section, as on
  * the home page (journey-nav.js); a timeline too long for the window is walked sideways, one stop per gesture.
- * Everything that depends on the painting is in the first lines. */
+ * The film (tools/about-video) is only ever sought. It stands still at every section, and there that section's loop
+ * plays over it: water, leaves and mist, starting from the very frame the film stopped on. */
 (() => {
   'use strict';
-  const PICTURE = { w: 3072, h: 2048 };
-  // Where the camera looks: which painting, the centre x, y, and how much of the picture's width it shows. `walk` is
-  // the end of the timeline. A window can never show more than the picture has: in WIDE the share is a cap, in TALL
-  // it is a share of what fits.
-  const WIDE = { open: ['valley', .42, .40, .84], time: ['path', .44, .56, .92], walk: ['path', .58, .56, .92], owners: ['yard', .50, .50, .95], close: ['valley', .50, .40, 1] };
-  const DEEP = { time: .86, walk: .86, owners: .9, close: .8 };   // on squarer windows, at most this much of its height
-  const TALL = { open: ['valley', .20, .375, .75], time: ['path', .33, .56, .9], walk: ['path', .47, .56, .9], owners: ['yard', .52, .47, .85], close: ['valley', .80, .475, .75] };
+  const V = '/assets/video/about/', REV = '?v=1';   // cached for hours: bump REV whenever a film is rendered again
+  const STOPS = [0, 3, 6, 9];                       // seconds: title, timeline, team, the last words
 
   const main = document.querySelector('[data-about]');
   if (!main) return;
-  const root = document.documentElement, veil = main.querySelector('[data-about-veil]');
-  const plates = Object.fromEntries([...main.querySelectorAll('[data-plate]')].map((el) => { const [day, dark] = el.querySelectorAll('img'); return [el.dataset.plate, { el, day, dark }]; }));
+  const root = document.documentElement, view = main.querySelector('.about-view');
+  const film = main.querySelector('[data-about-film]'), loop = main.querySelector('[data-about-loop]'), still = main.querySelector('[data-about-still]'), held = main.querySelector('[data-about-held]');
   const time = main.querySelector('[data-timeline]'), pin = time.querySelector('[data-timeline-pin]'), track = time.querySelector('[data-timeline-track]');
-  const owners = main.querySelector('.about-owners'), close = main.querySelector('.about-close');
+  const team = main.querySelector('.about-team'), close = main.querySelector('.about-close');
   const night = () => document.body.classList.contains('theme-night');
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion === 'reduced';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -28,63 +24,99 @@
   });
 
   /* ---- layout ---- */
-  let G = null, travel = 0, seen = [], width = 0, height = 0;
+  let G = null, travel = 0, width = 0, height = 0;
   const topOf = (el) => el.getBoundingClientRect().top + scrollY;
   function measure() {
-    const W = root.clientWidth, V = main.querySelector('.about-view').clientHeight, scale = parseFloat(getComputedStyle(root).getPropertyValue('--text-scale')) || 1;
-    const tall = W / V < .8, scene = !reduced() && innerHeight >= 520 && scale <= (tall || W <= 760 ? 1.25 : 1.5);
+    const W = root.clientWidth, H = view.clientHeight, scale = parseFloat(getComputedStyle(root).getPropertyValue('--text-scale')) || 1;
+    const tall = W / H < .8, scene = !reduced() && innerHeight >= 520 && scale <= (tall || W <= 760 ? 1.25 : 1.5);
     // A window too low for the scene (a phone on its side) still goes section by section, as plain sections.
     const low = !scene && !reduced() && scale <= 1.25;
     main.classList.toggle('is-low', low); main.classList.toggle('is-scene', scene); main.classList.toggle('is-portrait', tall);
-    // Whole pixels per skin unit; two figures side by side on a phone.
+    // Whole pixels per skin unit; the whole team stands in one row.
     main.style.setProperty('--u', '');
-    const unit = clamp(Math.floor(Math.min(V * (tall ? .24 : .34) / 33, W * (tall ? .4 : .2) / 17)), 4, 14);
-    for (const el of main.querySelectorAll('.owner')) el.style.setProperty('--u', `${unit}px`);
+    const unit = clamp(Math.floor(Math.min(H * (tall ? .24 : .34) / 33, W * (tall ? .225 : .2) / 17)), 4, 14);
+    for (const el of main.querySelectorAll('.mate')) el.style.setProperty('--u', `${unit}px`);
     travel = scene ? Math.max(0, track.scrollWidth - pin.clientWidth) : 0;
     time.style.height = travel ? `calc(100svh + ${travel}px)` : '';
     time.toggleAttribute('data-walks', travel > 0);
-    G = { W, V, tall, scene, glides: scene || low, time: topOf(time), owners: topOf(owners), close: topOf(close) };
-    // The layer has as many pixels as the picture, so scaling it never blurs it twice.
-    const d = devicePixelRatio || 1;
-    for (const { el } of Object.values(plates)) { el.style.width = `${PICTURE.w / d}px`; el.style.height = `${PICTURE.h / d}px`; }
-    draw();
+    G = { W, H, tall, scene, glides: scene || low, time: topOf(time), team: topOf(team), close: topOf(close) };
+    choose(); draw();
   }
-  const ease = (t) => t * t * (3 - 2 * t);
-  function camera() { // what is on screen for this scroll position: [painting, x, y, share, opacity], the last one on top
-    const views = G.tall ? TALL : { ...WIDE }, fits = G.W / G.V * PICTURE.h / PICTURE.w;
-    if (!G.tall) for (const k in DEEP) views[k] = [...WIDE[k].slice(0, 3), Math.min(WIDE[k][3], DEEP[k] * fits)];
-    if (!G.scene) return [[...views.close, 1]];
+
+  /* ---- the film ---- */
+  let base = '', failed = false, current = 0, target = 0, sought = 0, raf = 0, over = -1;
+  const frozen = () => reduced() || failed;
+  const nearest = () => STOPS.reduce((a, b, i) => (Math.abs(b - target) < Math.abs(STOPS[a] - target) ? i : a), 0);
+  function moment() { // where in the film this scroll position is
     const end = Math.max(1, Math.min(G.close, root.scrollHeight - innerHeight));
-    const stops = [[0, views.open], [G.time, travel ? views.time : views[G.tall ? 'walk' : 'time']], [G.time + travel, travel ? views.walk : views.time], [G.owners, views.owners], [end, views.close]];
-    const y = clamp(scrollY, 0, end), i = Math.max(1, stops.findIndex(([at], k) => k && y <= at)), [a, from] = stops[i - 1], [b, to] = stops[i];
-    const t = b > a ? (y - a) / (b - a) : 1;
-    if (from[0] === to[0]) { // the walk follows the finger
-      const k = i === 2 ? t : ease(t);
-      return [[from[0], ...[1, 2, 3].map((n) => from[n] + (to[n] - from[n]) * k), 1]];
+    const at = [[0, 0], [G.time, 3], [G.time + travel, 3], [G.team, 6], [end, 9]], y = clamp(scrollY, 0, end), i = Math.max(1, at.findIndex(([top], k) => k && y <= top));
+    const [a, from] = at[i - 1], [b, to] = at[i];
+    return b > a ? from + (to - from) * (y - a) / (b - a) : to;
+  }
+  function choose() { // day or night, wide or tall
+    const next = (night() ? 'night' : 'day') + (G.tall ? '-portrait' : '');
+    if (next === base) return;
+    if (base) hold();
+    base = next; failed = false; target = current = moment(); rest(-1);
+    still.src = `${V}${base}-${frozen() ? 3 : nearest()}.jpg${REV}`;
+    if (reduced()) { letGo(); return; }
+    film.src = `${V}${base}.mp4${REV}`;
+  }
+  // A change of film fades: the picture on screen stays on a canvas until the next film shows the same moment.
+  function hold() {
+    const from = over >= 0 && loop.readyState >= 2 ? loop : film.readyState >= 2 ? film : still;
+    if (!(from.videoWidth || from.naturalWidth)) return;
+    cover(held, from); held.hidden = false; held.classList.remove('is-leaving');
+  }
+  function letGo() { if (!held.hidden) requestAnimationFrame(() => requestAnimationFrame(() => held.classList.add('is-leaving'))); }
+  held.addEventListener('transitionend', () => { held.hidden = true; held.width = held.height = 0; });
+  function cover(canvas, from) {
+    const w = from.videoWidth || from.naturalWidth, h = from.videoHeight || from.naturalHeight, d = Math.min(1.5, devicePixelRatio || 1);
+    canvas.width = Math.round(G.W * d); canvas.height = Math.round(G.H * d);
+    const s = Math.max(canvas.width / w, canvas.height / h);
+    canvas.getContext('2d').drawImage(from, (canvas.width - w * s) / 2, (canvas.height - h * s) / 2, w * s, h * s);
+  }
+  film.addEventListener('loadeddata', () => {
+    if (current > .01) { film.addEventListener('seeked', letGo, { once: true }); film.currentTime = current; } else letGo();
+    view.classList.add('has-film'); window.teaIntro?.go(); draw();
+  });
+  still.addEventListener('load', () => { if (reduced()) window.teaIntro?.go(); });
+  film.addEventListener('error', () => { failed = true; view.classList.remove('has-film'); letGo(); window.teaIntro?.go(); draw(); });
+  function rest(i) { // the loop of section i, or none while the camera moves
+    if (i === over) return;
+    over = i; loop.classList.remove('is-on');
+    if (i < 0) { loop.pause(); return; }
+    const src = `${V}${base}-${i}.mp4${REV}`;
+    if (!loop.src.endsWith(src)) loop.src = src; else loop.currentTime = 0;
+    loop.play().catch(() => {});                    // refused (low power): the film's own frame stays
+  }
+  loop.addEventListener('playing', () => { if (over >= 0) loop.classList.add('is-on'); });
+  function chase(now) { // eased, and never a second seek while the decoder is busy with the first
+    raf = 0;
+    if (frozen() || !film.duration) return;
+    const left = target - current;
+    if (Math.abs(left) >= .018) {
+      if (!film.seeking || now - sought > 120) { current += left * .24; sought = now; film.currentTime = current; }
+    } else if (film.seeking) { /* wait for the picture */ } else if (current !== target) { film.currentTime = current = target; } else {
+      const i = STOPS.findIndex((at) => Math.abs(at - current) < .02);
+      if (i >= 0 && !document.hidden) rest(i);
+      return;
     }
-    // Walking on: the camera goes into one painting and comes out in the next, through a little mist.
-    const [name, x0, y0, s0] = from, [next, x1, y1, s1] = to, fade = ease(clamp((t - .3) / .4, 0, 1));
-    return [[name, x0, y0, s0 * (1 - .3 * ease(t)), 1], [next, x1, y1, s1 * (1 + .18 * (1 - ease(t))), fade]].filter((v, n) => (n ? fade > 0 : fade < 1));
+    raf = requestAnimationFrame(chase);
   }
   function draw() {
     if (!G) return;
-    const { W, V, tall } = G, fits = Math.min(1, W / V * PICTURE.h / PICTURE.w);
-    seen = camera().map(([name, x, y, share, alpha]) => {
-      const w = W / Math.min(fits, tall ? share * fits : share), h = w * PICTURE.h / PICTURE.w;
-      return { name, ...plates[name], alpha, box: [clamp(W / 2 - x * w, W - w, 0), clamp(V / 2 - y * h, V - h, 0), w, h] };
-    });
-    for (const { el } of Object.values(plates)) el.style.visibility = 'hidden';
-    seen.forEach(({ el, alpha, box }, i) => {
-      el.style.cssText += `;visibility:visible;z-index:${i};opacity:${G.scene ? alpha : .45};transform:translate3d(${box[0]}px,${box[1]}px,0) scale(${box[2] / parseFloat(el.style.width)})`;
-    });
-    veil.style.opacity = seen.length > 1 ? .5 * Math.sin(seen[1].alpha * Math.PI) : 0;
+    target = moment();
+    if (frozen()) { const src = `${V}${base}-${reduced() ? 3 : nearest()}.jpg${REV}`; if (!still.src.endsWith(src)) still.src = src; }
+    if (over >= 0 && Math.abs(target - STOPS[over]) > .02) rest(-1);
+    if (!raf) raf = requestAnimationFrame(chase);
     track.style.transform = G.scene ? `translate3d(${-clamp(scrollY - G.time, 0, travel)}px,0,0)` : '';
   }
 
   /* ---- timeline: dragging, a click and Tab all scroll the page, so there is one position ---- */
   const at = (li) => G.time + clamp(li.offsetLeft + li.offsetWidth / 2 - pin.clientWidth / 2, 0, travel);
   const sections = [...main.children].filter((el) => el.matches('section'));
-  const stops = () => [0, ...(travel ? [...track.children].map(at) : [G.time]), G.owners, G.close, root.scrollHeight - innerHeight];
+  const stops = () => [0, ...(travel ? [...track.children].map(at) : [G.time]), G.team, G.close, root.scrollHeight - innerHeight];
   const nav = window.TeaJourneyNav?.({
     stops,
     paused: () => !G?.glides,
@@ -122,60 +154,21 @@
   track.addEventListener('click', (e) => { const li = e.target.closest('li'); if (li && travel && !moved) nav?.glide(at(li)); moved = false; });
   track.addEventListener('focusin', (e) => { if (travel && e.target.matches(':focus-visible')) { nav?.stop(); scrollTo({ top: at(e.target.closest('li')), behavior: 'instant' }); } });
 
-  /* ---- pictures: this theme first, the other one once the page is quiet ---- */
-  const load = (img, name) => { if (!img.getAttribute('src')) img.src = img.dataset[name]; return img.decode().catch(() => {}); };
-  const loadTheme = (other = false) => Object.values(plates).reduce((first, p) => { const got = night() !== other ? load(p.dark, 'night') : load(p.day, 'day'); return first || got; }, null);
-
-  /* ---- what moves in the picture: mist, the stream, birds and dandelion seeds by day, fireflies by night ----
-   * Places are shares of the painting, so they stay put under the camera; seeds and birds cross the window. */
-  const STREAM = { valley: [[.835, .618], [.868, .632], [.905, .640], [.880, .668], [.915, .700], [.945, .690], [.975, .715], [.955, .745], [.985, .775], [.93, .66], [.965, .80], [.99, .74]],
-    path: [[.262, .815], [.281, .830], [.292, .848], [.365, .908], [.392, .925], [.425, .938], [.400, .962], [.455, .960], [.432, .985], [.495, .978]] };
-  const FLOAT = [.8835, .6625], TEAPOT = [.8445, .562];                                                       // valley: where the fishing line meets the water; yard: the spout
-  const MIST = { valley: [[.36, .475, .30, .5], [.62, .490, .36, .8], [.88, .505, .34, .6], [.50, .455, .28, 1]], // x, y, width, pace
-    path: [[.14, .655, .34, .6], [.40, .635, .32, .9], [.66, .645, .34, .7]], yard: [[.88, .400, .30, .6], [.99, .425, .26, 1]] };
+  /* ---- what crosses the window over the film: birds and dandelion seeds by day, fireflies by night ---- */
   const sky = main.querySelector('[data-about-seeds]');
   const some = (n, make) => Array.from({ length: n }, make), rand = (a, b) => a + Math.random() * (b - a);
   const seeds = some(9, () => ({ x: Math.random(), y: Math.random() * .7, z: rand(.55, 1), a: rand(0, 7) }));
   const birds = some(5, (_, i) => ({ x: -i * .035 - (i % 2) * .012, y: [0, .022, -.018, .046, -.034][i], a: rand(0, 6) }));
-  const flies = some(16, () => ({ x: rand(.04, .82), y: rand(.60, .86), a: rand(0, 7), s: rand(.6, 1.3) }));
-  let flock = .1, light = night() ? 0 : 1, clock = 0, before = 0, drifting = false, puff = null;
-  function mistPuff() { // one soft patch of the page's paper, stretched where it is needed
-    const paper = getComputedStyle(document.body).getPropertyValue('--tc-paper').trim();
-    if (puff?.paper === paper) return puff;
-    puff = document.createElement('canvas'); puff.paper = paper; puff.width = puff.height = 128;
-    const g = puff.getContext('2d'), glow = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    [[0, .85], [.4, .5], [.75, .12], [1, 0]].forEach(([at, a]) => glow.addColorStop(at, `rgb(255 255 255 / ${a})`));
-    g.fillStyle = glow; g.fillRect(0, 0, 128, 128); g.globalCompositeOperation = 'source-in'; g.fillStyle = paper; g.fillRect(0, 0, 128, 128);
-    return puff;
-  }
+  const flies = some(16, () => ({ x: rand(.04, .82), y: rand(.55, .9), a: rand(0, 7), s: rand(.6, 1.3) }));
+  let flock = .1, light = night() ? 0 : 1, clock = 0, before = 0, drifting = false;
   function float(now) {
     const g = sky.getContext('2d'), w = sky.clientWidth, h = sky.clientHeight, d = Math.min(2, devicePixelRatio || 1), dt = clamp((now - before) / 1000, 0, .05); before = now;
     if (sky.width !== Math.round(w * d) || sky.height !== Math.round(h * d)) { sky.width = Math.round(w * d); sky.height = Math.round(h * d); }
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
     light += ((night() ? 0 : 1) - light) * Math.min(1, dt * 3); clock += dt;
-    drifting = !document.hidden && !reduced();
+    g.lineCap = 'round'; drifting = !document.hidden && !reduced();
     if (!drifting) { g.clearRect(0, 0, w, h); return; }
-    const top = seen.at(-1), { name } = top, [bx, by, bw, bh] = top.box, px = (x) => bx + x * bw, py = (y) => by + y * bh, dim = G.scene ? Math.abs(2 * top.alpha - 1) : .45;
-    for (const [x, y, wide, pace] of MIST[name]) {
-      const mw = wide * bw, mh = .085 * bh;
-      g.globalAlpha = dim * (.62 + .2 * Math.sin(clock * .21 * pace + x * 9));
-      g.drawImage(mistPuff(), px(x + .07 * Math.sin(clock * .085 * pace + x * 7)) - mw / 2, py(y) - mh / 2, mw, mh);
-    }
-    g.lineCap = 'round'; g.strokeStyle = night() ? '#a9c4e8' : '#fff'; g.lineWidth = Math.max(1, bw * .0007);
-    (STREAM[name] || []).forEach(([x, y], i) => {
-      const p = (clock * .22 + i * .37) % 1, half = bw * (.006 + (y - .6) * .035);
-      g.globalAlpha = dim * .8 * Math.sin(p * Math.PI); g.beginPath();
-      g.moveTo(px(x) - half + p * half, py(y)); g.quadraticCurveTo(px(x) + p * half, py(y) - half * .12, px(x) + half + p * half, py(y)); g.stroke();
-    });
-    if (name === 'yard') for (const start of [0, .25, .5, .75]) { // steam
-      const p = (clock * .16 + start) % 1, r = bw * (.004 + .009 * p);
-      g.globalAlpha = dim * .8 * Math.sin(p * Math.PI);
-      g.drawImage(mistPuff(), px(TEAPOT[0] + .004 * Math.sin(p * 7 + start * 9)) - r, py(TEAPOT[1] - .06 * p) - r * 1.4, r * 2, r * 2.8);
-    }
-    if (name === 'valley') for (const start of [0, .5]) {
-      const p = (clock * .28 + start) % 1;
-      g.globalAlpha = dim * .7 * (1 - p); g.beginPath(); g.ellipse(px(FLOAT[0]), py(FLOAT[1]), bw * .016 * p, bw * .0045 * p, 0, 0, 7); g.stroke();
-    }
+    const dim = G.scene ? 1 : .45;
     g.strokeStyle = g.fillStyle = '#6f6a5c';
     if (light > .02) {
       flock += dt * .014; if (flock > 1.35) flock = -.6;                               // a pause before they come round again
@@ -188,7 +181,7 @@
         g.moveTo(x - size, y - flap); g.quadraticCurveTo(x - size * .4, y - size * .35, x, y); g.quadraticCurveTo(x + size * .4, y - size * .35, x + size, y - flap); g.stroke();
       }
       g.lineWidth = .8;
-      for (const p of seeds) {
+      for (const p of w < 760 ? seeds.slice(0, 5) : seeds) {
         p.a += dt * .6; p.x += dt * (.010 + .012 * p.z + .006 * Math.sin(p.a)); p.y += dt * (.004 + .010 * Math.sin(p.a * .7));
         if (p.x > 1.04) { p.x = -.04; p.y = Math.random() * .7; }
         const r = 11 * p.z;
@@ -200,7 +193,7 @@
     }
     if (light < .98) {
       for (const f of flies) {
-        const x = px(f.x + .012 * Math.sin(clock * .5 * f.s + f.a)), y = py(f.y + .012 * Math.sin(clock * .7 * f.s + f.a * 2)), r = 9 * f.s;
+        const x = w * (f.x + .012 * Math.sin(clock * .5 * f.s + f.a)), y = h * (f.y + .012 * Math.sin(clock * .7 * f.s + f.a * 2)), r = 9 * f.s;
         const glow = g.createRadialGradient(x, y, 0, x, y, r);
         glow.addColorStop(0, '#ffe9a8'); glow.addColorStop(.18, 'rgb(255 214 120 / 70%)'); glow.addColorStop(1, 'rgb(255 200 90 / 0%)');
         g.globalAlpha = (1 - light) * dim * Math.max(0, Math.sin(clock * .9 * f.s + f.a * 3)); g.fillStyle = glow; g.fillRect(x - r, y - r, r * 2, r * 2);
@@ -210,20 +203,14 @@
   }
   function drift() { if (!drifting && !reduced() && !document.hidden) { drifting = true; before = performance.now(); requestAnimationFrame(float); } }
 
-  /* ---- cursor smoke (ink-fluid.js) reads the painting as one picture ---- */
+  /* ---- cursor smoke (ink-fluid.js) reads what is on screen as one picture ---- */
   const picture = document.createElement('canvas');
-  let painted = '';
-  function paint() {
-    if (!seen.length) return;
-    const d = Math.min(1.5, devicePixelRatio || 1), alpha = Number(getComputedStyle(plates.valley.dark).opacity), key = [G.W, G.V, d, alpha, ...seen.flatMap((p) => [p.name, p.alpha, p.box, p.day.naturalWidth, p.dark.naturalWidth])].join();
-    if (key === painted) return;
-    painted = key; picture.width = Math.round(G.W * d); picture.height = Math.round(G.V * d);
-    const g = picture.getContext('2d'); g.scale(d, d);
-    for (const p of seen) for (const [img, a] of [[p.day, 1], [p.dark, alpha]]) if (img.naturalWidth) { g.globalAlpha = a * p.alpha; g.drawImage(img, ...p.box); }
-  }
-  const smoke = window.TeaInkFluid?.attach(main.querySelector('[data-about-smoke]'), { video: picture, paint, active: () => Boolean(G) });
+  const smoke = window.TeaInkFluid?.attach(main.querySelector('[data-about-smoke]'), {
+    video: picture, held: () => (held.hidden ? null : held), active: () => Boolean(G) && !frozen() && !raf,
+    paint: () => { const from = loop.classList.contains('is-on') ? loop : film; if (from.readyState >= 2) cover(picture, from); },
+  });
 
-  /* ---- the owners' skins, turning towards the mouse; CSS 3D only ---- */
+  /* ---- the team's skins, turning towards the mouse; CSS 3D only ---- */
   // One box: at = centre in skin pixels, [u, v] = its corner in the texture, grow = how far the outer layer stands out.
   const boxOf = ([w, h, d], [x, y, z], [u, v], grow) => {
     const part = document.createElement('div');
@@ -259,7 +246,7 @@
       ...layers([4, 12, 4], [-2, 18, 0], [0, 16], [0, 32], .5),
       ...layers([4, 12, 4], [2, 18, 0], [16, 48], [0, 48], .5));
     el.replaceChildren(body);
-    el.closest('.owner').classList.add('has-skin');
+    el.closest('.mate').classList.add('has-skin');
 
     let want = [0, 0], now = [0, 0], frame = 0, last = 0, inView = false, idle = 0;
     const turnTo = () => {
@@ -288,8 +275,7 @@
     }, { threshold: .4 }).observe(el);
     turnTo();
   }
-  // <div class="skin" data-skin="/assets/skins/name.png" [data-slim] aria-hidden="true"></div> before a figcaption adds
-  // the figure (64x64 skin file). Without it an owner is a name and what they do.
+  // A <div class="skin" data-skin="/assets/skins/name.png" [data-slim]> becomes the figure (64x64 skin file).
   for (const el of main.querySelectorAll('[data-skin]')) {
     const img = new Image(); img.src = el.dataset.skin;
     img.decode().then(() => { mount(el); measure(); }, () => {});
@@ -301,12 +287,12 @@
     if (innerWidth === width && Math.abs(innerHeight - height) < 120 && innerWidth <= 760) return;
     width = innerWidth; height = innerHeight; measure();
   });
-  addEventListener('teacafe-theme', () => { loadTheme(); drift(); });
-  document.addEventListener('visibilitychange', drift);
-  new MutationObserver(() => { measure(); drift(); }).observe(root, { attributes: true, attributeFilter: ['data-text-size', 'data-motion'] });
-  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => { measure(); drift(); });
+  addEventListener('teacafe-theme', () => { choose(); draw(); drift(); });
+  document.addEventListener('visibilitychange', () => { drift(); if (document.hidden) rest(-1); else draw(); });
+  new MutationObserver(() => { base = ''; measure(); drift(); }).observe(root, { attributes: true, attributeFilter: ['data-text-size', 'data-motion'] });
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => { base = ''; measure(); drift(); });
   document.fonts?.ready.then(measure);
   width = innerWidth; height = innerHeight;
   measure();
-  loadTheme().then(() => { drift(); (window.requestIdleCallback || setTimeout)(() => loadTheme(true)); });
+  drift();
 })();
