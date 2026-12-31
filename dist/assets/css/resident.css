@@ -27,6 +27,11 @@
 .resident-page .rs-facts dd p { margin: 0 0 var(--sp-3); font: inherit; }
 .resident-page .rs-facts .cm-date { font-size: var(--fs-base); }
 .resident-page .rs-player { display: inline-flex; align-items: center; gap: var(--sp-3); }
+.resident-page .rs-mcid { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); }
+.resident-page .rs-mcid .rs-actions { margin: 0; }
+.resident-page .rs-mcid form { display: flex; flex-wrap: wrap; gap: var(--sp-3); width: 100%; }
+.resident-page .rs-mcid input { flex: 0 1 18em; width: auto; min-width: min(12em, 100%); }
+.resident-page .rs-mcid .cm-note { width: 100%; margin: 0; font: 400 var(--fs-sm) / 1.6 var(--tc-sans); }
 .resident-page .rs-head { width: 32px; vertical-align: middle; height: 32px; image-rendering: pixelated; }
 
 .resident-page .rs-post { display: flex; align-items: start; justify-content: space-between; gap: var(--sp-6); padding: var(--sp-5) 0; border-top: 1px solid var(--tc-line); scroll-margin-top: var(--tc-topbar); }

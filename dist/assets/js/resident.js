@@ -17,7 +17,8 @@
     post_not_found: '這篇貼文已經不在了', post_not_rejected: '這篇貼文的狀態已經改變，請重新整理',
     ticket_not_found: '找不到這張客服單', open_ticket_exists: '你有另一張客服單還沒結案', ticket_closed: '這張客服單已結案，還需要協助請開新的客服單', ticket_rate_limited: '送出的次數太多，請晚點再試',
     approval_required: '加入未滿 3 天最多先發 3 則，管理員同意後就能繼續', files_too_large: '檔案合計不能超過 20 MB', too_many_files: '一次最多 9 張圖片或 1 支影片',
-    unsupported_media_type: '有檔案的格式不支援'
+    unsupported_media_type: '有檔案的格式不支援',
+    invalid_minecraft_name: '玩家名稱是 3 到 16 個英文字母、數字或底線', already_linked: '你已經綁定帳號了，請重新整理'
   };
   const menu = root.querySelector('nav');
   let auth, supportOpen;
@@ -111,14 +112,50 @@
     } else if (data.is_member) fact('加入 Discord 伺服器', data.joined_at ? dateOf({ created_at: data.joined_at }) : '已加入');
     if (data.first_login_at) fact('首次登入網站', dateOf({ created_at: data.first_login_at }));
     if (data.minecraft) {
-      const head = Object.assign(el('img', 'rs-head'), { alt: '', width: 32, height: 32, src: `https://mc-heads.net/avatar/${encodeURIComponent(data.minecraft.uuid)}/64` });
-      fact('Minecraft 帳號', el('span', 'rs-player', head, data.minecraft.name || ''));
-    }
+      fact('Minecraft 帳號', player(data.minecraft.uuid, data.minecraft.name || ''));
+    } else if (data.claimed_name !== null) fact('Minecraft ID', minecraftId(data.claimed_name));
     if (supportOpen && data.is_member !== false) fact('刪除帳號與資料', Object.assign(el('a', 'text-link', '開客服單'), { href: '/resident/support?new=delete' }));
     else fact('刪除帳號與資料', '寄信到 ', Object.assign(el('a', 'text-link', SUPPORT_EMAIL), { href: 'mailto:' + SUPPORT_EMAIL }));
     box.replaceChildren(
       el('div', 'rs-person', photo, el('div', '', el('b', '', authName(auth.user)), el('span', 'cm-meta', '@' + auth.user.username)), button('mc-button secondary', '登出', logout)),
       facts);
+  }
+
+  const player = (id, name) => el('span', 'rs-player',
+    Object.assign(el('img', 'rs-head'), { alt: '', width: 32, height: 32, src: `https://mc-heads.net/avatar/${encodeURIComponent(id)}/64` }), name);
+  // The name a member typed. Nobody has checked it, so it is always shown as 未驗證.
+  function minecraftId(name) {
+    const box = el('div', 'rs-mcid');
+    const note = el('p', 'cm-note cm-problem');
+    note.setAttribute('role', 'alert');
+    async function save(value) {
+      note.textContent = '';
+      box.inert = true;
+      try {
+        name = (await send('profile', 'POST', { minecraft_name: value })).claimed_name;
+        say(name ? '已儲存 Minecraft ID' : '已移除 Minecraft ID');
+        box.inert = false;
+        (name ? saved : edit)().focus();
+      } catch (error) { box.inert = false; note.textContent = error.message; box.querySelector('input, button').focus(); }
+    }
+    function saved() {
+      const change = button('mc-button secondary', '更改', () => edit().focus());
+      box.replaceChildren(player(name, name), el('span', 'cm-meta', '未驗證'),
+        el('div', 'rs-actions', change, button('mc-button secondary', '移除', () => save(''))), note);
+      return change;
+    }
+    function edit() {
+      const input = Object.assign(el('input'), { required: true, minLength: 3, maxLength: 16, pattern: '[A-Za-z0-9_]+', title: ERRORS.invalid_minecraft_name, value: name, autocomplete: 'off', autocapitalize: 'off', spellcheck: false });
+      input.setAttribute('aria-label', 'Java 版玩家名稱');
+      input.placeholder = 'Java 版玩家名稱';
+      const form = el('form', 'cm-comment-form', input, el('button', 'mc-button', '綁定'), name ? button('mc-button secondary', '取消', () => saved().focus()) : null);
+      form.addEventListener('submit', event => { event.preventDefault(); save(input.value); });
+      note.textContent = '';
+      box.replaceChildren(form, note);
+      return input;
+    }
+    (name ? saved : edit)();
+    return box;
   }
 
   /* ---------- 我的內容 ---------- */
