@@ -412,6 +412,12 @@ html[data-font-style="pixel"] .site-intro-seal-text {
 /* Gate: nothing animates until intro-gate.js says play; skipped intros never paint. */
 body:not(.intro-play) .site-intro, body:not(.intro-play) .site-intro * { animation: none !important; }
 .intro-skip .site-intro { display: none !important; }
+/* Cover (intro-cover): plain paper while the scene loads; the seal only joins a wait long enough to notice. */
+.intro-cover .site-intro { transition: opacity .3s ease; }
+.intro-cover .site-intro.is-lifting { opacity: 0; pointer-events: none; }
+.intro-cover .site-intro-line { display: none; }
+.intro-cover .site-intro-seal { opacity: 0; transition: opacity .3s ease; }
+.intro-cover.intro-slow .site-intro-seal { opacity: 1; }
 /* Home loader paints in the visitor's theme, so the night film never follows a flash of day. */
 /* (night loader colours: body.theme-night in the base.css tokens) */
 

@@ -34,16 +34,25 @@ function runGate({ hash = '', session = {}, local = {}, page = 'news-page' }) {
     document: { body: { classList: { contains: (c) => classes.has(c), add: (...c) => c.forEach((x) => classes.add(x)), remove: (...c) => c.forEach((x) => classes.delete(x)), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) } },
       documentElement: { dataset: {}, style: { setProperty() {} } }, addEventListener() {}, querySelector: () => null },
     location: { hash }, matchMedia: () => ({ matches: false }), setTimeout() {}, Intl, Number, String, Math,
-    localStorage: store(local), sessionStorage: store(session),
+    localStorage: store(local), sessionStorage: store(session), addEventListener: (type, fn) => { if (type === 'load') ctx.load = fn; }, dispatchEvent() {}, CustomEvent: class {},
   };
   ctx.window = ctx;
   vm.runInNewContext(gate, ctx);
-  return { classes, session };
+  return { classes, session, load: ctx.load };
 }
 assert.ok(runGate({}).classes.has('intro-play'), 'first page of a tab plays the opening');
 assert.ok(runGate({ session: { 'teacafe-intro-session-version': VERSION } }).classes.has('intro-skip'), 'once per tab');
+// A page that opens on a scene never shows before the scene has loaded, with or without the opening.
+for (const page of ['ink-home', 'about-page', 'rules-page', 'wiki-page', 'market-page', 'supporters-page', 'careers-page']) {
+  assert.ok(read(`${{ 'ink-home': 'index' }[page] || page.replace('-page', '')}.html`).match(/<body class="([^"]*)"/)[1].split(' ').includes(page), `${page}: the gate knows this page`);
+  const first = runGate({ page }), later = runGate({ page, session: { 'teacafe-intro-session-version': VERSION } });
+  assert.ok(first.classes.has('intro-wait') && !first.classes.has('intro-cover') && !first.classes.has('intro-play'), `${page}: the opening waits`);
+  assert.ok(later.classes.has('intro-cover') && later.classes.has('site-intro-pending'), `${page}: covered while loading`);
+  later.load();
+  assert.ok(!later.classes.has('intro-wait') && !later.classes.has('site-intro-pending'), `${page}: uncovered once loaded`);
+}
 const shared = runGate({ hash: '#join', page: 'ink-home' });
-assert.ok(shared.classes.has('intro-skip'), 'a shared #link skips the opening');
+assert.ok(shared.classes.has('intro-cover'), 'a shared #link skips the opening');
 assert.equal(shared.session['teacafe-intro-session-version'], VERSION, 'and the rest of that tab stays skipped');
 assert.ok(runGate({ local: { 'teacafe-theme': 'night' } }).classes.has('theme-night'), 'night applies beyond the home page');
 // Player scroll, live status fallbacks, footer seal back to top.

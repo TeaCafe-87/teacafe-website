@@ -108,14 +108,13 @@
       ready[key] = true;
       const n = Object.values(ready).filter(Boolean).length;
       window.teaIntro.progress(n / 3);
-      if (n === 3) setTimeout(() => window.teaIntro.go(), 450); // let the ring visibly close first
+      if (n === 3) window.teaIntro.go();
     };
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => tick('fonts'));
     if (!poster || (poster.complete && poster.naturalWidth)) tick('poster');
     else { poster.addEventListener('load', () => tick('poster'), { once: true }); poster.addEventListener('error', () => tick('poster'), { once: true }); }
-    if (video.readyState >= 2) tick('film');
+    if (reduced() || video.readyState >= 2) tick('film');   // reduced motion shows the poster only
     else { video.addEventListener('loadeddata', () => tick('film'), { once: true }); video.addEventListener('error', () => tick('film'), { once: true }); }
-    window.teaIntro.progress(0.08);
   }
   if (fluidCanvas && window.TeaInkFluid) {
     fluid = window.TeaInkFluid.attach(fluidCanvas, {
