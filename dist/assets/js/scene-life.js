@@ -5,14 +5,17 @@
  *   <div data-life="board"><img day><img class="is-night"></div>
  *
  * Places are in pixels of a 1600-wide copy of the picture, y down. A redrawn picture needs new places here.
- * hang / grow: [x, y of the fixed end, half width, length, softness (1 = a lantern or a reed)]
+ * hang (swings whole) / cloth (its lower edge moves) / grow: [x, y of the fixed end, half width, length, softness up to 1]
+ * still: outlines of posts and other hard things beside them, which never bend
  * water: outline of the water; lamps: [x, y, radius]; fog: true */
 (() => {
   'use strict';
   const PLACES = {
     board: {
-      hang: [[1508, 158, 38, 122, 1], [1240, 192, 34, 80, .3], [1313, 187, 34, 84, .3], [1392, 183, 38, 108, .35], [1265, 281, 40, 56, .25]],
+      hang: [[1508, 158, 60, 122, 1]],
+      cloth: [[1240, 192, 38, 80, .3], [1313, 187, 38, 84, .3], [1392, 183, 46, 108, .3], [1265, 281, 46, 56, .3]],
       grow: [[1530, 410, 48, 100, .8], [1112, 410, 48, 68, .8], [160, 338, 100, 60, .5], [515, 400, 45, 40, .7]],
+      still: [[1447, 135, 1475, 135, 1475, 405, 1447, 405], [1178, 165, 1203, 165, 1203, 400, 1178, 400]],
       lamps: [[1508, 208, 80]],
     },
     pavilion: {
@@ -22,11 +25,14 @@
     },
     corridor: {
       grow: [[1240, 600, 88, 165, .45], [1088, 425, 55, 84, .6], [1158, 468, 52, 92, .4], [1120, 345, 34, 58, .6], [1010, 620, 50, 34, .8]],
+      still: [[1130, 345, 1180, 295, 1260, 240, 1600, 0, 1600, 624, 1343, 624, 1318, 580, 1280, 536, 1336, 530, 1338, 440, 1268, 440,
+        1266, 444, 1250, 440, 1250, 412, 1229, 412, 1214, 403, 1207, 392, 1197, 388, 1186, 376, 1140, 372, 1130, 350]],
       lamps: [[1470, 286, 90], [1307, 309, 60], [1238, 323, 44]],
       water: [0, 462, 940, 462, 1000, 482, 1100, 508, 1050, 552, 940, 624, 0, 624],
     },
     cottage: {
       grow: [[60, 392, 48, 100, .9], [225, 400, 44, 52, .9], [1428, 366, 40, 66, .7], [690, 372, 46, 44, .8], [385, 398, 34, 30, .9]],
+      still: [[86, 327, 152, 327, 152, 395, 86, 395], [147, 360, 187, 360, 187, 398, 147, 398], [1000, 60, 1408, 60, 1408, 345, 1000, 345]],
       lamps: [[1206, 233, 90], [1346, 230, 80], [1148, 260, 70]],
     },
     hut: {
@@ -35,16 +41,19 @@
       lamps: [[1280, 220, 80]],
     },
     stall: {
-      hang: [[1178, 128, 54, 126, .6]],
+      cloth: [[1150, 122, 104, 132, .6]],
       grow: [[125, 406, 104, 138, .6], [313, 393, 58, 86, .7], [423, 418, 48, 62, .8], [820, 294, 260, 52, .3], [960, 212, 165, 48, .2]],
+      still: [[1232, 143, 1251, 143, 1245, 264, 1226, 264], [1103, 100, 1119, 100, 1119, 140, 1106, 166, 1103, 166], [1103, 226, 1122, 210, 1122, 280, 1103, 280]],
       lamps: [[1290, 183, 80]],
     },
     desk: {
       grow: [[1480, 300, 108, 245, .35], [80, 335, 42, 65, .9], [268, 338, 38, 52, .9], [985, 338, 40, 42, .8]],
+      still: [[1000, 200, 1408, 200, 1408, 300, 1452, 300, 1452, 330, 1000, 330]],
       lamps: [[1054, 293, 80]],
     },
     path: {
       grow: [[150, 440, 132, 152, .6], [1430, 330, 152, 290, .3], [1168, 424, 38, 72, .7], [345, 453, 40, 45, .9], [700, 490, 42, 32, .9], [1448, 408, 52, 40, .9]],
+      still: [[1092, 140, 1137, 140, 1137, 415, 1092, 415]],
       lamps: [[1200, 249, 80]], fog: true,
     },
   };
@@ -53,20 +62,27 @@
 in vec2 aPos; out vec2 vUv; void main(){ vUv = vec2(aPos.x, -aPos.y) * .5 + .5; gl_Position = vec4(aPos, 0., 1.); }`;
   const FRAG = `#version 300 es
 precision highp float; in vec2 vUv; out vec4 o;
-uniform sampler2D uDay, uNight, uWater, uClear; uniform vec4 uCover; uniform vec2 uSize; uniform float uDark, uFog, uTime;
+uniform sampler2D uDay, uNight, uGround, uClear; uniform vec4 uCover; uniform vec2 uSize; uniform float uDark, uFog, uTime;
 uniform vec4 uSway[${SWAYS}]; uniform float uBend[${SWAYS}]; uniform vec4 uRing[${RINGS}], uLamp[${LAMPS}];
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y); }
 void main(){
   vec2 uv = vUv * uCover.xy + uCover.zw, p = uv * uSize, off = vec2(0.);
-  for (int i = 0; i < ${SWAYS}; i++) {               // sway: xy fixed end, z half width, w length (+ hangs, - grows)
+  for (int i = 0; i < ${SWAYS}; i++) {               // sway: xy fixed end, z half width (- cloth), w length (+ hangs, - grows)
     vec4 s = uSway[i]; if (s.z == 0.) continue;
     vec2 d = p - s.xy; float len = abs(s.w), t = d.y * sign(s.w) / len;
-    float k = smoothstep(1., s.w > 0. ? .86 : .72, abs(d.x) / s.z) * smoothstep(0., .12, t) * smoothstep(1.12, .94, t);
-    off += k * uBend[i] * (s.w > 0. ? vec2(-d.y, d.x) : vec2(-t * t * len, 0.));
+    float k = smoothstep(1., s.w > 0. ? .86 : .72, abs(d.x / s.z)) * smoothstep(0., .12, t) * smoothstep(1.12, .94, t);
+    off += k * uBend[i] * (s.w > 0. && s.z > 0. ? vec2(-d.y, d.x) : vec2(-t * t * len, 0.));
   }
-  float ink = 0., wet = texture(uWater, uv).r;
+  // A post keeps its place, and nothing beside it borrows its picture.
+  off *= 1. - texture(uGround, uv).g;
+  if (texture(uGround, (p - off) / uSize).g > .5) {    // stop at the post's edge: the paper beside it stretches
+    float near = 0., far = 1.;
+    for (int i = 0; i < 6; i++) { float mid = (near + far) * .5; if (texture(uGround, (p - off * mid) / uSize).g > .5) far = mid; else near = mid; }
+    off *= near;
+  }
+  float ink = 0., wet = texture(uGround, uv).r;
   if (wet > 0.) for (int i = 0; i < ${RINGS}; i++) {   // ring: xy centre, z age in seconds, w strength
     vec4 r = uRing[i]; if (r.w <= 0.) continue;
     vec2 d = (p - r.xy) * vec2(1., 3.6); float l = length(d), x = (l - r.z * 78.) / (9. + r.z * 7.);
@@ -93,8 +109,12 @@ void main(){
   function bring(scene, place) {
     const [day, dark] = scene.querySelectorAll('img'), canvas = document.createElement('canvas');
     const H = W * day.getAttribute('height') / day.getAttribute('width');
-    const sways = [...(place.hang || []).map((s) => [...s, 1]), ...(place.grow || []).map((s) => [...s, -1])]
-      .map(([x, y, half, len, soft, dir]) => ({ x, y, half, len, soft, dir, bend: 0, speed: 0 }));
+    const sways = [...(place.hang || []).map((s) => [...s, 1, 0]), ...(place.cloth || []).map((s) => [...s, 1, .14]), ...(place.grow || []).map((s) => [...s, -1, .28])]
+      .map(([x, y, half, len, soft, dir, edge]) => {
+        const pull = 2600 / (len + 30);
+        // The edge of a place (that share of its half width) must be wider than the farthest bend, or the picture tears there.
+        return { x, y, half, len, dir, edge, pull, soft: edge ? Math.min(soft, .85 * edge * half * Math.sqrt(pull) / len) : soft, bend: 0, speed: 0 };
+      });
     const lamps = (place.lamps || []).map(([x, y, r]) => ({ x, y, r, lit: 0, to: 0 })), rings = [];
     let gl, u, dead = false, raf = 0, before = 0, time = 0, last = null, lastRing = null, seen = false, view = null;
     // Fog: a small picture of where it has been brushed away. It closes again by itself.
@@ -128,20 +148,22 @@ void main(){
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0);
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      const water = document.createElement('canvas'), pen = water.getContext('2d');
-      water.width = 400; water.height = Math.round(400 * H / W);
-      pen.fillRect(0, 0, water.width, water.height);
-      if (place.water) {
-        pen.fillStyle = '#fff'; pen.scale(400 / W, 400 / W); pen.beginPath();
-        for (let i = 0; i < place.water.length; i += 2) pen.lineTo(place.water[i], place.water[i + 1]);
+      // Red: water. Green: what stays still.
+      const ground = document.createElement('canvas'), pen = ground.getContext('2d');
+      ground.width = 800; ground.height = Math.round(800 * H / W);
+      pen.fillRect(0, 0, ground.width, ground.height);
+      pen.globalCompositeOperation = 'lighter'; pen.scale(800 / W, 800 / W);
+      for (const [colour, outlines] of [['#f00', place.water ? [place.water] : []], ['#0f0', place.still || []]]) for (const outline of outlines) {
+        pen.fillStyle = colour; pen.beginPath();
+        for (let i = 0; i < outline.length; i += 2) pen.lineTo(outline[i], outline[i + 1]);
         pen.fill();
       }
-      [day, dark, water, clear].forEach(texture);
-      ['uDay', 'uNight', 'uWater', 'uClear'].forEach((name, i) => gl.uniform1i(u(name), i));
+      [day, dark, ground, clear].forEach(texture);
+      ['uDay', 'uNight', 'uGround', 'uClear'].forEach((name, i) => gl.uniform1i(u(name), i));
       gl.uniform2f(u('uSize'), W, H);
       gl.uniform1f(u('uFog'), place.fog ? 1 : 0);
       const names = ['uCover', 'uDark', 'uTime', 'uSway', 'uBend', 'uRing', 'uLamp'], at = Object.fromEntries(names.map((name) => [name, u(name)]));
-      gl.uniform4fv(at.uSway, pack(sways, SWAYS, (s) => [s.x, s.y, s.half, s.len * s.dir]));
+      gl.uniform4fv(at.uSway, pack(sways, SWAYS, (s) => [s.x, s.y, s.edge === .14 ? -s.half : s.half, s.len * s.dir]));
       u = at;
       canvas.addEventListener('webglcontextlost', () => { dead = true; cancelAnimationFrame(raf); canvas.remove(); });
       scene.append(canvas);
@@ -185,8 +207,7 @@ void main(){
       const dt = Math.min((now - before) / 1000, 1 / 30); before = now; time += dt;
       let moving = false;
       for (const s of sways) {             // a damped spring: long things swing slower
-        const pull = 2600 / (s.len + 30);
-        s.speed += (-pull * s.bend - (s.dir > 0 ? 1.1 : 1.9) * s.speed) * dt;
+        s.speed += (-s.pull * s.bend - (s.dir > 0 ? 1.1 : 1.9) * s.speed) * dt;
         s.bend += s.speed * dt;
         if (Math.abs(s.bend) + Math.abs(s.speed) * .2 > .002) moving = true; else s.bend = s.speed = 0;
       }
@@ -207,7 +228,7 @@ void main(){
       if (!place.fog && !lamps.some((l) => l.to)) canvas.classList.remove('is-alive');
     }
 
-    const kick = (s, power) => { s.speed = Math.max(-1.5, Math.min(1.5, s.speed + power * s.soft)); };
+    const kick = (s, power) => { s.speed = Math.max(-s.soft, Math.min(s.soft, s.speed + power * s.soft)); };
     function ring(x, y, power) {
       if (!place.water || rings.length >= RINGS || !wet(x, y)) return false;
       rings.push({ x, y, age: 0, power });
