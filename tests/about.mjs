@@ -18,7 +18,7 @@ for (const li of stops) assert.match(li, /tabindex="0"|class="is-ahead"/);
 assert.match(stops.at(-1), /is-ahead/, 'the line ends open');
 
 // Pictures and skins that are named are really there; a skin is a 64x64 PNG.
-for (const [, path] of html.matchAll(/data-(?:day|night)="\/([^"]+)"/g)) assert.ok(existsSync(file(path)), path);
+for (const film of ['day', 'night', 'day-portrait', 'night-portrait']) for (const part of ['.mp4', ...[0, 1, 2, 3].flatMap((i) => [`-${i}.mp4`, `-${i}.jpg`])]) assert.ok(existsSync(file(`assets/video/about/${film}${part}`)), film + part);
 for (const [, path] of html.matchAll(/data-skin="\/([^"]+)"/g)) {
   const png = readFileSync(file(path));
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [64, 64], path);
@@ -28,8 +28,9 @@ for (const [, path] of html.matchAll(/data-skin="\/([^"]+)"/g)) {
 assert.ok(html.indexOf('journey-nav.js') > 0 && html.indexOf('journey-nav.js') < html.indexOf('/js/about.js'));
 assert.match(js, /TeaJourneyNav/);
 
-// Every painting the camera is sent to is in the page.
-for (const name of new Set([...js.matchAll(/\['(\w+)', \.\d/g)].map((m) => m[1]))) assert.ok(html.includes(`data-plate="${name}"`), `no painting called ${name}`);
+// The film stops where the page thinks it does.
+const seconds = (text, name) => text.match(new RegExp(`${name} = \\[([\\d, ]+)\\]`))[1];
+assert.equal(seconds(js, 'STOPS'), seconds(readFileSync(new URL('../tools/about-video/scenes.py', import.meta.url), 'utf8'), 'STOPS'));
 
 // Less motion gets plain sections, and the page can be found.
 assert.match(js, /prefers-reduced-motion: reduce/);

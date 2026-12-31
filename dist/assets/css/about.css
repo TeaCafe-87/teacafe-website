@@ -1,20 +1,21 @@
-/* About page: three paintings of one valley, walked through by scrolling (about.js).
-   Title -> timeline -> the team -> the whole valley. about.js adds .is-scene when the scene fits;
+/* About page: one background film moved by scrolling (about.js).
+   Title -> timeline -> the team -> the last words. about.js adds .is-scene when the scene fits;
    without it (no JavaScript, less motion, large text, very low windows) the page is plain sections with
-   an upright timeline, over the still painting. */
+   an upright timeline, over a still. */
 /* The paper of this painting, so the topbar and the mist melt into it. */
 body.about-page { --tc-paper: #fdefe0; }
 body.about-page.theme-night { --tc-paper: #1b2538; }
 .about { position: relative; z-index: 0; min-height: 0; overflow-x: clip; }
 .about-view { position: fixed; z-index: -1; inset: 0; overflow: hidden; background: var(--tc-paper); }
-.about-plate, .about-view canvas { position: absolute; left: 0; top: 0; }
-.about-plate { transform-origin: 0 0; will-change: transform; }
-.about-veil { position: absolute; z-index: 2; inset: 0; opacity: 0; background: var(--tc-paper); }
-.about-plate img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
-.about-view canvas { z-index: 3; width: 100%; height: 100%; pointer-events: none; }
-.about-plate .is-night { opacity: 0; visibility: hidden; } /* hidden too: six large pictures are a lot for a phone */
-.theme-night .about-plate .is-night { opacity: 1; visibility: inherit; }
-html[data-theme-fade] .about-plate .is-night { transition: opacity .8s ease, visibility .8s; }
+.about-view > * { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.about-view > :is(img, video) { object-fit: cover; }
+.about-view video { opacity: 0; }
+.about-view.has-film [data-about-film] { opacity: 1; }
+.about-view [data-about-loop] { transition: opacity .2s linear; }
+.about-view [data-about-loop].is-on { opacity: 1; transition-duration: .5s; }
+.about-view [data-about-held] { transition: opacity .8s ease; }
+.about-view [data-about-held].is-leaving { opacity: 0; }
+.about:not(.is-scene) .about-view > :is(img, video) { filter: opacity(.45); }
 
 .about-page :is(h1, h2) { margin: 0; font-family: var(--tc-brush); font-weight: 400; letter-spacing: .06em; color: var(--tc-ink); }
 .about-page h1 { font-size: var(--fs-page); line-height: 1.15; }
