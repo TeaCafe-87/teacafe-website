@@ -1,5 +1,7 @@
 (() => {
   'use strict';
+  const { button, skeleton } = window.TeaUI; // ui.js
+  const { row, stateOf, when } = window.TeaAdmin; // admin.js
   const kinds = ['news', 'wiki', 'pass'];
   const labels = { news: '公告', wiki: 'Wiki 條目', pass: '通行證季節' };
   const statusLabels = { draft: '草稿', published: '公開', hidden: '隱藏' };
@@ -34,43 +36,34 @@
     form.elements.title.focus({ preventScroll: true });
   }
   function render(type, items) {
-    const list = lists[type];
-    list.replaceChildren();
-    if (!items.length) {
-      const empty = document.createElement('p'); empty.textContent = `目前沒有${labels[type]}。`;
-      list.append(empty); return;
-    }
-    for (const item of items) {
-      const row = document.createElement('article'); row.className = 'admin-content-row';
-      const description = document.createElement('div');
-      const title = document.createElement('strong'); title.textContent = item.title;
-      const detail = document.createElement('small');
-      detail.textContent = type === 'wiki' ? `${item.section} · ${statusLabels[item.status] || item.status}` : type === 'pass' ? `${item.active ? '已啟用' : '未啟用'} · 最高 ${item.max_level} 級` : newsDetail(item);
-      description.append(title, detail);
-      const button = document.createElement('button'); button.className = 'mc-button'; button.type = 'button'; button.textContent = '編輯';
-      button.addEventListener('click', () => edit(type, item));
-      row.append(description, button); list.append(row);
-    }
+    lists[type].replaceChildren(...items.map(item => row(item.title, factsOf[type](item), button('mc-button secondary', '編輯', () => edit(type, item)))));
   }
+  const statusOf = item => stateOf(statusLabels[item.status] || item.status, item.status === 'published' ? 'is-ok' : '');
+  const sectionOf = value => forms.wiki.querySelector(`[name="section"] [value="${CSS.escape(value)}"]`)?.textContent || value;
+  const factsOf = {
+    news: newsFacts,
+    wiki: item => [statusOf(item), sectionOf(item.section)],
+    pass: item => [item.active ? stateOf('已啟用', 'is-ok') : stateOf('未啟用'), `最高 ${item.max_level} 級`]
+  };
   const newsCategories = { important: '重要公告', update: '版本更新', maintenance: '維護通知', event: '活動', issue: '已知問題', devlog: '開發日誌' };
-  function newsDetail(item) {
+  function newsFacts(item) {
     const scheduled = item.status === 'published' && Date.parse(item.published_at) > Date.now();
-    const when = new Date(item.published_at).toLocaleString('zh-TW', { dateStyle: 'short', timeStyle: 'short' });
-    return [newsCategories[item.category] || item.category, scheduled ? `排程 ${when}` : `${statusLabels[item.status] || item.status} · ${when}`, item.discord_synced_at ? '已同步 Discord' : ''].filter(Boolean).join(' · ');
+    return [scheduled ? stateOf('排程', 'is-waiting') : statusOf(item), newsCategories[item.category] || item.category, when(item.published_at), item.discord_synced_at ? '已同步 Discord' : ''];
   }
   const discordMessages = { sent: '，並已同步到 Discord', failed: '，但 Discord 同步失敗，可以稍後再勾選同步重試', not_configured: '，但 Discord Webhook 還沒設定，沒有同步', scheduled: '。排程中的公告不會同步，請在公開後再存一次並勾選同步' };
   async function load(type) {
-    messages[type].textContent = '讀取中…';
+    if (!lists[type].children.length) messages[type].replaceChildren(skeleton.rows(2));
     try {
       const response = await fetch(`/api/admin/content?type=${type}`, { cache: 'no-store' });
       if (!response.ok) throw new Error();
       const data = await response.json();
-      render(type, Array.isArray(data.items) ? data.items : []);
+      const items = Array.isArray(data.items) ? data.items : [];
+      render(type, items);
       if (type === 'news' && !data.discord_ready) {
         forms.news.elements.sync_discord.disabled = true;
         forms.news.querySelector('[data-news-discord-note]').textContent = '尚未設定 Discord Webhook（Cloudflare 環境變數 DISCORD_NEWS_WEBHOOK）。';
       }
-      messages[type].textContent = '';
+      messages[type].textContent = items.length ? '' : `目前沒有${labels[type]}。`;
     } catch { messages[type].textContent = `${labels[type]}無法讀取，請稍後重新整理。`; }
   }
   for (const type of kinds) {
