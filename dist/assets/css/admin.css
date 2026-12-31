@@ -1,9 +1,9 @@
 /* /admin (markup: admin.html, admin*.js): a menu on the left, one section on the right, as in the resident centre.
    Search, filters, facts, pictures and dialogs come from community.css (.cm-page); here is what only this page has. */
-.admin-page .page.page > .adm { display: block; max-width: calc(1240px + 2 * var(--tc-gutter)); min-height: 60svh; }
+.admin-page .page.page > .adm.section { display: block; max-width: calc(1240px + 2 * var(--tc-gutter)); min-height: 60svh; }
 .admin-page .adm-gate { padding-top: var(--sp-6); border-top: 2px solid var(--tc-ink); }
 .admin-page .adm-gate .cm-message { padding-top: 0; border: 0; }
-.admin-page .adm-desk { display: grid; grid-template-columns: clamp(180px, 18vw, 240px) minmax(0, 1fr); align-items: start; }
+.admin-page .adm-desk { display: grid; grid-template-columns: max(clamp(180px, 18vw, 240px), 8.6 * var(--fs-base)) minmax(0, 1fr); align-items: start; }
 
 /* ---------- Menu ---------- */
 .admin-page .adm-nav { position: sticky; top: min(calc(var(--tc-topbar) + var(--sp-3)), calc(100svh - var(--h, 0px))); }
@@ -81,8 +81,9 @@
 /* A form beside the list it fills. */
 .admin-page .adm-split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--sp-7); align-items: start; padding-top: var(--sp-2); }
 
-.admin-page .adm-switch { display: grid; grid-template-columns: 8em auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-3) var(--sp-5); padding: var(--sp-4) 0; border-top: 1px solid var(--tc-line); }
-.admin-page .adm-switch b { color: var(--tc-ink); font: 600 var(--fs-base) / 1.5 var(--tc-sans); }
+.admin-page .adm-switch { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-5); padding: var(--sp-4) 0; border-top: 1px solid var(--tc-line); }
+.admin-page .adm-switch b { flex: 0 0 8em; color: var(--tc-ink); font: 600 var(--fs-base) / 1.5 var(--tc-sans); }
+.admin-page .adm-switch input[type] { flex: 1 1 6em; width: auto; }
 .admin-page .adm-switch .prm-switch { border-color: transparent; background: color-mix(in srgb, var(--tc-ink) 26%, var(--tc-paper)); }
 .admin-page .adm-switch .prm-switch[aria-checked="true"] { background: var(--tc-green); }
 .admin-page .adm-switch .prm-knob { background: var(--tc-paper); }
@@ -134,7 +135,12 @@
 .admin-page .section-manage-item strong { color: var(--tc-ink); font-weight: 600; }
 .admin-page .section-manage-item p { margin: var(--sp-1) 0 0; color: var(--tc-body); font: 400 var(--fs-base) / 1.7 var(--tc-sans); overflow-wrap: anywhere; }
 
-@media (max-width: 1100px) { .admin-page .adm-split { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); } }
+@media (max-width: 1100px) {
+  .admin-page .adm-split { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+  .admin-page .adm-switch { column-gap: var(--sp-3); }
+  .admin-page .adm-switch b { flex: 1 0 calc(100% - 46px - var(--sp-3)); }
+  .admin-page .adm-switch input[type] { flex-basis: 8em; }
+}
 @media (max-width: 960px) {
   .admin-page .copy-editor-layout { grid-template-columns: minmax(0, 1fr); }
   .admin-page .copy-block-panel { position: static; max-height: 340px; }
@@ -156,9 +162,8 @@
   .admin-page .adm-row-main { flex-basis: 11em; }
   .admin-page .adm-row > .mc-button { margin-left: auto; }
   .admin-page .adm-files .cm-zoom { width: calc(50% - var(--sp-3) / 2); }
-  .admin-page .adm-switch { display: flex; flex-wrap: wrap; column-gap: var(--sp-3); }
-  .admin-page .adm-switch b { flex: 1 0 calc(100% - 46px - var(--sp-3)); }
-  .admin-page .adm-switch input { flex: 1 1 8em; width: auto; }
   .admin-page .adm-photos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9em), 1fr)); }
+  .admin-page .adm-photo-actions { justify-content: space-between; margin-inline: -4px; }
+  .admin-page .adm-photo-actions .cm-action { min-width: 0; padding: 0 4px; }
 }
 @media (pointer: coarse) { .admin-page .adm-menu .ink-link { min-height: 44px; } }
