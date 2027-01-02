@@ -56,11 +56,11 @@ body.about-page.theme-night { --tc-paper: #1b2538; }
 .sk-body, .sk-head, .sk-box, .sk-face { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
 .sk-body { left: 50%; top: calc(var(--u) * 8.5); }
 .sk-face { background: var(--skin) 0 0 / calc(var(--u) * 64) calc(var(--u) * 64) no-repeat; image-rendering: pixelated; -webkit-backface-visibility: hidden; backface-visibility: hidden; transform-style: flat; }
-.sk-top { filter: brightness(1.05); } .sk-right { filter: brightness(.82); } .sk-left, .sk-back { filter: brightness(.66); } .sk-bottom { filter: brightness(.5); }
+.sk-right { background-image: var(--skin-side); } .sk-left, .sk-back { background-image: var(--skin-far); } .sk-bottom { background-image: var(--skin-under); }
 .skin::after { content: ""; position: absolute; left: 8%; right: 0; bottom: calc(var(--u) * -1.1); height: calc(var(--u) * 2.6); border-radius: 50%; background: radial-gradient(closest-side, rgb(30 26 20 / 42%), transparent); z-index: -1; }
 /* Arms hang from the shoulder: they sway a little, and the right one waves when the figure comes into view. */
-.sk-arm { position: absolute; left: 0; top: 0; transform-style: preserve-3d; animation: sk-sway 4.6s ease-in-out infinite alternate; }
-.sk-arm-left { animation-direction: alternate-reverse; }
+.sk-arm { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+.is-waving .sk-arm-left { animation: sk-sway 4.6s ease-in-out infinite alternate-reverse; }
 .is-waving .sk-arm-right { animation: sk-wave 2.4s ease-in-out .5s both; }
 @keyframes sk-sway { from { transform: rotateX(-7deg) rotateZ(-1deg); } to { transform: rotateX(7deg) rotateZ(1deg); } }
 @keyframes sk-wave { 0%, 100% { transform: rotateX(0) rotateZ(0); } 22%, 50%, 78% { transform: rotateZ(158deg); } 36%, 64% { transform: rotateZ(128deg); } }
