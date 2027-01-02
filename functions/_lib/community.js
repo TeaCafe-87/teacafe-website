@@ -1,3 +1,4 @@
+import { pageOf } from './head.js';
 import { notify } from './notify.js';
 import { getSessionUser } from './session.js';
 
@@ -115,6 +116,15 @@ export function publicPost(row, media = []) {
     media
   };
 }
+
+// /forum/<id> and /gallery/<id>: that list's page with the post's own head.
+export const postPage = (kind, context) => pageOf(kind, context, async () => {
+  const { env, params: { id } } = context;
+  const post = await env.DB.prepare("SELECT title,body FROM community_posts WHERE id=? AND kind=? AND status='published'").bind(id, kind).first();
+  if (!post) return null;
+  const [cover] = (await mediaOf(env, [id]))[id];
+  return { title: post.title, text: post.body || '', path: `/${kind}/${encodeURIComponent(id)}`, image: cover && (cover.thumb_url || (cover.type.startsWith('image/') ? cover.url : null)) };
+});
 
 export async function findPublishedPost(env, id) {
   return env.DB.prepare("SELECT id FROM community_posts WHERE id = ? AND status = 'published' LIMIT 1").bind(id).first();

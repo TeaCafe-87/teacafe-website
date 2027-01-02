@@ -53,8 +53,8 @@ html[data-theme-fade] .cm-page .cm-scene .is-night { transition: opacity .8s eas
 .cm-page .cm-play { position: absolute; inset: 0; display: grid; place-items: center; }
 .cm-page .cm-play .icon { width: 44px; height: 44px; padding: 10px; border-radius: 50%; background: rgb(28 32 38 / 62%); color: #fff; }
 
-/* ---------- Photo wall: rows of equal height that keep each picture's own shape ---------- */
-.cm-page .cm-wall { --h: clamp(190px, 21vw, 330px); display: flex; flex-wrap: wrap; gap: var(--sp-6) var(--sp-4); }
+/* ---------- Photo wall: rows of equal height that keep each picture's own shape; three screenshots (16:9) fit one row on a computer ---------- */
+.cm-page .cm-wall { --h: clamp(150px, 16vw, 305px); display: flex; flex-wrap: wrap; gap: var(--sp-6) var(--sp-4); }
 .cm-page .cm-wall::after { content: ""; flex: 1e6 1 0; } /* the last row keeps its size instead of stretching */
 .cm-page .cm-photo { flex: calc(var(--r) * 100) 1 calc(var(--r) * var(--h)); min-width: min(100%, 150px); max-width: 100%; color: var(--tc-ink); text-decoration: none; }
 .cm-page .cm-photo .cm-frame { aspect-ratio: var(--r); outline: 1px solid var(--tc-line); outline-offset: -1px; }
@@ -168,6 +168,7 @@ dialog.cm-lightbox[open] { animation: none; }
   .cm-page .cm-filter { column-gap: var(--sp-5); }
   .cm-page .cm-search { flex-basis: 100%; }
   .cm-page .cm-row { gap: var(--sp-4); }
+  .cm-page :is(.cm-row-main, .rs-post-main) .cm-meta { column-gap: var(--sp-3); }
   .cm-page .cm-row h2 { font-size: var(--fs-base); }
   .cm-page .cm-row .cm-frame { width: 92px; height: 69px; }
   .cm-page .cm-post-forum { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); padding-top: var(--sp-5); }
