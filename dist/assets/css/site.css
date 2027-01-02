@@ -6,59 +6,32 @@
 /* TeaCafe v10: restrained, smooth Minecraft-style motion */
 :root{--motion-fast:140ms;--motion-normal:260ms;--motion-slow:420ms;--ease-ui:cubic-bezier(.2,.72,.24,1)}
 
-.mc-button,.discord-button,.gallery-arrow{transition:transform var(--motion-fast) var(--ease-ui),filter var(--motion-fast) ease,background-color var(--motion-fast) ease,box-shadow var(--motion-fast) ease}
-.mc-button:hover,.discord-button:hover,.gallery-arrow:hover{filter:brightness(1.07)}
-.mc-button:active,.discord-button:active,.gallery-arrow:active{transform:translate3d(0,2px,0)}
-.home-link{transition:transform var(--motion-normal) var(--ease-ui),background-color var(--motion-normal) ease,box-shadow var(--motion-normal) var(--ease-ui)}
-.home-link:hover,.home-link:focus-visible{transform:translate3d(0,-4px,0);box-shadow:inset 3px 3px #fff,inset -4px -4px #b6b8aa,10px 12px rgba(35,39,32,.14)}
+.mc-button{transition:transform var(--motion-fast) var(--ease-ui),filter var(--motion-fast) ease,background-color var(--motion-fast) ease,box-shadow var(--motion-fast) ease}
+.mc-button:hover{filter:brightness(1.07)}
+.mc-button:active{transform:translate3d(0,2px,0)}
 .toast{transition:translate var(--motion-normal) var(--ease-ui),opacity var(--motion-fast) ease}
 dialog[open]{animation:mc-menu-in var(--motion-fast) var(--ease-ui)}
 @keyframes mc-menu-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-.gallery-progress i{transition:width var(--motion-normal) var(--ease-ui)}
 html[data-motion="reduced"] *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}.home-hero-video{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 /* v12 motion pass */
 :root{--motion-fast:150ms;--motion-normal:240ms;--ease-ui:cubic-bezier(.2,.75,.25,1)}
-
-.home-link{transition:transform 220ms var(--ease-ui),background-color 180ms ease,box-shadow 220ms var(--ease-ui)}
-.home-link:hover,.home-link:focus-visible{transform:translateY(-3px)}
-.mc-button,.discord-button,.gallery-arrow{transition:transform 140ms var(--ease-ui),filter 140ms ease,background-color 140ms ease,box-shadow 140ms ease}
+.mc-button{transition:transform 140ms var(--ease-ui),filter 140ms ease,background-color 140ms ease,box-shadow 140ms ease}
 
 /* ===== polish.css ===== */
 @font-face{font-family:"Z Labs Pixel";src:url('/assets/fonts/zlabs-pixel-hc.woff2') format('woff2');font-display:swap}
 :root{--type-category-title:18px;--type-category-link:15px}
 html[data-text-size="large"]{--type-category-title:20px;--type-category-link:17px}
-
-.sidebar h3,.community-topics h2{font-family:inherit;font-size:var(--type-category-title);line-height:1.35;font-weight:900}
-.sidebar h3{padding:7px 10px 13px}
-.sidebar a,.community-topics nav button{font-size:var(--type-category-link);font-weight:800;line-height:1.45}
-
-.official-profile-link{display:inline-block;margin:0 0 18px}
 html[data-font-style="pixel"]{--pixel:"Z Labs Pixel",monospace}
 html[data-font-style="pixel"] :is(body,button,input,textarea,select,h1,h2,h3,h4,p,li,td,th,small,label,a,span,b,strong,time,code,kbd){font-family:"Z Labs Pixel",monospace!important}
 html[data-font-style="pixel"] :is(input,textarea,select){line-height:1.65}
-.post-head{align-items:flex-start}
-.post-head-main{min-width:0;flex:1;display:grid;gap:7px}
-.post-head-main .post-byline{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
-.post-head-main .post-byline :is(strong,small){white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
-.post-title{margin:0;font-size:clamp(20px,2vw,25px);line-height:1.4;overflow-wrap:anywhere}
-.post-category{margin-top:5px;white-space:nowrap}
-.post-media-zoom{display:block;width:100%;padding:0;background:transparent;border:0;cursor:zoom-in}
-.post-media-zoom:focus-visible{outline:4px solid #e5d374;outline-offset:-5px}
-.community-lightbox{width:min(1100px,calc(100vw - 24px));height:min(92dvh,950px);max-height:none;overflow:hidden;padding:46px 12px 12px;background:#171c16;border:4px solid #8d9b82;box-shadow:0 20px 70px rgba(0,0,0,.55)}
-.community-lightbox::backdrop{background:rgba(7,11,8,.88)}
-.community-lightbox-image{display:block;width:100%;height:100%;object-fit:contain;image-rendering:auto}
-.community-lightbox-close{position:absolute;right:8px;top:6px;width:36px;height:36px;border:2px solid #cbd6c1;background:#394536;color:#fff;font-size:28px;line-height:1}
 .mc-button[hidden]{display:none!important}
 
-.community-post,.wiki-card,.block-card{transition:transform 170ms cubic-bezier(.2,.75,.25,1),box-shadow 170ms ease,border-color 170ms ease}
-.community-post:hover,.wiki-card:hover,.block-card:hover{transform:translateY(-2px)}
-.community-topics nav button,.sidebar a{transition:background-color 150ms ease,color 150ms ease,transform 150ms cubic-bezier(.2,.75,.25,1)}
-
-@media(max-width:620px){.post-head{flex-wrap:wrap}.post-head-main{flex-basis:calc(100% - 58px)}.post-category{margin-left:54px;margin-top:0}.community-lightbox{height:90dvh}}
-@media(prefers-reduced-motion:reduce){.community-post,.wiki-card,.block-card,.community-topics nav button,.sidebar a{transition:none;transform:none!important}}
-html[data-motion="reduced"] :is(.community-post,.wiki-card,.block-card,.community-topics nav button,.sidebar a){transition:none;transform:none!important}
+.wiki-card{transition:transform 170ms cubic-bezier(.2,.75,.25,1),box-shadow 170ms ease,border-color 170ms ease}
+.wiki-card:hover{transform:translateY(-2px)}
+@media(prefers-reduced-motion:reduce){.wiki-card{transition:none;transform:none!important}}
+html[data-motion="reduced"] .wiki-card{transition:none;transform:none!important}
 
 /* Shared typography, category navigation, and page entrances. */
 html{--text-scale:1}
@@ -66,75 +39,32 @@ html[data-text-size="125"]{--text-scale:1.25}
 html[data-text-size="150"]{--text-scale:1.5}
 html[data-text-size="200"]{--text-scale:2}
 :root{--type-body:var(--fs-base);--type-small:var(--fs-sm);--type-label:var(--fs-md);--type-nav:var(--fs-base)}
-.sidebar h3,.community-topics h2{font-size:calc(18px * var(--text-scale))!important;line-height:1.4;margin:0 0 12px;padding:7px 10px 13px}
-.sidebar a,.community-topics nav button{font-size:calc(15px * var(--text-scale))!important;line-height:1.45;min-height:50px;padding:10px 13px;margin:5px 0}
-.community-topics{position:sticky;top:24px;background:#272b26;border:3px solid #111;box-shadow:inset 2px 2px #4e534d,inset -3px -3px #171916;padding:10px;color:#fff}
-.community-layout{width:100%;max-width:1200px;margin:auto;grid-template-columns:240px minmax(0,1fr);gap:28px;padding:35px 30px 80px;justify-content:stretch}
-.community-topics{margin-top:0;align-self:start}
-.community-topics nav{display:grid;gap:0}
-.community-topics nav button{width:100%;text-align:left;border:2px solid #222;background:#555852;color:#fff;box-shadow:inset 2px 2px #7c8078,inset -2px -2px #363834}
-
-.community-topic-note{font-size:var(--type-small);line-height:1.5}
-.rules-layout{grid-template-columns:240px minmax(0,1fr)}
-.rule-sidebar .sidebar-links{display:block}
-.rule-sidebar a{margin:5px 0}
 .rule-section{min-height:auto;padding:42px 0;scroll-margin-top:30px}
-.rule-content{padding:24px clamp(22px,4vw,58px)}
-.page-title-inner>h1,.home-hero-content>h1{animation:tea-title-reveal 1.25s cubic-bezier(.18,.7,.22,1) both}
-.home-hero-content>h1{animation-duration:2.2s}
+.page-title-inner>h1{animation:tea-title-reveal 1.25s cubic-bezier(.18,.7,.22,1) both}
 @keyframes tea-title-reveal{from{clip-path:inset(0 100% 0 0);opacity:.5}to{clip-path:inset(0 0 0 0);opacity:1}}
 .page-title-inner>p{animation:tea-copy-in 1.3s ease-out .65s both}
-.home-hero-content>.home-hero-tagline{animation:tea-copy-in 1.5s ease-out 1.7s both}
 @keyframes tea-copy-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 .mc-button.secondary{background:#e5e9da;color:#26402a;border-color:#355436;text-shadow:none;box-shadow:inset 2px 2px #fff,inset -3px -3px #9db097,0 3px #223423}
 .mc-button.secondary:hover{background:#cfe1c6}
-.wiki-guide-links{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 24px}.wiki-guide-links a{font-size:var(--type-body)}
-
-@media(max-width:1100px){.community-topics{position:static}.community-topics nav{display:flex;gap:6px;overflow-x:auto}.community-topics nav button{flex:0 0 auto;width:auto;white-space:nowrap}.rule-sidebar{position:static}.rule-sidebar .sidebar-links{display:flex;gap:6px;overflow-x:auto}.rule-sidebar h3{display:block}.rule-sidebar a{flex:0 0 auto;white-space:nowrap}.rules-layout{grid-template-columns:1fr}}
-@media(max-width:700px){.rule-content{padding:16px}.rule-section{padding:36px 0}}
-@media(prefers-reduced-motion:reduce){.page-title-inner>h1,.home-hero-content>h1,.page-title-inner>p,.home-hero-content>.home-hero-tagline{animation:none!important;clip-path:none;opacity:1;transform:none}}
-@media(max-width:1100px){.sidebar .sidebar-links,.rule-sidebar .sidebar-links,.community-topics nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;overflow:visible}.sidebar .sidebar-links a,.rule-sidebar .sidebar-links a,.community-topics nav button{width:100%;margin:0;white-space:normal;min-width:0}.community-layout{grid-template-columns:1fr}.community-topics{margin:0}}
-@media(max-width:620px){.sidebar .sidebar-links,.rule-sidebar .sidebar-links,.community-topics nav{grid-template-columns:1fr}}
+@media(max-width:700px){.rule-section{padding:36px 0}}
+@media(prefers-reduced-motion:reduce){.page-title-inner>h1, .page-title-inner>p{animation:none!important;clip-path:none;opacity:1;transform:none}}
 html[data-text-size] :is(body,p,li,td,th,label,input,textarea,select,button){font-size:var(--type-body)}
-html[data-text-size] :is(small,.crumb,.kicker,.community-topic-note,.compose-feedback){font-size:var(--type-small)}
-html[data-text-size] :is(.mc-button,.discord-button,.community-action,.community-toolbar input,.community-toolbar select){font-size:var(--type-body)}
-html[data-text-size] :is(.page-title h1,.home-hero-content h1){font-size:var(--type-h1)}
-html[data-text-size] .home-hero-content>h1{font-size:clamp(72px,min(calc(11vw * var(--text-scale)),22vw),calc(164px * var(--text-scale)))}
+html[data-text-size] small{font-size:var(--type-small)}
+html[data-text-size] .mc-button{font-size:var(--type-body)}
+html[data-text-size] .page-title h1{font-size:var(--type-h1)}
 html[data-text-size] :is(.content-panel h2,.rule-section h2,.section-head h2){font-size:var(--type-h2)}
-html[data-text-size] :is(.content-panel h3,.post-title,.community-post h3,.block-card h3){font-size:var(--type-h3)}
+html[data-text-size] .content-panel h3{font-size:var(--type-h3)}
 
 /* ===== site-refresh.css ===== */
-html[data-text-size] .home-video-hero .home-hero-content>h1{font-size:clamp(64px,10vw,150px)}
-html[data-text-size] .home-video-hero .home-hero-tagline{font-size:clamp(17px,2vw,30px);animation:tea-copy-in 2.25s ease-out .95s both}
-html .home-hero-content>h1{animation-duration:3.2s}
-html :is(.page-title-inner>h1){animation-duration:2.1s}
-html :is(.page-title-inner>p){animation-duration:1.45s;animation-delay:.65s}
-.home-hero-fallback{background-size:100% 120%;animation:tea-hero-drift 18s ease-in-out infinite alternate}
-@keyframes tea-hero-drift{from{background-position:center top}to{background-position:center bottom}}
+html .page-title-inner>h1{animation-duration:2.1s}
+html .page-title-inner>p{animation-duration:1.45s;animation-delay:.65s}
 
 /* Rules, Wiki, and forum share one quiet text index (tokens in site-ui.css). */
 :root{--index-width:clamp(280px,23vw,330px)}
-.content-layout,.community-layout{width:100%;grid-template-columns:var(--index-width) minmax(0,1fr);max-width:none;margin-inline:auto;gap:clamp(24px,3vw,48px);padding-left:var(--screen-pad,3vw);padding-right:var(--screen-pad,3vw)}
-/* Section side menus (Wiki chapters, forum and gallery topics): one component, one size. A small
-   label, then the list; hover and the current item get the surface fill, the current one also a thin
-   accent edge. Below 1100px the list becomes one scrolling row of the same items. */
-body :is(.sidebar,.community-topics){width:100%;min-width:0;height:max-content;position:sticky;top:calc(var(--tc-topbar) + var(--sp-6));align-self:start;margin:0;padding:0;background:transparent;border:0;box-shadow:none;color:var(--tc-ink)}
-body :is(.sidebar h3,.community-topics h2){min-height:0;margin:0 0 var(--sp-2);padding:0 var(--sp-3);font:700 12px/1.4 var(--tc-sans);font-size:calc(12px * var(--text-scale, 1))!important;letter-spacing:.2em;color:var(--tc-muted);animation:none!important;clip-path:none!important;opacity:1!important;transform:none!important}
-body :is(.sidebar .sidebar-links,.sidebar .wiki-entries,.community-topics nav){display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin:0;padding:0;list-style:none;overflow:visible}
-body :is(.sidebar a,.community-topics nav button){display:flex;align-items:center;width:100%;min-height:40px;margin:0!important;padding:8px var(--sp-3);background:transparent;color:var(--tc-muted);border:0;border-radius:var(--r-md);box-shadow:none;font:600 15px/1.4 var(--tc-sans);font-size:var(--fs-base)!important;letter-spacing:.04em;text-align:left;text-decoration:none;white-space:normal;outline:0;transform:none!important;transition:color .2s ease,background-color .2s ease}
-body :is(.sidebar a,.community-topics nav button):hover{background:var(--tc-surface);color:var(--tc-ink)}
-body :is(.sidebar a[aria-current],.sidebar a.scroll-active,.community-topics nav button.active){background:var(--tc-surface);color:var(--tc-ink);font-weight:700;box-shadow:inset 2px 0 var(--tc-accent)}
-body :is(.sidebar a,.community-topics nav button):focus-visible{outline:2px solid var(--tc-accent);outline-offset:-2px}
-body .sidebar :is(.wiki-entries a,.sidebar-links a:not([href^="#"])){min-height:34px;font-weight:500;font-size:calc(14px * var(--text-scale, 1))!important}
-body .sidebar .sidebar-links a[href^="#"] + a:not([href^="#"]){margin-top:var(--sp-3)!important}
-body .sidebar .wiki-entries-head{margin-top:var(--sp-5)}
-.content-layout .content-panel{min-width:0;padding:0 0 clamp(28px,3vw,52px);background:transparent;border:0;box-shadow:none}
-.rules-layout .rule-content{min-width:0;padding:0}
-body .community-topic-note{margin-top:var(--sp-4);border:0;padding:0 var(--sp-3);font-size:13px;line-height:1.6;color:var(--tc-muted)}
 
 /* Text links use the guide's quiet underlined treatment. */
-:is(.content-panel,.rule-content) :is(p,li,small) a:not(.mc-button):not(.wiki-card){display:inline;border:0;border-bottom:1px solid currentColor;padding:0 0 4px;color:#3e5946;font-weight:700;text-decoration:none;transition:color .15s ease,border-color .15s ease}
-:is(.content-panel,.rule-content) :is(p,li,small) a:not(.mc-button):not(.wiki-card):hover{color:#ae713c;border-color:#ae713c}
+.content-panel :is(p,li,small) a:not(.mc-button):not(.wiki-card){display:inline;border:0;border-bottom:1px solid currentColor;padding:0 0 4px;color:#3e5946;font-weight:700;text-decoration:none;transition:color .15s ease,border-color .15s ease}
+.content-panel :is(p,li,small) a:not(.mc-button):not(.wiki-card):hover{color:#ae713c;border-color:#ae713c}
 
 .wiki-faq{margin:34px 0;padding:20px;background:#e6e9dd;border:3px solid #6f7f69;box-shadow:inset 2px 2px #fff,inset -3px -3px #b7c4b2}
 .wiki-faq h3{margin:0 0 8px!important}
@@ -149,23 +79,7 @@ body .community-topic-note{margin-top:var(--sp-4);border:0;padding:0 var(--sp-3)
 .wiki-live-entry h3{margin:0 0 7px}
 .wiki-live-entry small{display:block;color:#52634c}
 .wiki-live-entry p{white-space:pre-wrap;overflow-wrap:anywhere}
-
-.community-create-error{display:grid;justify-items:start;gap:5px;width:max-content;max-width:100%;margin-top:15px;padding:12px 16px;background:#f1e4cc;color:#362a1f;border:3px solid #8a6838;box-shadow:inset 2px 2px #fff3db}
-.community-create-error[hidden]{display:none}
-.community-create-error p,.compose-feedback p{margin:0}
-body .page-title .community-create-error p{color:#362a1f}
-.community-create-error a,.compose-feedback a{border-bottom:1px solid currentColor;padding-bottom:4px;color:#315b30;font-weight:900}
-.compose-feedback a{display:inline-block;margin-top:8px}
-.compose-feedback span{display:block}
-
-.market-error{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;background:#eee0c2;border:3px solid #9d773f;color:#44382e}
-.market-error[hidden]{display:none}
-
-@media(max-width:1100px){.content-layout,.community-layout{grid-template-columns:1fr}body :is(.sidebar,.community-topics){position:static}body :is(.sidebar .sidebar-links,.community-topics nav){display:flex;gap:var(--sp-1);overflow-x:auto;scrollbar-width:none}body :is(.sidebar .sidebar-links a,.community-topics nav button){flex:none;width:auto;white-space:nowrap}body .community-topic-note{display:none}}
-html[data-text-size="150"] :is(.content-layout,.community-layout),html[data-text-size="200"] :is(.content-layout,.community-layout){grid-template-columns:1fr}
-html[data-text-size="150"] :is(.sidebar,.community-topics),html[data-text-size="200"] :is(.sidebar,.community-topics){position:static}
-@media(max-width:700px){html[data-text-size] .home-video-hero .home-hero-content>h1{font-size:clamp(52px,18vw,92px)}.market-error{align-items:flex-start;flex-direction:column}}
-@media(prefers-reduced-motion:reduce){body :is(.sidebar .sidebar-links a,.community-topics nav button){transition:none;transform:none!important}.wiki-faq details[open] p,html[data-text-size] .home-video-hero .home-hero-tagline{animation:none!important;opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.wiki-faq details[open] p{animation:none!important;opacity:1;transform:none}}
 
 /* ===== motion.css ===== */
 /* Saisei-inspired timing with TeaCafe's own type and content. */
@@ -182,11 +96,10 @@ html[data-text-size="150"] :is(.sidebar,.community-topics),html[data-text-size="
 .site-intro-seal { position: absolute; z-index: 1; top: 50%; left: 50%; display: grid; place-items: center; width: clamp(76px, 7vw, 100px); aspect-ratio: 1; border: 1px solid var(--intro-ink); border-radius: 50%; background: var(--intro-paper); color: var(--intro-ink); font: 400 clamp(31px, 3.4vw, 46px)/1 "Noto Serif TC", "Songti TC", "PMingLiU", serif !important; transform: translate(-50%, -50%); }
 html[data-font-style="pixel"] .site-intro-seal,
 @keyframes tea-intro-door { to { transform: translate3d(var(--door-direction), 0, 0); } }
-@keyframes tea-intro-seal { to { opacity: 0; transform: translate(-50%, -50%) scale(.86); } }
 @keyframes tea-intro-finish { to { visibility: hidden; pointer-events: none; } }
 
 /* Defer page copy until the doors open. The header enters during the split. */
-body.site-intro-pending :is(.home-hero-content > h1, .home-hero-tagline, .page-title-inner > h1, .page-title-inner > p) { animation: none !important; opacity: 0; }
+body.site-intro-pending :is(.page-title-inner > h1, .page-title-inner > p) { animation: none !important; opacity: 0; }
 
 body.site-intro-pending { overflow: hidden; }
 
@@ -199,24 +112,13 @@ body.site-intro-pending { overflow: hidden; }
 .kinetic-mask.kinetic-ready.kinetic-visible .kinetic-inner { transform: none; clip-path: inset(0); opacity: 1; transition: transform 1.05s var(--tea-ease), clip-path 1.05s var(--tea-ease), opacity .75s ease; transition-delay: var(--kinetic-delay, 0ms); }
 
 /* Home hero follows the reference's lower-left display and restrained side copy. */
-.home-video-hero::after { opacity: 0 !important; }
-.home-hero-fallback { background: radial-gradient(circle at 69% 37%, rgba(149, 112, 72, .21), transparent 28%), linear-gradient(145deg, #0c1210 2%, #18251c 48%, #34291e 100%); }
-.home-page .home-hero-content { position: absolute; inset: auto 0 0; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(225px, 24vw); align-items: end; gap: clamp(22px, 3vw, 56px); padding: 0 clamp(28px, 4vw, 72px) clamp(70px, 9vh, 120px); text-align: left; text-shadow: none; }
-.home-page .home-hero-content > h1 { margin: 0; color: #f8f0df; font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif !important; font-weight: 500; font-size: min(clamp(calc(76px * var(--text-scale)), calc(14vw * var(--text-scale)), calc(215px * var(--text-scale))), 29svh) !important; line-height: .94; letter-spacing: -.09em; text-wrap: balance; overflow-wrap: anywhere; animation: tea-hero-rise 1.58s var(--tea-ease) both !important; }
-html[data-text-size] .home-video-hero .home-hero-content > h1 { font-size: min(clamp(calc(76px * var(--text-scale)), calc(14vw * var(--text-scale)), calc(215px * var(--text-scale))), 29svh) !important; }
-.home-page .home-hero-tagline { max-width: 320px; margin: 0 0 8px; color: #efe5d1; font-size: clamp(17px, 1.7vw, 25px); font-weight: 500; line-height: 1.6; letter-spacing: .04em; }
-.page-title-inner > p, .home-page .home-hero-tagline, .wiki-faq details[open] p { animation: none !important; opacity: 1; transform: none; clip-path: none; }
-@keyframes tea-hero-rise { from { opacity: 0; clip-path: inset(100% 0 0); transform: translate3d(0, 45px, 0); } to { opacity: 1; clip-path: inset(0); transform: none; } }
+.page-title-inner > p, .wiki-faq details[open] p { animation: none !important; opacity: 1; transform: none; clip-path: none; }
 
 @media (max-width: 760px) {
-  .home-page .home-hero-content { grid-template-columns: 1fr; gap: 16px; padding-bottom: clamp(70px, 11vh, 110px); }
-  .home-page .home-hero-content > h1, html[data-text-size] .home-video-hero .home-hero-content > h1 { font-size: min(clamp(calc(58px * var(--text-scale)), calc(17vw * var(--text-scale)), calc(110px * var(--text-scale))), 24svh) !important; }
-  .home-page .home-hero-tagline { margin: 0; max-width: none; }
   .kinetic-mask.kinetic-ready:not(.kinetic-visible) .kinetic-inner { transform: translate3d(36px, 0, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .kinetic-inner { transform: none !important; clip-path: none !important; opacity: 1 !important; transition: none !important; }
-  .home-hero-content > h1, .home-hero-tagline { animation: none !important; opacity: 1 !important; clip-path: none !important; transform: none !important; }
 }
 html[data-motion="reduced"] .kinetic-inner { transform: none !important; clip-path: none !important; opacity: 1 !important; transition: none !important; }
 
@@ -229,16 +131,14 @@ html[data-motion="reduced"] .kinetic-inner { transform: none !important; clip-pa
 }
 
 /* Keep wheel, touch and keyboard scrolling, without a visible scroll track. */
-html, body, .sidebar-links, .community-topics nav { scrollbar-width: none; }
-html::-webkit-scrollbar, body::-webkit-scrollbar,
-.sidebar-links::-webkit-scrollbar, .community-topics nav::-webkit-scrollbar { display: none; }
+html, body { scrollbar-width: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
 
 html:has(.moderation-page) { scroll-behavior: auto; }
 body.moderation-page .page-title-inner > :is(h1,p) { animation: none !important; opacity: 1 !important; transform: none !important; clip-path: none !important; }
 
 .reveal-on-scroll { opacity: .72; transform: translate3d(0,14px,0); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.75,.25,1); }
 .reveal-on-scroll.reveal-visible { opacity: 1; transform: none; }
-html[data-intro-skipped="true"] .home-hero-content > h1 { animation: none !important; opacity: 1 !important; transform: none !important; }
 @media (prefers-reduced-motion: reduce) { .reveal-on-scroll { opacity: 1 !important; transform: none !important; transition: none !important; } }
 [data-copy-edited] { white-space: pre-line; }
 .site-custom-section { margin-top: clamp(24px, 3vw, 42px); padding: clamp(18px, 2vw, 27px); border-left: 3px solid #7e9877; background: rgba(233, 235, 221, .62); }
@@ -343,7 +243,7 @@ html[data-font-style="pixel"] .site-intro-seal-text {
 
 /* Gate: nothing animates until intro-gate.js says play; skipped intros never paint. */
 body:not(.intro-play) .site-intro, body:not(.intro-play) .site-intro * { animation: none !important; }
-.intro-skip .site-intro { display: none !important; }
+.intro-skip .site-intro, body:not([class*="intro-"]) .site-intro { display: none !important; } /* the second: no JavaScript, so nothing would ever open it */
 /* Cover (intro-cover): plain paper while the scene loads; the seal only joins a wait long enough to notice. */
 .intro-cover .site-intro { transition: opacity .3s ease; }
 .intro-cover .site-intro.is-lifting { opacity: 0; pointer-events: none; }
@@ -352,14 +252,6 @@ body:not(.intro-play) .site-intro, body:not(.intro-play) .site-intro * { animati
 .intro-cover.intro-slow .site-intro-seal { opacity: 1; }
 /* Home loader paints in the visitor's theme, so the night film never follows a flash of day. */
 /* (night loader colours: body.theme-night in the base.css tokens) */
-
-.home-page .home-hero-shade {
-  background: linear-gradient(180deg, rgba(0,0,0,.11), rgba(0,0,0,.04) 50%, rgba(0,0,0,.51)) !important;
-}
-
-@media (max-width: 760px) {
-  .home-page .home-hero-fallback { background-position: 56% center !important; }
-}
 @media (prefers-reduced-motion: reduce) {
   /* the home loader still covers loading, then simply lifts */
   .intro-play .site-intro { animation: tea-intro-finish .01s linear .2s forwards !important; }
@@ -368,19 +260,6 @@ body:not(.intro-play) .site-intro, body:not(.intro-play) .site-intro * { animati
 }
 html[data-motion="reduced"] .intro-play .site-intro { animation: tea-intro-finish .01s linear .2s forwards !important; }
 html[data-motion="reduced"] .intro-play .site-intro * { animation: none !important; }
-
-/* The complete opening sentence stays on a single line at every width. */
-.home-page .home-hero-content { grid-template-columns: minmax(0, 1fr) minmax(0, 31vw); }
-.home-page .home-hero-tagline {
-  max-width: none;
-  white-space: nowrap;
-  font-size: clamp(12px, 1.65vw, 25px);
-  letter-spacing: .025em;
-}
-@media (max-width: 760px) {
-  .home-page .home-hero-content { grid-template-columns: 1fr; }
-  .home-page .home-hero-tagline { font-size: clamp(11px, 3.3vw, 16px); }
-}
 
 /* ===== site-ui.css ===== */
 /* Site-wide premium UI: shared tokens, navigation, controls, content-page shell and the frame
@@ -405,14 +284,12 @@ body { background: var(--tc-paper); color: var(--tc-ink); font-family: var(--tc-
    overflow-wrap is the last resort); body copy avoids a lone character on its last line. */
 :is(h1, h2, h3, h4, dt, .ink-btn, .mc-button) { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
 :is(p, li, dd, summary, figcaption) { text-wrap: pretty; }
-/* Titles people type are whole sentences: keep-all would push them to a new line at their first space. */
-:is(.post-title, .post-content h2) { word-break: normal; text-wrap: pretty; }
 /* Titles are artwork: no accidental selection or long-press callout. */
 :is(h1, h2, .scene-title, .scene-mark, .ink-seal, .cta-seal, .j-no) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .page-title h1 { font-family: var(--tc-brush); font-weight: 400; letter-spacing: .06em; }
 
 /* ---------- Buttons: one control language for every page ---------- */
-.ink-btn, .mc-button, .discord-button {
+.ink-btn, .mc-button {
   display: inline-flex; align-items: center; justify-content: center; gap: .55em;
   min-height: 52px; padding: 0 26px; border: 1.5px solid var(--tc-ink); border-radius: 6px;
   background: var(--tc-ink); color: var(--tc-paper); box-shadow: none; text-shadow: none; filter: none;
@@ -420,45 +297,41 @@ body { background: var(--tc-paper); color: var(--tc-ink); font-family: var(--tc-
   cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   transition: transform .18s ease, background-color .18s ease, color .18s ease;
 }
-.mc-button, .discord-button { min-height: 46px; padding: 0 22px; }
+.mc-button { min-height: 46px; padding: 0 22px; }
 .ink-btn small { font: 500 var(--fs-sm) / 1 var(--tc-mono); opacity: .72; }
-.ink-btn:hover, .mc-button:hover, .discord-button:hover { transform: translateY(-2px); filter: none; }
-.mc-button:active, .discord-button:active { translate: none; transform: none; box-shadow: none; }
+.ink-btn:hover, .mc-button:hover { transform: translateY(-2px); filter: none; }
+.mc-button:active { translate: none; transform: none; box-shadow: none; }
 .ink-btn.ghost, .mc-button.secondary { background: color-mix(in srgb, var(--tc-paper) 70%, transparent); color: var(--tc-ink); }
 .ink-btn.ghost:hover, .mc-button.secondary:hover { background: var(--tc-ink); color: var(--tc-paper); }
-.mc-button:is(.green, .gold, .discord) { background: var(--tc-ink); }
+.mc-button.discord { background: var(--tc-ink); }
 .ink-btn.small { min-height: 44px; padding: 0 20px; }
-:is(.ink-btn, .mc-button, .discord-button):focus-visible { outline: 3px solid var(--tc-accent); outline-offset: 3px; }
+:is(.ink-btn, .mc-button):focus-visible { outline: 3px solid var(--tc-accent); outline-offset: 3px; }
 .mc-button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 .text-link { color: var(--tc-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--tc-accent); }
 .text-link:hover { color: var(--tc-accent); }
-@media (prefers-reduced-motion: reduce) { .ink-btn, .mc-button, .discord-button { transition: none; } :is(.ink-btn, .mc-button, .discord-button):hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ink-btn, .mc-button { transition: none; } :is(.ink-btn, .mc-button):hover { transform: none; } }
 
 /* ---------- Content pages: title, index, reading column ---------- */
-.page:not(.home-page-main) > .page-title, .gallery-heading, .forum-main > .page-title {
+.page:not(.home-page-main) > .page-title {
   min-height: 0; background: transparent; color: var(--tc-ink); border: 0;
 }
-.page:not(.home-page-main) > .page-title .page-title-inner, .forum-main .page-title-inner {
+.page:not(.home-page-main) > .page-title .page-title-inner {
   width: 100%; max-width: calc(var(--tc-max) + 2 * var(--tc-gutter)); margin-inline: auto; /* the same frame as the content below */
   padding: calc(var(--tc-topbar) + var(--sp-8)) var(--tc-gutter) var(--sp-6);
 }
 .page-title h1 { margin: 0 0 var(--sp-3); color: var(--tc-ink); line-height: 1.2; }
 .page-title p { max-width: 40em; margin: 0; color: var(--tc-muted); font-size: var(--fs-base); line-height: 1.75; }
 .page-title .mc-button { margin-top: var(--sp-5); }
-.forum-main, .integration-page { background: transparent; }
-.content-layout, .community-layout, .forum-layout { max-width: var(--tc-max); margin-inline: auto; padding-top: clamp(24px, 4vh, 48px); padding-bottom: clamp(72px, 10vw, 140px); }
-.page:not(.home-page-main) > .content-layout { min-height: 0; }
 .content-panel h2 { padding-bottom: 18px; border-bottom: 1px solid var(--tc-line); color: var(--tc-ink); font-family: var(--tc-display); font-weight: 700; letter-spacing: .03em; }
 .content-panel h3 { color: var(--tc-ink); }
 .content-panel :is(p, li), .rule-list span { color: var(--tc-body); }
 .content-panel > :is(p, ul, ol), .rule-section > p { max-width: 46em; }
-.content-panel code, .command-table code { font-family: var(--tc-mono); color: var(--tc-ink); }
-.tip, .warning, .rule-alert { background: var(--tc-surface); border-left: 3px solid var(--tc-ink); color: var(--tc-body); }
+.content-panel code { font-family: var(--tc-mono); color: var(--tc-ink); }
+.tip, .rule-alert { background: var(--tc-surface); border-left: 3px solid var(--tc-ink); color: var(--tc-body); }
 .rule-section, .chapter-screen { border-bottom: 1px solid var(--tc-line); }
 .rule-list li { border-top-color: var(--tc-line); }
 .rule-list li::before { font-family: var(--tc-mono); color: var(--tc-muted); }
-.rule-list b, .rule-lead, .resident-welcome { color: var(--tc-ink) !important; }
-.new-resident-card { background: var(--tc-surface); }
+.rule-list b { color: var(--tc-ink) !important; }
 
 /* Content pages (L2/L3) sit on a plain one-colour placeholder backdrop that follows day/night
    (--tc-paper) until each page gets its own ink background from the art team; the backdrop div
@@ -470,6 +343,7 @@ body { background: var(--tc-paper); color: var(--tc-ink); font-family: var(--tc-
 .journey-still > .page-backdrop .journey-video { display: none; }
 body:has(.page-backdrop)::before { display: none; }
 /* Cursor smoke in thin ink (app.js) lies on the paper, under everything that stands on it. */
+canvas[data-page-ink]:not(.page-ink) { display: none; } /* before app.js takes it, and always without a mouse: an empty canvas is 150px tall */
 .page-ink { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--tc-ink); opacity: 0; }
 .page-ink.is-stirred { opacity: 1; }
 .page[data-journey] > :not(.page-title):not(.page-backdrop, :where(.page-ink)) {
@@ -480,28 +354,18 @@ body:has(.page-backdrop)::before { display: none; }
 html[data-motion='reduced'] .page-backdrop .journey-video { display: none; }
 
 /* Flat, hairline-ruled surfaces replace the bevelled Minecraft panels. */
-:is(.wiki-card, .block-card, .rule-feature-grid article, .forum-post-card, .community-post, .gallery-comment,
-    .wiki-faq, .wiki-live-entry, .pass-price) {
+:is(.wiki-card,
+    .wiki-faq, .wiki-live-entry) {
   background: var(--tc-paper); border: 1px solid var(--tc-line); border-radius: 0; box-shadow: none; transform: none;
 }
-:is(.wiki-card, .block-card, .forum-post-card, .community-post):hover { border-color: var(--tc-ink); transform: none; }
-
-.pass-box, .forum-profile-card { background: var(--tc-ink); border: 0; box-shadow: none; }
-:is(.search-bar, .forum-search, .forum-toolbar select, .gallery-comment-form textarea, .gallery-upload-dialog :is(input, textarea)) {
+.wiki-card:hover { border-color: var(--tc-ink); transform: none; }
+.search-bar {
   background: var(--tc-paper); color: var(--tc-ink); border: 1px solid var(--tc-line); border-radius: 0; box-shadow: none;
 }
 .search-bar input { color: var(--tc-ink); }
-.search-bar:focus-within, .forum-search:focus-within { border-color: var(--tc-ink); outline: 0; }
-.command-table th, .command-table td { border: 0; border-bottom: 1px solid var(--tc-line); background: transparent; }
-.command-table th { color: var(--tc-muted); font-weight: 700; }
-:is(.wiki-forum-link, .forum-sidebar nav a) { background: transparent; color: var(--tc-ink); border: 1px solid var(--tc-line); border-radius: 6px; box-shadow: none; }
-:is(.wiki-forum-link, .forum-sidebar nav a):is(:hover, .active) { background: var(--tc-ink); color: var(--tc-paper); border-color: var(--tc-ink); box-shadow: none; transform: none; }
-
-.gallery-stage { background: var(--tc-ink); }
-.gallery-shot { border: 0; box-shadow: none; }
-.gallery-arrow { background: transparent; color: #fff; border: 1px solid rgb(255 255 255 / 40%); border-radius: 50%; box-shadow: none; font-family: var(--tc-sans); }
-.gallery-arrow:hover { background: #fff; color: var(--tc-ink); }
-.gallery-discussion { background: transparent; border-top: 1px solid var(--tc-line); }
+.search-bar:focus-within { border-color: var(--tc-ink); outline: 0; }
+.wiki-forum-link { background: transparent; color: var(--tc-ink); border: 1px solid var(--tc-line); border-radius: 6px; box-shadow: none; }
+.wiki-forum-link:is(:hover, .active) { background: var(--tc-ink); color: var(--tc-paper); border-color: var(--tc-ink); box-shadow: none; transform: none; }
 .toast {
   display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: max-content; max-width: calc(100vw - 24px); padding: 9px 18px 9px 9px;
   background: var(--tc-paper); color: var(--tc-ink); border: 1px solid var(--tc-line); border-radius: 6px;
@@ -699,13 +563,9 @@ html[data-motion="reduced"] .topbar::after { animation: none; }
 @media (pointer: coarse) { .topbar-peek { height: 28px; } }
 body.site-nav-reveal:has(.topbar.topbar-hidden) .topbar-peek { opacity: 1; pointer-events: auto; }
 
-#job-detail { scroll-margin-top: calc(var(--tc-topbar) + 24px); }
-
 /* Night on legacy pages: text with hardcoded day greys/greens that sits straight on the page
    backdrop (light panels keep the day palette; see the tokens in base.css). */
-body.theme-night :is(.section-head > p, .login-wall p, .server-info-card small, .community-intro,
-    .community-toolbar, .community-status, .grid-direction, .build-footnote) { color: var(--tc-muted); }
-body.theme-night :is(.front-label) { color: var(--tc-green); }
+body.theme-night .section-head > p { color: var(--tc-muted); }
 
 /* ---------- Icons (/assets/icons.svg): thin single-colour line glyphs ---------- */
 .icon { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -716,73 +576,24 @@ body.theme-night :is(.front-label) { color: var(--tc-green); }
    not strokes. --tc-accent is the only colour that marks a state; the rest is ink on paper. */
 
 /* One frame: every content page uses the same side gutter and width as its title. */
-.integration-page { width: 100%; max-width: var(--tc-max); margin-inline: auto; padding: calc(var(--tc-topbar) + var(--sp-8)) var(--tc-gutter) var(--sp-9); }
 .page:not(.home-page-main) > .section { width: 100%; max-width: var(--tc-max); margin-inline: auto; padding: 0 var(--tc-gutter) var(--sp-9); }
 .page-title .button-row { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-5); }
 
 /* Buttons: one height, small corners, no shadows. Secondary = surface fill. */
-:root :is(.ink-btn, .mc-button, .discord-button) { min-height: 44px; padding: 0 var(--sp-5); border-radius: var(--r-md); box-shadow: none; font-size: var(--fs-base); font-weight: 600; }
+:root :is(.ink-btn, .mc-button) { min-height: 44px; padding: 0 var(--sp-5); border-radius: var(--r-md); box-shadow: none; font-size: var(--fs-base); font-weight: 600; }
 :root .mc-button .icon { width: 18px; height: 18px; }
 .mc-button.secondary { background: var(--tc-surface); border-color: transparent; color: var(--tc-ink); box-shadow: none; }
 .mc-button.secondary:hover { background: var(--tc-ink); border-color: var(--tc-ink); color: var(--tc-paper); }
-/* On a card the secondary button takes the paper colour, so it still reads as a button. */
-:root :is(.market-error, .login-wall) .mc-button.secondary { background: var(--tc-paper); }
 
 /* Cards. */
-/* (The builder panels are listed apart: an id inside :is() would lift every card's specificity.) */
-
-:root :is(.login-wall, .forum-empty, .community-empty) {
-  background: var(--tc-surface); border: 0; border-radius: var(--r-lg); box-shadow: none; color: var(--tc-ink);
-}
-
-.community-empty, .forum-empty { color: var(--tc-muted); }
 
 /* Careers. */
 
 /* Market. */
-/* Zero-minimum tracks: the trades table scrolls inside its card instead of widening the page. */
-
-.community-toolbar input { min-height: 44px; border: 1px solid var(--tc-line); border-radius: var(--r-md); background: var(--tc-paper); box-shadow: none; }
-.community-toolbar input:focus { border-color: var(--tc-ink); outline: 0; }
-:is(.post-action, .post-reaction) { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 10px; border: 0; border-radius: var(--r-md); background: none; box-shadow: none; color: var(--tc-muted); }
-:is(.post-action, .post-reaction):hover { background: var(--tc-surface); color: var(--tc-ink); }
-:is(.post-action, .post-reaction)[aria-pressed="true"] { color: var(--tc-accent); }
-:is(.post-action, .post-reaction) .icon { width: 17px; height: 17px; }
-:is(.post-media-shell, .post-media-stage) { background: var(--tc-surface); } /* an image lower than the frame shows paper around it, not black bars */
-
-@media (max-width: 620px) {   /* all five reactions on one row; a comment's text gets its own row under the name */
-  .post-reactions { gap: 2px; padding-inline: 12px; }
-  .post-reaction { padding-inline: 6px; }
-  .post-comment { flex-wrap: wrap; row-gap: 2px; }
-  .post-comment > strong { flex: 0 1 auto; }
-  .post-comment > span:not(.comment-delete-confirm) { order: 1; flex: 1 0 100%; }
-}
 /* Fingers need more room than a mouse. The switch keeps its shape and gets a larger press area. */
 @media (pointer: coarse) {
-  :is(.post-action, .post-reaction) { min-width: 44px; min-height: 44px; }
   .prm-switch::before { content: ""; position: absolute; inset: -10px -4px; }
 }
-
-/* ---------- Posts and lists on the shared type scale ---------- */
-.post-head { border-bottom: 0; }
-.post-avatar { border: 0; border-radius: var(--r-sm); background: var(--tc-surface); }
-.post-byline strong { font-size: var(--fs-base); }
-html[data-text-size] .post-byline small { color: var(--tc-muted); }
-.post-category { padding: 0; background: none; border: 0; color: var(--tc-muted); font-size: var(--fs-sm); font-weight: 500; }
-.post-content h2, .post-title { font-size: var(--fs-lg); }
-.post-media-count { padding: 4px 10px; border: 0; border-radius: var(--r-sm); font: 500 var(--fs-sm) / 1.4 var(--tc-mono); }
-.post-media-arrow { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgb(28 32 38 / 62%); font: 400 26px/1 var(--tc-sans); }
-.post-media-arrow:hover { background: rgb(28 32 38 / 88%); }
-.post-actions, .post-comments { border-top: 1px solid var(--tc-line); }
-.post-actions .post-action { font: 600 var(--fs-base) / 1.4 var(--tc-sans); }
-.post-reactions .post-reaction { font: 400 var(--fs-base) / 1.4 var(--tc-sans); font-variant-numeric: tabular-nums; }
-:is(.post-action, .post-reaction)[aria-pressed="true"] { background: var(--tc-surface); }
-.community-toolbar label { font-weight: 600; }
-.community-status { font-size: var(--fs-base); }
-.community-compose .compose-header h2 { font: 400 var(--fs-xl) / 1.3 var(--tc-brush); }
-.community-compose label { font-weight: 600; }
-.community-file-summary, .community-preview figcaption { font: 500 var(--fs-sm) / 1.5 var(--tc-sans); color: var(--tc-muted); }
-.community-layout > .community-shell { margin-top: 0; padding-top: 0; }
 /* The gallery fills the page's width, two or three pictures to a row. */
 .feature-paused-card { border-radius: var(--r-lg); }
 .feature-paused-card h2 { font: 400 var(--fs-xl) / 1.3 var(--tc-display); }

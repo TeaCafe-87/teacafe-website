@@ -9,7 +9,7 @@
   'use strict';
   const root = document.documentElement, stage = document.querySelector('[data-wiki-opening]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion === 'reduced';
-  if (!stage || location.hash.length > 1 || reduced || navigator.connection?.saveData) return;
+  if (!stage || location.hash.length > 1 || /^\/wiki\/./.test(location.pathname) || reduced || navigator.connection?.saveData) return;
   const FILM = '/assets/scenes/wiki-book/flip.mp4?v=20261230', W0 = 1920, H0 = 1080;
   const BOOK = [[305, 645], [1160, 647], [1216, 918], [120, 918]], RIGHT = [[728, 646], [1160, 647], [1216, 918], [673, 918]];
   const LABEL = [[799, 664], [857, 664], [847, 792], [779, 792]];   // the paper label on the closed cover

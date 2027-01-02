@@ -33,7 +33,7 @@ for (const [file, max] of [['closed.webp', 300e3], ['flip.mp4', 2.5e6], ['paper.
 // It stays out of the way: a link to an entry, reduced motion, Save-Data.
 const starts = (hash, reduce, saveData) => {
   const stage = { hidden: true, querySelector: () => ({}) };
-  const context = { document: { documentElement: { dataset: {}, classList: { add() {} } }, querySelector: () => stage }, location: { hash }, matchMedia: () => ({ matches: reduce }), navigator: { connection: { saveData } } };
+  const context = { document: { documentElement: { dataset: {}, classList: { add() {} } }, querySelector: () => stage }, location: { hash, pathname: '/wiki' }, matchMedia: () => ({ matches: reduce }), navigator: { connection: { saveData } } };
   try { vm.runInNewContext(opening, context); } catch { /* the rest needs a browser */ }
   return !stage.hidden;
 };
@@ -56,4 +56,25 @@ assert.ok(seconds - at > .7 && seconds - at < 1, `the pages settle flat after ZO
 assert.match(css, /\.wiki-book\.is-ready \.content-panel \{[^}]*overflow-y: auto/);
 assert.match(js, /if \(!through && e\.cancelable\) e\.preventDefault\(\)/);
 assert.match(js, /if \(reduced\(\) \|\|[^\n]*change\(\); return;/, 'no turning leaf with reduced motion');
+
+// Every chapter and entry has its own address, with its own title for previews.
+const { onRequestGet: entryPage } = await import('../functions/wiki/[entry].js');
+const ask = (entry, page = html) => entryPage({ params: { entry }, request: new Request(`https://teacafe.xyz/wiki/${entry}`), env: { ASSETS: { fetch: async () => new Response(page, { headers: { 'Content-Type': 'text/html', ETag: 'x' } }) } }, next: () => 'next' });
+const entries = [...html.matchAll(/<h([23]) id="([^"]+)">([^<]+)/g)].map(([, level, id, title]) => ({ level, id, title }));
+assert.ok(!/<h3>/.test(html.slice(html.indexOf('id="start"'), html.indexOf('class="wiki-faq"'))), 'no entry without an address');
+const sitemap = read('sitemap.xml');
+assert.deepEqual([...sitemap.matchAll(/\/wiki\/([a-z-]+)</g)].map((m) => m[1]).filter((id) => id !== 'commands'), entries.map((e) => e.id), 'the sitemap lists every entry');
+const seen = new Set();
+for (const { level, id, title } of entries) {
+  const response = await ask(id), body = await response.text(), head = body.slice(0, body.indexOf('</head>'));
+  assert.equal(response.headers.get('etag'), null);
+  assert.ok(head.includes(`<title>${title}｜TeaCafe 茶咖暖居</title>`) && head.includes(`<link href="https://teacafe.xyz/wiki/${id}" rel="canonical"/>`), id);
+  for (const tag of [`content="${title}｜TeaCafe 茶咖暖居" property="og:title"`, `content="${title}｜TeaCafe 茶咖暖居" name="twitter:title"`, `content="https://teacafe.xyz/wiki/${id}" property="og:url"`]) assert.ok(head.includes(tag), `${id}: ${tag}`);
+  const words = [...head.matchAll(/content="([^"]*)" (?:name|property)="(?:og:|twitter:)?description"/g)].map((m) => m[1]);
+  assert.ok(words.length === 3 && new Set(words).size === 1 && words[0].length > 10 && words[0].length < 100 && !/[<>]/.test(words[0]), `${id}: ${words}`);
+  if (level === '3') seen.add(words[0]);
+  assert.equal(body.slice(body.indexOf('</head>')), html.slice(html.indexOf('</head>')), 'the text itself is untouched');
+}
+assert.equal(seen.size, entries.filter((e) => e.level === '3').length, 'no two entries share their description');
+for (const other of ['commands', 'nothing-here', 'wiki-reader', '.*', '%3Cscript%3E']) assert.equal(await ask(other), 'next');
 console.log('Wiki: contents, addresses, opening, assets, search sources passed.');
