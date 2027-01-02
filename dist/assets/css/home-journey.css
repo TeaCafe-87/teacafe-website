@@ -215,8 +215,6 @@ body.ink-home .home-page-main #join-cta .scene-title { font-size: min(9.6cqi, va
 .theme-night .ink-btn.ghost { background: color-mix(in srgb, var(--j-paper) 60%, transparent); color: var(--j-ink); }
 .theme-night .ink-btn.ghost:hover { background: var(--j-ink); color: var(--j-paper); }
 
-/* ---------- After the journey: featured wall on solid paper ---------- */
-body.ink-home .home-featured { position: relative; z-index: 2; background: var(--j-paper); padding-top: clamp(56px, 9vw, 110px); }
 body.ink-home [hidden] { display: none !important; }
 
 /* ---------- Motion & fallbacks ---------- */

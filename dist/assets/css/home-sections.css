@@ -36,7 +36,12 @@ body.ink-home .section-head-row { align-items: start; }
 }
 
 /* ---------- Featured wall: tilted 3-column waterfall of admin-picked photos ---------- */
-body.ink-home .home-featured { padding-bottom: 0; overflow: hidden; }
+/* The paper starts inside the last act's empty foot and fades in over it, so the painting never ends at a hard edge. */
+body.ink-home .home-page-main > .home-featured {
+  --fade: 24svh; position: relative; z-index: 2; margin-top: calc(-1 * var(--fade)); padding-block: calc(var(--fade) + clamp(24px, 4vw, 56px)) 0; overflow: hidden;
+  background: linear-gradient(transparent, var(--j-paper) var(--fade));
+}
+@media (max-aspect-ratio: 3/4) { body.ink-home .home-page-main > .home-featured { --fade: 18svh; } }
 .featured-stage { perspective: 1000px; margin-top: clamp(8px, 2vw, 24px); }
 .featured-push { animation: feat-push 18s ease-in-out infinite alternate; }
 .featured-wall {
