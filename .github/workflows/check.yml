@@ -41,5 +41,7 @@ jobs:
           node tests/resident.mjs
           node tests/tickets.mjs
           node tests/plans.mjs
+          node tests/bridge.mjs
+          node tests/site-gate.mjs
           node tests/scene-life.mjs
           node tests/admin.mjs

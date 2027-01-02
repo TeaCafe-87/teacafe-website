@@ -27,6 +27,9 @@ const pair = cookie.split(';')[0];
 assert.equal(await (await call('/rules', { headers: { Cookie: 'theme=night; ' + pair } })).text(), 'site');
 assert.equal((await call('/rules', { headers: { Cookie: 'tc_gate=0221' } })).status, 401);
 
+assert.equal(await (await call('/api/bridge/sync', { method: 'POST' })).text(), 'site', 'the plugin signs its requests instead');
+assert.equal((await call('/api/bridge/sync/x')).status, 401);
+
 const routes = JSON.parse(readFileSync(new URL('../dist/_routes.json', import.meta.url), 'utf8'));
 assert.ok(routes.include.includes('/*'), 'the middleware must run on every page');
 

@@ -6,7 +6,7 @@
 
 1. 在 Cloudflare Pages 專案設定中，將 D1 綁定變數命名為 `DB`。
 2. 將 R2 bucket 綁定變數命名為 `GALLERY_MEDIA`。這個名稱沿用原有相冊設定，但同時儲存論壇媒體。
-3. 已有資料庫：在 Cloudflare D1 Studio 的 Query 頁面依序執行尚未套用的 `migrations/0004_admin.sql`、`migrations/0005_supporters.sql`、`migrations/0006_site_copy.sql`、`migrations/0007_site_sections.sql`、`migrations/0008_community_reactions.sql`、`migrations/0009_featured_and_flags.sql`、`migrations/0010_news.sql`、`migrations/0011_forum_gallery.sql`、`migrations/0012_resident.sql`、`migrations/0014_store.sql`、`migrations/0015_minecraft_id.sql`。`0004` 會隱藏八篇舊的示範討論文，保留玩家貼文，並建立 `site_members`；`0009` 建立首頁精選牆 `featured_photos` 與功能開關 `site_features`，不動舊資料；`0010` 只替 `news_items` 增加欄位，每個資料庫執行一次。新資料庫依序執行 `0001_community.sql`、`0002_content.sql`、`0004_admin.sql` 至 `0010_news.sql`。舊的討論種子檔已移除。
+3. 已有資料庫：在 Cloudflare D1 Studio 的 Query 頁面依序執行尚未套用的 `migrations/0004_admin.sql`、`migrations/0005_supporters.sql`、`migrations/0006_site_copy.sql`、`migrations/0007_site_sections.sql`、`migrations/0008_community_reactions.sql`、`migrations/0009_featured_and_flags.sql`、`migrations/0010_news.sql`、`migrations/0011_forum_gallery.sql`、`migrations/0012_resident.sql`、`migrations/0014_store.sql`、`migrations/0015_minecraft_id.sql`、`migrations/0016_bridge.sql`。`0004` 會隱藏八篇舊的示範討論文，保留玩家貼文，並建立 `site_members`；`0009` 建立首頁精選牆 `featured_photos` 與功能開關 `site_features`，不動舊資料；`0010` 只替 `news_items` 增加欄位，每個資料庫執行一次。新資料庫依序執行 `0001_community.sql`、`0002_content.sql`、`0004_admin.sql` 至 `0010_news.sql`。舊的討論種子檔已移除。
 4. 在 Pages 設定中提供 `DISCORD_CLIENT_ID`、`DISCORD_CLIENT_SECRET`、`DISCORD_REDIRECT_URI`、`SESSION_SECRET`，並於 Discord Developer Portal 登記回呼網址。
 5. 重新部署 Pages。先開啟 `/api/community/posts?kind=forum`，確認回傳 `configured: true`；再以 Discord 登入測試投稿，管理員到 `/admin` 審核。
 
@@ -85,6 +85,17 @@
 - 玩家在 `/resident/profile` 自己填 Java 版玩家名稱，網站只檢查格式，頁面標示「未驗證」。不同人可以填同一個名稱，避免有人先佔走別人的 ID。
 - `player_claims` 不能拿來發放獎勵或判斷身分。驗證過的綁定只放 `player_links`，之後由橋接插件寫入；`player_links` 有資料時，頁面改顯示它，也不能再自己填。
 
+### 遊戲資訊與伺服器插件（0016）
+
+執行 `migrations/0016_bridge.sql`，它只新增 `player_stats` 和 `bridge_requests`。插件第一次同步成功之前，`/resident/game` 顯示「這裡還沒有開放」，選單也沒有這一項。還沒做的部分和要向插件確認的事在 `docs/bridge-plan.md`。
+
+插件主動連到 `POST /api/bridge/sync`，建議每 30 秒一次，沒有變化也送空的 `players`，「最後同步」才會更新。完整範例是 `tools/fake-bridge.mjs`，它只准連本機。
+
+- 加密變數 `BRIDGE_SECRET`：用長隨機字串，Cloudflare 和插件設定檔填同一個。沒設定時一律回 503。
+- 標頭 `X-Bridge-Time` 是 Unix 秒數，`X-Bridge-Signature` 是對「秒數 + 句點 + 請求內容」做 HMAC-SHA256 的 64 個小寫十六進位字元。時間差超過 5 分鐘或重複的請求都拒絕；回 503 時可以原封不動重送。
+- 內容是 `{"players":[{"uuid","beans","playtime_minutes","pass":{"season","level","xp","xp_needed"}}]}`，一次最多 200 人、256 KB。`xp` 是本級已有的經驗，`xp_needed` 是升級所需，滿級填 0。不知道的數字整個不送；每次送出會取代該玩家之前的全部數字。任何一筆格式不對，整個請求都不存，回 400 和第幾筆。
+- 只保存 `player_links` 裡已驗證帳號的玩家。
+
 ### 發文驗證、留言刪除與表情回應
 
 在 `0007` 之後執行 `migrations/0008_community_reactions.sql`。這只新增 `community_reactions`，不更動舊貼文或留言。作者或官方管理員可刪除留言；表情回應每位登入者對每篇貼文、每種表情各可切換一次。
@@ -109,6 +120,8 @@
 | 客服單（後台） | `GET/POST /api/admin/tickets` | 同上 | 限官方帳號；`status` 篩選，`POST` 另有 `ticket, approve` |
 | 季卡與贊助 | `GET /api/plans` | `pass_seasons` | 公開；回傳價格和進行中的季節，官方帳號另有 `tester`；含超商手續費 |
 | 訂單 | `GET/POST /api/resident/orders`、`GET/POST /api/admin/orders` | `orders`、`order_events` | 玩家只看得到自己的正式訂單；`POST` 目前限官方建立測試訂單；後台 `POST {id}` 取消測試訂單 |
+| 遊戲資訊 | `GET /api/resident/game` | `player_stats`、`player_links` | 只回傳本人的資料；插件還沒連接時 `configured: false` |
+| 伺服器插件 | `POST /api/bridge/sync` | `player_stats`、`bridge_requests` | 以 `BRIDGE_SECRET` 簽章驗證，不需要登入 |
 | 讚 | `POST /api/community/likes` | `community_likes` | 使用者每篇最多一個讚 |
 | 表情 | `GET/POST /api/community/reactions` | `community_reactions` | 每篇貼文的表情計數與本人反應 |
 | 分享 | `POST /api/community/shares` | `community_shares` | 記錄成功分享或複製連結 |
