@@ -109,8 +109,8 @@
     const fact = (name, ...value) => facts.append(el('div', '', el('dt', '', name), el('dd', '', ...value)));
     if (data.is_member === false) {
       fact('Discord 伺服器', el('p', '', '還沒加入。加入後重新登入，就能發文、留言和按讚。'), joinButton());
-    } else if (data.is_member) fact('加入 Discord 伺服器', data.joined_at ? dateOf({ created_at: data.joined_at }) : '已加入');
-    if (data.first_login_at) fact('首次登入網站', dateOf({ created_at: data.first_login_at }));
+    } else if (data.is_member) fact('加入 Discord 伺服器', data.joined_at ? dateOf({ created_at: data.joined_at }, true) : '已加入');
+    if (data.first_login_at) fact('首次登入網站', dateOf({ created_at: data.first_login_at }, true));
     if (data.minecraft) {
       fact('Minecraft 帳號', player(data.minecraft.uuid, data.minecraft.name || ''));
     } else if (data.claimed_name !== null) fact('Minecraft ID', minecraftId(data.claimed_name));
@@ -187,7 +187,7 @@
   function postRow(post, filtered) {
     const live = post.status === 'published';
     const edit = post.status === 'rejected' ? button('mc-button secondary', '修改後重送', () => openEdit(post, replace)) : null;
-    const remove = button('mc-button secondary', '刪除', () => openDelete(post, () => row.remove()));
+    const remove = button('ink-link cm-delete', el('span', 'ink-mark', '刪除'), () => openDelete(post, () => row.remove()));
     remove.setAttribute('aria-label', `刪除「${post.title}」`);
     const row = el('article', 'rs-post rise', el('div', 'rs-post-main',
       el('p', 'cm-meta', el('span', `rs-status is-${post.status}`, STATUS[post.status]), el('span', '', post.kind === 'forum' ? '論壇' : '相冊'), dateOf(post),
@@ -286,7 +286,7 @@
         : data.open && auth.is_member ? messageForm({ fields: [], label: '回覆', submit: '送出', data: () => ({ ticket: ticket.id }), done: refresh }) : message(data.open ? ERRORS.membership_required : data.note || '目前暫停回覆'));
   }
   function messageRow(item) {
-    const time = dateOf(item);
+    const time = dateOf(item, true);
     time.textContent += ' ' + new Date(item.created_at).toLocaleTimeString('sv-SE', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit' });
     const files = item.files.map(file => {
       if (!file.url) return el('p', 'cm-note', '附件已過期刪除');
@@ -441,7 +441,7 @@
     fact('訂單編號', order.id);
     fact('同意的條款', order.terms_version.replaceAll('-', '.') + ' 版');
     return el('article', 'rs-post rise', el('div', 'rs-post-main',
-      el('p', 'cm-meta', el('span', 'rs-status' + (ORDER_LOOK[order.status] || ''), ORDER[order.status]), dateOf(order)),
+      el('p', 'cm-meta', el('span', 'rs-status' + (ORDER_LOOK[order.status] || ''), ORDER[order.status]), dateOf(order, true)),
       el('h3', '', order.plan === 'season' ? `季卡：${order.season_title}` : '贊助'), facts));
   }
 

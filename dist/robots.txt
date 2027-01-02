@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+Allow: /api/community/media/
+Allow: /api/news/media/
 Disallow: /api/
 
 Sitemap: https://teacafe.xyz/sitemap.xml

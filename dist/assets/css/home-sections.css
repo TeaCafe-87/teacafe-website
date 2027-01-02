@@ -1,6 +1,6 @@
 /* Home page content sections. Tokens, .shell, .ink-btn and the reveal transition come from home-ink.css. */
 body.ink-home .home-page-main > section {
-  display: block; min-height: 0; background: #fff; color: var(--j-ink-soft);
+  display: block; min-height: 0; color: var(--j-ink-soft);
   border: 0; scroll-snap-align: none; padding-block: clamp(72px, 10vw, 140px);
 }
 body.ink-home .home-page-main > .ink-hero { padding-block: calc(92px + env(safe-area-inset-top, 0px)) clamp(64px, 11svh, 120px); }

@@ -47,6 +47,7 @@
 .resident-page .rs-status.is-published { color: var(--tc-green); }
 .resident-page .rs-reason { margin: 0 0 var(--sp-2); color: var(--tc-body); font: 400 var(--fs-base) / 1.7 var(--tc-sans); overflow-wrap: anywhere; }
 .resident-page :is(.rs-actions, .rs-start) { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-4); }
+.resident-page .rs-actions .cm-delete { margin-block: 0; margin-left: 0; }
 .resident-page .rs-dot { flex: none; width: 10px; height: 10px; margin-right: var(--sp-2); border-radius: 50%; background: var(--tc-accent); }
 
 .resident-page .rs-status.is-waiting_member { color: var(--tc-accent); }
@@ -75,7 +76,7 @@
 
 @media (max-width: 760px) {
   .resident-page .page.page > .resident[data-resident] { grid-template-columns: minmax(0, 1fr); }
-  .resident-page .rs-nav { position: static; display: flex; flex-wrap: wrap; gap: 0 var(--sp-5); padding: 0 0 var(--sp-5); }
+  .resident-page .rs-nav { position: static; display: flex; flex-wrap: wrap; gap: 0 clamp(8px, 4.2vw, var(--sp-5)); padding: 0 0 var(--sp-5); }
   .resident-page .rs-nav[hidden] { display: none; }
   .resident-page .rs-main { grid-column: 1; padding-top: var(--sp-5); }
   .resident-page .rs-facts > div { grid-template-columns: minmax(0, 1fr); }
