@@ -14,7 +14,7 @@ const SITE_NAV = [
   ["玩家社群", [["玩家論壇", "/forum"], ["玩家相冊", "/gallery"], ["感謝支持", "/supporters"], ["季卡與贊助", "/plans"]]],
   ["居民中心", [["個人資料", "/resident/profile"], ["我的內容", "/resident/content"], ["訂單", "/resident/orders"], ["客服中心", "/resident/support"]]],
 ];
-const herePath = location.pathname.replace(/^\/(news|forum|gallery)\/.+/, "/$1").replace(/(\/index)?\.html$/, "").replace(/(.)\/$/, "$1") || "/";
+const herePath = location.pathname.replace(/^\/(news|forum|gallery|wiki(?!\/commands))\/.+/, "/$1").replace(/(\/index)?\.html$/, "").replace(/(.)\/$/, "$1") || "/";
 // .ink-link + .ink-mark: the one selection effect, see the frame section of site.css.
 const mark = (content) => `<span class="ink-mark">${content}</span>`;
 const pageLink = ([label, href]) => `<a class="ink-link" href="${href}"${href === herePath ? ' aria-current="page"' : ""}>${mark(label)}</a>`;
@@ -718,7 +718,7 @@ if (ruleSections.length) {
 }
 
 const motionScript = document.createElement('script');
-motionScript.src = '/assets/js/motion.js?v=20261230';
+motionScript.src = '/assets/js/motion.js?v=20261231';
 document.body.append(motionScript);
 
 /* Cursor smoke on pages without a painting: the same wisp, drawn as thin ink on the paper. Pages with a

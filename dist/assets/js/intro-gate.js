@@ -35,7 +35,7 @@
   var enabled = get('localStorage', 'teacafe-intro-enabled') !== 'false';
   var playedThisSession = get('sessionStorage', 'teacafe-intro-session-version') === VERSION;
   var admin = body.classList.contains('moderation-page');
-  var deepLink = location.hash.length > 1;
+  var deepLink = location.hash.length > 1 || (body.classList.contains('wiki-page') && !body.classList.contains('commands-page') && /^\/wiki\/./.test(location.pathname));
   // A tab that lands on a shared link has started mid-site: no opening later in that tab either.
   if (deepLink) put('sessionStorage', 'teacafe-intro-session-version', VERSION);
   var play = !admin && !deepLink && !playedThisSession && (enabled || !seen) && (home || !reduced);

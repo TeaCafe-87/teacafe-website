@@ -128,6 +128,7 @@
 | 公告 | `GET /api/news`、`GET /api/news?id=` | `news_items`（`0010_news.sql`） | 六種分類；每頁 10 則，`next_cursor` 分頁，`category` 篩選；`id` 取單篇與前後則；`/news/<id>` 是單篇頁；發布時間設在未來就是排程；後台勾「同步到 Discord」會用加密變數 `DISCORD_NEWS_WEBHOOK` 推送標題、摘要和連結 |
 | 公告圖片 | `POST /api/admin/news-media`、`GET /api/news/media/:name` | R2 `GALLERY_MEDIA` 的 `news/` | 限官方帳號上傳，每張 5 MiB 內；內文以單獨一行 `![說明](檔名)` 放圖 |
 | Wiki 補充條目 | `GET /api/wiki/entries` | `wiki_entries` | Wiki 顯示已發布的補充條目 |
+| 百科單一條目 | `GET /wiki/<id>` | 無，讀 `dist/wiki.html` | 同一份百科，換上該條目的標題與說明；`<id>` 是 `h2`、`h3` 的 id，新增條目要寫 id 並加進 `sitemap.xml` |
 | 通行證摘要 | `GET /api/pass/summary` | `pass_seasons` | 顯示當季名稱、等級、經驗需求 |
 | Minecraft 帳號關聯 | 尚無公開 API | `player_links` | 預留 Discord 與 Minecraft UUID 關聯；不能只憑網頁登入建立驗證關係 |
 | 感謝支持名單 | `GET /api/supporters`、`GET/POST/DELETE /api/admin/supporters` | `supporters` | 官方手動新增已同意公開的支持者；網站只公開名稱、日期與備註 |
