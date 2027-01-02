@@ -58,6 +58,7 @@ assert.match(js, /if \(!through && e\.cancelable\) e\.preventDefault\(\)/);
 assert.match(js, /if \(reduced\(\) \|\|[^\n]*change\(\); return;/, 'no turning leaf with reduced motion');
 
 // Every chapter and entry has its own address, with its own title for previews.
+assert.match(js, /document\.title = `\$\{own\.has\(id\)[^\n]*｜TeaCafe 茶咖暖居`/, 'the tab title follows the entry');
 const { onRequestGet: entryPage } = await import('../functions/wiki/[entry].js');
 const ask = (entry, page = html) => entryPage({ params: { entry }, request: new Request(`https://teacafe.xyz/wiki/${entry}`), env: { ASSETS: { fetch: async () => new Response(page, { headers: { 'Content-Type': 'text/html', ETag: 'x' } }) } }, next: () => 'next' });
 const entries = [...html.matchAll(/<h([23]) id="([^"]+)">([^<]+)/g)].map(([, level, id, title]) => ({ level, id, title }));

@@ -37,4 +37,5 @@ assert.match(js, /prefers-reduced-motion: reduce/);
 assert.match(js, /dataset\.motion === 'reduced'/);
 assert.match(read('assets/js/app.js'), /\["關於我們",\s*"\/about"\]/);
 assert.match(read('sitemap.xml'), /<loc>https:\/\/teacafe\.xyz\/about<\/loc>/);
+assert.ok(!/\.sk-(?:face|top|right|left|back|bottom)[^{]*\{[^}]*filter/.test(read('assets/css/about.css')), 'a filter on every face of the figures makes the team section stutter');
 console.log('about page: ok');

@@ -182,6 +182,8 @@
   function render(to) {
     view = to?.search ? 'search' : 'chapter';
     if (to?.chapter) current = to.chapter;
+    const id = here().slice(1);                       // the same titles as functions/wiki/[entry].js
+    document.title = `${own.has(id) ? norm(document.getElementById(id).textContent) : '百科全書'}｜TeaCafe 茶咖暖居`;
     const state = history.state || {};
     results.hidden = view !== 'search';
     back.hidden = view === 'search' || state.from !== 'search';
