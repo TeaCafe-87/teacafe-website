@@ -163,7 +163,8 @@
   const flies = some(16, () => ({ x: rand(.04, .82), y: rand(.55, .9), a: rand(0, 7), s: rand(.6, 1.3) }));
   let flock = .1, light = night() ? 0 : 1, clock = 0, before = 0, drifting = false;
   function float(now) {
-    const g = sky.getContext('2d'), w = sky.clientWidth, h = sky.clientHeight, d = Math.min(2, devicePixelRatio || 1), dt = clamp((now - before) / 1000, 0, .05); before = now;
+    if (now - before < 30) { requestAnimationFrame(float); return; }   // slow drifters: 30 frames a second look the same
+    const g = sky.getContext('2d'), w = sky.clientWidth, h = sky.clientHeight, d = Math.min(1.5, devicePixelRatio || 1), dt = clamp((now - before) / 1000, 0, .05); before = now;
     if (sky.width !== Math.round(w * d) || sky.height !== Math.round(h * d)) { sky.width = Math.round(w * d); sky.height = Math.round(h * d); }
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
     light += ((night() ? 0 : 1) - light) * Math.min(1, dt * 3); clock += dt;
@@ -223,7 +224,7 @@
       ['top', w, d, 'rotateX(90deg)', h, u + d, v], ['bottom', w, d, 'rotateX(-90deg)', h, u + d + w, v],
     ]) {
       const face = document.createElement('i');
-      face.className = `sk-face sk-${name}`;
+      face.className = `sk-face sk-${name}`; face.dataset.cut = `${fu} ${fv} ${fw} ${fh}`;
       face.style.cssText = `width:calc(var(--u)*${fw});height:calc(var(--u)*${fh});margin:calc(var(--u)*${-fh / 2}) 0 0 calc(var(--u)*${-fw / 2});background-position:calc(var(--u)*${-fu}) calc(var(--u)*${-fv});transform:${turn} translateZ(calc(var(--u)*${out / 2}))`;
       part.append(face);
     }
@@ -231,9 +232,19 @@
   };
   const group = (name, ...boxes) => { const g = document.createElement('div'); g.className = name; g.append(...boxes); return g; };
   const layers = (size, at, base, over, grow) => [boxOf(size, at, base, 0), boxOf(size, at, over, grow)];
-  function mount(el) {
-    const arm = 'slim' in el.dataset ? 3 : 4;
-    el.style.setProperty('--skin', `url("${el.dataset.skin}")`);
+  // Sides in shade get a darker copy of the skin: a CSS filter on each of some 200 faces is redrawn every frame.
+  function shades(el, img) {
+    const copy = document.createElement('canvas'), g = copy.getContext('2d');
+    copy.width = copy.height = 64;
+    for (const [name, light] of [['', 1], ['-side', .82], ['-far', .66], ['-under', .5]]) {
+      g.globalCompositeOperation = 'copy'; g.drawImage(img, 0, 0);
+      g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgb(0 0 0 / ${1 - light})`; g.fillRect(0, 0, 64, 64);
+      el.style.setProperty(`--skin${name}`, `url("${copy.toDataURL()}")`);
+    }
+    return g;
+  }
+  function mount(el, img) {
+    const arm = 'slim' in el.dataset ? 3 : 4, pixels = shades(el, img);
     const limb = (side, x, base, over) => {
       const g = group(`sk-arm sk-arm-${side}`, ...layers([arm, 12, 4], [x, 6, 0], base, over, .5));
       g.style.transformOrigin = `calc(var(--u)*${x}) calc(var(--u)*2)`;
@@ -246,6 +257,11 @@
       limb('right', -4 - arm / 2, [40, 16], [40, 32]), limb('left', 4 + arm / 2, [32, 48], [48, 48]),
       ...layers([4, 12, 4], [-2, 18, 0], [0, 16], [0, 32], .5),
       ...layers([4, 12, 4], [2, 18, 0], [16, 48], [0, 48], .5));
+    // Most outer layers are partly empty: a face without a single pixel is left out.
+    for (const face of body.querySelectorAll('.sk-face')) {
+      const [x, y, w, h] = face.dataset.cut.split(' ').map(Number);
+      if (!pixels.getImageData(x, y, w, h).data.some((v, i) => i % 4 === 3 && v)) face.remove();
+    }
     el.replaceChildren(body);
     el.closest('.mate').classList.add('has-skin');
 
@@ -279,7 +295,7 @@
   // A <div class="skin" data-skin="/assets/skins/name.png" [data-slim]> becomes the figure (64x64 skin file).
   for (const el of main.querySelectorAll('[data-skin]')) {
     const img = new Image(); img.src = el.dataset.skin;
-    img.decode().then(() => { mount(el); measure(); }, () => {});
+    img.decode().then(() => { mount(el, img); measure(); }, () => {});
   }
 
   /* ---- start ---- */
