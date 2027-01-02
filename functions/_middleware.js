@@ -18,6 +18,7 @@ export async function onRequest({ request, next }) {
       'Set-Cookie': `${COOKIE}=${PASSWORD}; Path=/; HttpOnly; Secure; SameSite=Lax`
     } });
   }
+  if (url.pathname === '/api/bridge/sync') return next(); // the server plugin has no cookie; it signs every request
   if (cookieOf(request) === PASSWORD) return next();
   return new Response(GATE_PAGE, { status: 401, headers: {
     'Content-Type': 'text/html; charset=utf-8',

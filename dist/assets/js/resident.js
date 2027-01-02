@@ -10,7 +10,8 @@
     content: ['我的內容', showContent],
     support: ['客服中心', showSupport],
     notifications: ['通知', showNotifications],
-    orders: ['訂單', showOrders]
+    orders: ['訂單', showOrders],
+    game: ['遊戲資訊', showGame]
   };
   const ERRORS = {
     authentication_required: '登入已過期，請重新登入', membership_required: '請先加入 Discord', feature_paused: '目前暫停投稿',
@@ -445,14 +446,41 @@
       el('h3', '', order.plan === 'season' ? `季卡：${order.season_title}` : '贊助'), facts));
   }
 
+  /* ---------- 遊戲資訊 ---------- */
+  // What the server plugin last reported (/api/bridge/sync). A number it did not send has no row.
+  async function showGame(box) {
+    const data = await getJson('/api/resident/game');
+    if (!data.configured) { box.replaceChildren(message('這裡還沒有開放')); return; }
+    if (!data.minecraft) { box.replaceChildren(message('你的 Minecraft 帳號還沒有驗證，驗證後這裡會顯示遊戲資料')); return; }
+    if (!data.stats) { box.replaceChildren(message('進入伺服器一次後，資料就會出現')); return; }
+    const { beans, pass, playtime_minutes: minutes } = data.stats;
+    const number = value => value.toLocaleString('zh-TW');
+    const facts = el('dl', 'rs-facts');
+    const fact = (name, ...value) => facts.append(el('div', '', el('dt', '', name), el('dd', '', ...value)));
+    fact('Minecraft 帳號', player(data.minecraft.uuid, data.minecraft.name || ''));
+    if (beans !== undefined) fact('咖豆', number(beans));
+    if (pass) {
+      const bar = Object.assign(el('progress', 'rs-pass'), { max: pass.xp_needed || 1, value: pass.xp_needed ? pass.xp : 1 });
+      bar.setAttribute('aria-label', '升級進度');
+      fact('通行證', `${pass.season}，等級 ${number(pass.level)}`, bar,
+        ...(pass.xp_needed ? [el('span', 'cm-meta', `${number(pass.xp)} / ${number(pass.xp_needed)} 經驗`)] : []));
+    }
+    if (minutes !== undefined) fact('遊玩時數', `${number(Math.floor(minutes / 60))} 小時 ${minutes % 60} 分`);
+    const time = new Date(data.synced_at).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', dateStyle: 'medium', timeStyle: 'short' });
+    fact('最後同步', time);
+    const old = Date.now() - Date.parse(data.synced_at) > 86400000;
+    box.replaceChildren(...(old ? [el('p', 'rs-reason', `伺服器超過一天沒有更新，以下是 ${time} 的資料。`)] : []), facts);
+  }
+
   /* ---------- Start ---------- */
+  // 遊戲資訊 joins this menu and SITE_NAV (app.js) once the plugin reports; until then only its address works.
   // 客服中心 joins the menu once it is open (/admin, 功能開關); officials always see it.
   const features = fetch('/api/site-features').then(response => response.json()).catch(() => ({}));
   window.TeaCafeAuth.ready.then(async state => {
     auth = state;
     if (!auth.authenticated) { root.classList.add('is-signed-out'); root.querySelector('.rs-main').replaceChildren(el('p', 'rs-reason', '登入後可以查看個人資料、通知和訂單，管理自己的貼文，也能聯絡客服。'), loginButton()); return; }
     supportOpen = auth.is_official || (await features).features?.support?.enabled === true;
-    menu.replaceChildren(...Object.entries(PAGES).filter(([name]) => name !== 'support' || supportOpen).map(([name, [label]]) => link('/resident/' + name, label)));
+    menu.replaceChildren(...Object.entries(PAGES).filter(([name]) => name !== 'game' && (name !== 'support' || supportOpen)).map(([name, [label]]) => link('/resident/' + name, label)));
     menu.hidden = false;
     show();
   });
