@@ -151,11 +151,15 @@ assert.match(musicScript, /if \(revealed\(\)\) tuckSoon\(\);/);
 assert.ok(!/engaged = \(\) => [^\n]*:(?:hover|focus-within)/.test(musicScript), 'hover and focus left by a click must not hold the topbar');
 const journeyNav = readFileSync(new URL('../dist/assets/js/journey-nav.js', import.meta.url), 'utf8');
 assert.match(journeyNav, /const show = engaged \|\| performance\.now\(\) < peekUntil;/, 'the first screen must not pin the topbar either');
-// The Wiki catalogue and the forum topics share one side-menu component.
+// The two stylesheets every page loads only style what some page still has. Names put together by a script: is-…, has-…, sk-….
 const siteCss = readFileSync(new URL('../dist/assets/css/site.css', import.meta.url), 'utf8');
-assert.match(siteCss, /Section side menus/);
-assert.ok(!/\.sidebar a[^{]*\{[^}]*#(?:76936b|6b7168|4d783e)/.test(readFileSync(new URL('../dist/assets/css/base.css', import.meta.url), 'utf8')), 'legacy green side-menu states are back');
-assert.ok(!/scroll-snap-type:\s*y/.test(siteCss + readFileSync(new URL('../dist/assets/css/base.css', import.meta.url), 'utf8')), 'vertical scroll-snap pulls short pages back from their footer');
+const baseCss = readFileSync(new URL('../dist/assets/css/base.css', import.meta.url), 'utf8');
+const markup = ['', 'wiki/', 'assets/js/'].flatMap((dir) => readdirSync(new URL(`../dist/${dir}`, import.meta.url)).filter((f) => /\.(html|js)$/.test(f)).map((f) => readFileSync(new URL(`../dist/${dir}${f}`, import.meta.url), 'utf8'))).join('\n');
+const named = new Set(markup.match(/[\w-]+/g));
+const selectors = (baseCss + siteCss).replace(/\/\*[^]*?\*\//g, '').match(/[^{};]+(?=\{)/g).join(' ');
+const unused = [...new Set([...selectors.matchAll(/\.([a-z][\w-]*)/gi)].map((m) => m[1]))].filter((name) => !named.has(name) && !/^(is|has|sk)-/.test(name));
+assert.deepEqual(unused, [], 'base.css and site.css style classes that no page uses');
+assert.ok(!/scroll-snap-type:\s*y/.test(siteCss + baseCss), 'vertical scroll-snap pulls short pages back from their footer');
 console.log('Page routing, sharing, uploads, search, content management, and session checks passed.');
 
 // Pages that wait for data show grey shapes, never a bare "loading" line, and the forum, gallery and news keep their height meanwhile.

@@ -5,8 +5,9 @@
  * admin (site-copy-public.js), admin sections and live entries (/api/wiki/entries, app.js) are always included.
  *
  * The open book stays put and its right leaf scrolls; on one leaf (phones, low windows) the page scrolls.
- * One chapter shows at a time, and a leaf turns between chapters. #<chapter>, #<entry> and #search are real addresses: they can be shared, and
- * Back and Forward walk through them; each step remembers how far it was scrolled.
+ * One chapter shows at a time, and a leaf turns between chapters. /wiki/<chapter or entry> and #search are real addresses: they can be
+ * shared (functions/wiki/[entry].js gives each its own title), and Back and Forward walk through them; each step remembers how far it was
+ * scrolled. Links inside the page stay #<id>, so they also work without JavaScript, and older /wiki#<id> links still open.
  *   /  or  Ctrl/Cmd K   search
  *
  * Images: <figure class="wiki-figure"><img src alt width height><figcaption>…</figcaption></figure>
@@ -35,6 +36,10 @@
   });
   if (!chapters.length) return;
   const idOf = (c) => c.querySelector('h2').id;
+  // Ids written in the page have an address of their own; the ones made below change with the text, so they stay a #.
+  const own = new Set([...panel.querySelectorAll(':scope > .chapter-screen > :is(h2, h3)[id]')].map((n) => n.id));
+  const address = (hash) => (own.has(hash.slice(1)) ? `/wiki/${hash.slice(1)}` : `/wiki${hash}`);
+  const here = () => location.hash || location.pathname.replace(/\/$/, '').replace(/^\/wiki\/?/, '#');
   const nameOf = (c) => norm(c.querySelector('h2').textContent);
   const used = new Set([...document.querySelectorAll('[id]')].map((n) => n.id));
   for (const c of chapters) for (const h of c.querySelectorAll(':scope > h3')) {
@@ -208,14 +213,14 @@
   function go(hash, state = {}) {
     const to = find(hash), same = view === 'chapter' && to.chapter === current;
     keep();
-    if (hash === location.hash) history.replaceState({ ...history.state, y: undefined }, ''); else history.pushState(state, '', hash);
+    if (hash === here()) history.replaceState({ ...history.state, y: undefined }, ''); else history.pushState(state, '', address(hash));
     const show = () => { render(to); settle(to, { smooth: same, focus: !to.search }); };
     if (view === 'chapter' && to.chapter && !same) turn(chapters.indexOf(to.chapter) > chapters.indexOf(current), show); else show();
   }
   function typed() {
     window.TeaWikiOpening?.finish();
     const q = input.value.trim();
-    if (view !== 'search') { if (!q) return; keep(); history.pushState({ q, before: true }, '', '#search'); }
+    if (view !== 'search') { if (!q) return; keep(); history.pushState({ q, before: true }, '', address('#search')); }
     else if (!q && history.state?.before) { history.back(); return; }
     else history.replaceState({ ...history.state, q, scope: '' }, '');
     const changed = view !== 'search';
@@ -245,10 +250,13 @@
     window.TeaWikiOpening?.finish();
     input.focus(); input.select();
   });
+  // An older /wiki#<id> link takes the entry's own address.
+  const tidy = () => { if (own.has(location.hash.slice(1))) history.replaceState(history.state, '', address(location.hash)); };
   // Back, Forward, and an address typed or pasted by hand.
   addEventListener('popstate', () => {
     window.TeaWikiOpening?.finish();
-    const to = find(location.hash) || { chapter: chapters[0] };
+    tidy();
+    const to = find(here()) || { chapter: chapters[0] };
     if (to.search) input.value = history.state?.q || ''; else if (view === 'search') input.value = '';
     render(to); settle(to, { y: history.state?.y });
   });
@@ -262,7 +270,7 @@
     let at = box.scrollTop < 40 ? 0 : heads.findLastIndex((h) => h.getBoundingClientRect().top < innerHeight * .4);
     // The last entries cannot reach the top: at the end of the text, mark the one that was asked for, else the last.
     if (box.scrollTop > 0 && box.scrollTop + box.clientHeight > box.scrollHeight - 4) {
-      const asked = heads.indexOf(find(location.hash)?.node);
+      const asked = heads.indexOf(find(here())?.node);
       at = heads[asked]?.getBoundingClientRect().top > 0 ? asked : heads.length - 1;
     }
     [...tab.list.children].forEach((li, i) => li.firstChild.toggleAttribute('data-current', i === Math.max(0, at)));
@@ -350,7 +358,8 @@
     clearTimeout(late); late = setTimeout(() => render(view === 'search' ? { search: true } : { chapter: current }), 60);
   }).observe(panel, { childList: true, subtree: true });
 
-  const first = find(location.hash);
+  tidy();
+  const first = find(here());
   render(first || { chapter: chapters[0] });
   if (first) requestAnimationFrame(() => settle(first, { y: history.state?.y }));
 })();

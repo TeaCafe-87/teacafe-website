@@ -55,7 +55,12 @@
     fact('方案', plan === 'season' ? `季卡：${season.title}` : '贊助');
     if (plan === 'season') fact('金額', `NT$${price}`);
     const player = Object.assign(el('input'), { type: 'text', name: 'player', pattern: '\\s*\\.?\\w{3,16}\\s*', required: true, autocomplete: 'off', autocapitalize: 'none', spellcheck: false });
-    const amount = plan === 'support' ? Object.assign(el('input'), { type: 'number', name: 'amount', min: 1, max: 20000, step: 1, required: true, inputMode: 'numeric' }) : null;
+    const amount = plan === 'support' ? Object.assign(el('input'), { type: 'text', name: 'amount', required: true, inputMode: 'numeric', autocomplete: 'off' }) : null;
+    // Full-width digits and thousands commas count too; 0 means not a whole number from 1 to 20000.
+    const given = () => {
+      const text = amount.value.normalize('NFKC').replace(/[,\s]/g, '');
+      return /^\d+$/.test(text) && +text <= 20000 ? +text : 0;
+    };
     const note = el('p', 'cm-note cm-problem');
     note.setAttribute('role', 'alert');
     const total = el('p', 'pl-total');
@@ -72,9 +77,10 @@
       el('div', 'cm-actions-end', note, submit));
     const dialog = openDialog('測試結帳', el('p', '', '測試，不會收款，也不會發放。'), form);
     form.addEventListener('input', () => {
+      amount?.setCustomValidity(given() ? '' : ERRORS.invalid_amount);
       submit.disabled = !form.checkValidity();
       const method = form.elements.pay_method.value, fee = method === 'store' ? storeFee : 0;
-      const base = amount ? amount.validity.valid && Number(amount.value) : price;
+      const base = amount ? given() : price;
       total.textContent = method && base ? `總額 NT$${base + fee}${fee ? `（含超商手續費 NT$${fee}）` : ''}` : '';
     });
     form.addEventListener('submit', async event => {
@@ -82,7 +88,7 @@
       submit.disabled = true;
       note.textContent = '';
       const body = { plan, player: player.value, pay_method: form.elements.pay_method.value, agreed: Object.fromEntries(Object.keys(AGREE).map(name => [name, form.elements[name].checked])) };
-      if (amount) body.amount = Number(amount.value);
+      if (amount) body.amount = given();
       try {
         const response = await fetch('/api/resident/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         const result = await response.json().catch(() => ({}));
