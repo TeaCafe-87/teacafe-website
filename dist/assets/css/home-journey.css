@@ -234,6 +234,7 @@ body.ink-home.reveal-off .ink-fluid { display: none; }
   }
   .scene-mark, .act--left .scene-mark { top: 26px; right: 10px; left: auto; letter-spacing: .34em; }
   .scene-copy > * { max-width: none; padding-right: 22px; }
+  .scene-copy p { word-break: normal; } /* a phone's line is too short to break only at punctuation */
 }
 @container (max-width: 480px) {
   .scene-list.cols-2 { grid-template-columns: 1fr; }

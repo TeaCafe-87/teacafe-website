@@ -30,8 +30,15 @@ window.TeaUI = (() => {
     return node;
   };
   const link = (href, text) => { const node = el('a', 'ink-link', el('span', 'ink-mark', text)); node.href = href; return node; };
-  const dateOf = item => {
-    const time = el('time', 'cm-date', new Date(item.created_at).toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' }).replaceAll('-', '.'));
+  // Within a week the time says how long ago it was; the exact time is in the tooltip. Receipts always show the date.
+  const ago = new Intl.RelativeTimeFormat('zh-TW');
+  const dateOf = (item, exact) => {
+    const at = new Date(item.created_at);
+    const minutes = Math.max(0, Math.floor((Date.now() - at) / 60000));
+    const text = exact || minutes >= 7 * 1440 ? at.toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' }).replaceAll('-', '.')
+      : minutes < 1 ? '剛剛' : minutes < 60 ? ago.format(-minutes, 'minute') : minutes < 1440 ? ago.format(-Math.floor(minutes / 60), 'hour') : ago.format(-Math.floor(minutes / 1440), 'day');
+    const time = el('time', 'cm-date', text);
+    time.title = at.toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', dateStyle: 'medium', timeStyle: 'short' });
     time.dateTime = item.created_at;
     return time;
   };
